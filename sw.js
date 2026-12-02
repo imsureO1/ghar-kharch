@@ -1,7 +1,7 @@
 /* Ghar Kharcha — offline helper (service worker).
    Keeps the app and its Earth pictures on the phone so it opens with no internet. The family's data never passes through here:
    the server (Supabase) and the live clouds go straight to the network. */
-const V='gk-app-cabc69d6f402';          // changes with every new version of the app
+const V='gk-app-0bee69867efb';          // changes with every new version of the app
 const TEXC='gk-tex-1';               // the Earth pictures: kept across app updates (bump only when the pictures change)
 const SHELL=['./','config.js','vendor/supabase.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 const TEX=['tex/day.jpg','tex/nrm.jpg','tex/data.jpg'];
