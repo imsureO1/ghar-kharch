@@ -1,0 +1,150 @@
+<canvas id="stars" aria-hidden="true"></canvas><div class="neb" aria-hidden="true"><i></i><i></i></div>
+<div class="mini glass" id="mini" role="button" aria-label="Back to top"><span id="mLbl">Today</span><b id="mTot">₹0</b></div>
+<div id="deck">
+ <div class="face" id="fa">
+  <div class="scroller" id="page">
+   <div class="wrap">
+    <header class="hero" id="hero" aria-label="Hold for menu · swipe sideways for each person">
+     <div class="ebr"><div class="eyebrow" id="eb">Today</div><button class="reqb" id="reqB" hidden aria-label="Requests to join"></button><div class="pg" id="pgd" role="button" aria-label="Next person"></div></div>
+     <h1 id="ttl">—</h1>
+     <div class="total" id="total">₹0</div>
+     <div class="tsub" id="tsub"></div>
+     <div class="sum" id="sum" hidden role="button" aria-label="Show where the money went"><div class="stack" id="stk"></div><div class="leg" id="leg"></div></div>
+    </header>
+    <form class="comp" id="form" autocomplete="off">
+     <div class="well"><input id="q" placeholder="Milk 1800 cash" enterkeyhint="done" aria-label="Write or say an expense, for example Milk 1800 cash"></div>
+     <button class="go" id="go" type="submit" aria-label="Save"></button>
+    </form>
+    <div class="pv" id="pv" aria-live="polite"></div>
+    <div class="cg" id="cg"></div>
+    <div class="list" id="list"></div>
+   </div>
+  </div>
+  <i class="shade"></i>
+ </div>
+ <div class="face" id="fb" hidden aria-hidden="true"><div class="scroller" id="ghost"></div><i class="shade"></i></div>
+</div>
+<div id="lock" hidden aria-hidden="true"><div id="lkDate"></div><div id="lkAmt"></div><div id="lkSub"></div></div>
+<div id="earthWrap">
+ <canvas id="earth" aria-hidden="true"></canvas>
+ <svg id="svg" aria-hidden="true"></svg>
+ <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+ <div id="gest" role="slider" aria-label="Time dial. Drag sideways to change the day, pull down to zoom out, double tap for today, hold for the report"></div>
+</div>
+<div class="mscrim" id="mscrim"></div>
+<div class="menu" id="menu" role="menu" hidden>
+ <button class="mi" data-m="rep" role="menuitem"><span>Reports</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></button>
+ <button class="mi" data-m="set" role="menuitem"><span>Settings<i class="badge" id="menuBadge" hidden></i></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+ <button class="mi" data-m="who" role="menuitem"><span>Switch person<small>Using as <b id="menuWho">—</b></small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+</div>
+<label id="hapL" style="position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0" aria-hidden="true"><input type="checkbox" switch id="hapI" tabindex="-1"></label>
+<div class="toast glass" id="toast"><div id="tmsg"></div><button id="undo">Undo</button></div>
+<div class="scrim" id="scrim"></div>
+<div class="sheet glass" id="sheet" role="dialog" aria-label="Edit expense" hidden>
+  <div class="sh"><button data-close>Cancel</button><b>Edit</b><button id="ok"><b>Done</b></button></div>
+  <div class="box">
+    <div class="fl"><label for="eA">Amount</label><input id="eA" inputmode="decimal"></div>
+    <div class="fl"><label for="eD">Date</label><input id="eD" type="date"></div>
+    <div class="fl"><label for="eN">Note</label><input id="eN" placeholder="Optional" maxlength="80"></div>
+  </div>
+  <div class="cap">Category</div><div class="box ch" id="eC"></div>
+  <div class="cap">Paid by</div><div class="box ch" id="eW"></div>
+  <div class="cap">Paid with</div><div class="box ch" id="eM"></div>
+  <p class="foot" id="eBy"></p>
+  <button class="del" id="del">Delete Expense</button>
+</div>
+
+<div class="sheet glass tall" id="rep" role="dialog" aria-label="Reports" hidden>
+  <div class="sh"><span class="x"></span><b>Reports</b><button data-close class="x" style="text-align:right">Done</button></div>
+  <div class="pre" id="rPre"></div>
+  <div class="box rng"><div class="fl"><label for="rF">From</label><input type="date" id="rF"></div><div class="fl"><label for="rT">To</label><input type="date" id="rT"></div></div>
+  <div class="pre" id="rW" style="margin-top:8px"></div>
+  <section class="glass rcard">
+    <div class="eyebrow" id="rLbl"></div>
+    <div class="total" id="rTot">₹0</div>
+    <div class="tsub" id="rSub" style="margin-bottom:10px"></div>
+    <div class="kp" id="rKp"></div>
+    <div class="bars" id="rBars"></div>
+    <div class="barx" id="rBarx"></div>
+    <div class="tip" id="rTip">Tap a bar to see its total</div>
+  </section>
+  <div class="cap">By category</div><div class="box rl" id="rCat"></div>
+  <div class="cap">By person</div><div class="box rl" id="rPpl"></div>
+  <div class="cap">By payment</div><div class="box rl" id="rMode"></div>
+  <div class="cap">Biggest expenses</div><div class="box" id="rTop"></div>
+  <div class="acts"><button class="btn y" id="rCsv">Download CSV</button><button class="btn" id="rCopy">Copy summary</button></div>
+</div>
+
+<div class="sheet glass tall" id="set" role="dialog" aria-label="Settings" hidden>
+  <div class="sh"><span class="x"></span><b>Settings</b><button data-close class="x" style="text-align:right">Done</button></div>
+  <div class="cap">Account</div>
+  <div class="box" id="sAcct"></div>
+  <div id="sFamW" hidden><div class="cap" id="sFamCap">Family</div><div class="box" id="sFam"></div></div>
+  <div class="cap">This phone</div>
+  <div class="box">
+    <div class="fl"><span>Using as</span><button class="lnk" id="sWho">—</button></div>
+    <div class="fl"><label for="sMode">Usual payment</label><select id="sMode"></select></div>
+    <div class="fl"><label for="sLang">Voice typing</label><select id="sLang"><option value="en-IN">English (India)</option><option value="hi-IN">हिंदी</option></select></div>
+    <div class="fl"><span>Sounds</span><button class="tg" id="sSnd" role="switch"></button></div>
+    <div class="fl"><span>Haptics</span><button class="tg" id="sHap" role="switch"></button></div>
+    <div class="fl"><span>Opening animation</span><button class="tg" id="sIntro" role="switch"></button></div>
+  </div>
+  <div class="cap">Family IDs · name · 4-digit PIN</div>
+  <div class="box" id="sMem"></div>
+  <div class="box addrow" style="margin-top:8px"><input id="sNewM" placeholder="Add a person (e.g. Bhaiya)" maxlength="20"><button id="sAddM">Add</button></div>
+  <div class="cap">Your own categories</div>
+  <div class="box"><div class="ch" id="sCat"></div><div class="addrow"><input id="sNewC" placeholder="New category (e.g. Maid)" maxlength="24"><button id="sAddC">Add</button></div></div>
+  <div class="cap">Words it learned from you</div>
+  <div class="box"><div class="ch" id="sLearn"></div></div>
+  <p class="foot" style="margin-top:8px">The app already knows about 2,400 everyday words — doodh, sabzi, petrol dalwaya, bijli ka bill, kiraya, Zomato, Jio and more, in English, Hinglish and हिंदी. When you move an entry to another category, it remembers that entry’s new words for the whole family.</p>
+  <div class="cap">Earth</div>
+  <div class="box">
+    <div class="fl"><span>Real clouds<small>Today’s weather from the satellites, when online</small></span><button class="tg" id="sLive" role="switch"></button></div>
+    <div class="fl"><span>Sharp clouds<small>About 2 MB every 3 hours instead of 0.6 MB</small></span><button class="tg" id="sLiveHd" role="switch"></button></div>
+    <div class="fl"><span>Real sunlight<small>Day and night as they are right now, by this phone’s clock</small></span><button class="tg" id="sSun" role="switch"></button></div>
+    <div class="fl"><span>8K detail<small>Sharpest land and clouds — turn off if the app ever closes by itself</small></span><button class="tg" id="sHi" role="switch"></button></div>
+  </div>
+  <p class="foot" id="sLiveSt"></p>
+  <div class="cap">Data</div>
+  <div class="box">
+    <div class="fl"><span>Entries saved</span><b id="sCount">0</b></div>
+    <div class="fl"><span>Since</span><span id="sSince" style="color:var(--mute)">—</span></div>
+    <div class="fl"><span>Sync</span><span id="sSync" class="val">—</span></div>
+  </div>
+  <div class="acts"><button class="btn" id="sSyncNow">Sync now</button><button class="btn" id="sImp">Import CSV</button></div>
+  <div class="acts" style="grid-template-columns:1fr;margin-top:10px"><button class="btn" id="sCsv">Download everything (CSV)</button></div>
+  <input type="file" id="sFile" accept=".csv,text/csv,text/plain" style="position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0" tabindex="-1" aria-hidden="true">
+  <div class="cap">App</div>
+  <div class="box">
+    <div class="fl"><span>Version</span><span id="sVer" class="val">—</span></div>
+    <div class="fl"><span>Works offline</span><span id="sOff" class="val">—</span></div>
+    <div class="fl"><span>Space used</span><span id="sSpace" class="val">—</span></div>
+    <div class="fl" id="sUpdRow" hidden><span>New version ready</span><button class="lnk" id="sUpd">Reload ›</button></div>
+  </div>
+  <div class="inst" id="sInst" hidden><b>Put it on your Home Screen</b>In Safari tap <span class="shr"></span> Share, then <b>Add to Home Screen</b>. It then opens full-screen like an app and works without internet.</div>
+  <details class="adv" id="sAdv"><summary>Advanced</summary>
+    <div id="sSrvW"><div class="box" style="margin-top:8px">
+      <div class="fl"><label for="sUrl">Project URL</label><input id="sUrl" placeholder="https://xxxx.supabase.co" autocapitalize="off" spellcheck="false"></div>
+      <div class="fl"><label for="sKey">Publishable key</label><input id="sKey" placeholder="sb_publishable_…" autocapitalize="off" spellcheck="false"></div>
+    </div>
+    <div class="acts" style="grid-template-columns:1fr"><button class="btn" id="sSrvSave">Save server &amp; restart</button></div></div>
+    <p class="foot" id="sSrvNote"></p>
+    <div class="acts"><button class="btn" id="sResync">Re-download entries</button><button class="btn" id="sErase" style="color:var(--red)">Erase this phone</button></div>
+    <p class="foot">Re-download asks the server for every entry again. Erase removes this app’s entries, settings and sign-in from this phone only — entries already synced stay safe on the server and come back when you sign in.</p>
+  </details>
+  <p class="foot">Gestures — drag the planet to move through days · pull it down to zoom out to weeks, months, years · push up to come back · double-tap the planet for today · hold the planet for that period’s report · swipe the top of the screen sideways to turn to each person and back to everyone · swipe an expense left to delete, right to add it again · hold the date at the top, or pull the page down, for Reports, Settings and switching person.</p>
+  <p class="foot" id="eStat"></p>
+  <p class="foot">Earth imagery: NASA Blue Marble Next Generation (November 2004, with September’s snow-free ground in the high mountains; true 8K detail), city lights from NASA Black Marble; built-in clouds, night lights and the elevation the relief is computed from via Solar System Scope (CC BY 4.0). Real clouds: Live Cloud Maps by Matt Eason (CC0) — contains modified EUMETSAT data. Category icons: Lucide (ISC licence).</p>
+  <p class="foot">Each phone picks its own ID, so every entry remembers who wrote it. A PIN only stops someone switching ID by mistake — it is not a lock. Only people the admin has accepted can see or add the family’s entries.</p>
+</div>
+
+<div class="sheet glass" id="pick" role="dialog" aria-label="Who is using this phone" hidden>
+  <div class="sh"><span class="x"></span><b>Who’s using this phone?</b><button data-close class="x" id="pickX" style="text-align:right">Close</button></div>
+  <div id="pickBody"></div>
+</div>
+
+<div class="sheet glass" id="acct" role="dialog" aria-label="Account" hidden>
+  <div class="sh"><span class="x"></span><b id="acctT">Sign in</b><button data-close class="x" id="acctX" style="text-align:right">Close</button></div>
+  <div id="acctBody"></div>
+</div>
+<p id="sync" hidden></p>
