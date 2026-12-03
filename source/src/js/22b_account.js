@@ -45,7 +45,7 @@ const ACCT_FLOW=(()=>{
   function resTick(){clearTimeout(resT);const r=$('aRes');if(!r)return;const s=Math.ceil((resendAt-Date.now())/1000);
     if(s>0){r.disabled=true;r.textContent='Send again in '+s+'s';resT=setTimeout(resTick,1000)}else{r.disabled=false;r.textContent='Send again'}}
   async function act(btn,fn){if(busy)return;busy=true;err('');const t=btn&&btn.innerHTML;if(btn){btn.disabled=true;btn.innerHTML='<span class="spin"></span>'+btn.textContent}
-    try{await fn()}catch(e){err(errText(e));AU.low()}finally{busy=false;if(btn&&btn.isConnected){btn.disabled=false;btn.innerHTML=t}}}
+    try{await fn()}catch(e){console.warn('account step failed',e);err(errText(e));AU.low()}finally{busy=false;if(btn&&btn.isConnected){btn.disabled=false;btn.innerHTML=t}}}
   async function send(btn){const e=String($('aEmail').value||'').trim().toLowerCase();if(!okMail(e)){err('That email doesn’t look right.');jelly($('aEmail').closest('.box'),.6);return}
     email=e;ls.set('gk_email',e);
     await act(btn,async()=>{await API.sendCode(e);resendAt=Date.now()+60000;view='code';draw();setTimeout(()=>{const c=$('aCode');c&&c.focus()},380)})}

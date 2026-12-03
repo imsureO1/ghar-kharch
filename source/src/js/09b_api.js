@@ -7,17 +7,23 @@ const SERVER=(()=>{const c=window.GK_CONFIG||{},l=ls.get('gk_server',null)||{};
   return{url,key,baked:!!(c.supabaseUrl&&c.supabaseKey)}})();
 const MOCK=/[?&]mock\b/.test(location.search);       // a pretend server inside the browser, for testing without the internet
 /* friendly words for what went wrong */
-const isNet=e=>!!e&&(e.name==='TypeError'||e.name==='AuthRetryableFetchError'||e.status===0||/fetch|network|load failed|offline|timeout/i.test(String(e.message||e)));
-function errText(e){if(!e)return'Something went wrong';if(isNet(e))return'No internet — try again when you are online';
-  const c=String(e.code||e.error_code||''),m=String(e.message||e.msg||e);
+/* a real network failure (no internet, server unreachable) — not a server that answered with an error */
+const isNet=e=>!!e&&(navigator.onLine===false||e.name==='TypeError'||(e.name==='AuthRetryableFetchError'&&!(e.status>=500))||e.status===0||/failed to fetch|load failed|networkerror|network request failed|offline/i.test(String(e.message||e)));
+function errText(e){if(!e)return'Something went wrong';
+  const c=String(e.code||e.error_code||''),m=String(e.message||e.msg||e),st=+e.status||0;
+  const det=' ['+[e.name&&e.name!=='Error'?e.name:'',st||'',c].filter(Boolean).join(' ')+(m?(e.name||st||c?': ':'')+m.slice(0,100):'')+']';   // the exact reason, small, so it can be fixed
+  if(navigator.onLine===false)return'No internet — try again when you are online';
+  if((e.name==='AuthRetryableFetchError'&&st>=500)||/timeout|timed out/i.test(m))return'The server took too long. Sending the email may be failing — check Supabase → Authentication → SMTP settings.'+det;
+  if(isNet(e))return'Couldn’t reach the server. Check the internet and try again.'+det;
   if(c==='email_address_not_authorized'||/not authorized/i.test(m))return'The server can’t email this address yet. The admin needs to switch on Gmail sending (custom SMTP) in Supabase.';
-  if(c==='over_email_send_rate_limit'||e.status===429||/rate limit|security purposes/i.test(m))return'Too many codes asked for. Wait a minute, then try again.';
+  if(c==='over_email_send_rate_limit'||st===429||/rate limit|security purposes/i.test(m))return'Too many codes asked for. Wait a minute, then try again.';
+  if(/sending|smtp|mail/i.test(m)&&st>=500)return'The server couldn’t send the email. Check Supabase → Authentication → SMTP settings (Gmail App Password).'+det;
   if(c==='otp_expired'||/expired|invalid/i.test(m))return'That code is wrong or has expired. Check the latest email, or ask for a new code.';
   if(c==='validation_failed'||/valid email|invalid format/i.test(m))return'That email doesn’t look right.';
   if(c==='signup_disabled'||/signups not allowed/i.test(m))return'New sign-ups are switched off on the server (Supabase → Authentication → Sign In / Providers → allow new users).';
   if(c==='42501'||/permission|row-level|policy/i.test(m))return'Not allowed — the admin hasn’t let this account in.';
   if(c==='42P01'||/relation .* does not exist|schema cache/i.test(m))return'The server isn’t set up yet (run supabase/setup.sql in the SQL Editor).';
-  return m.slice(0,140)}
+  return m.slice(0,140)+det}
 
 const API=(()=>{
   let sb=null,lib=null,ready=null,chan=null,rt='',cbs={};
