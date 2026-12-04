@@ -468,6 +468,122 @@ body.intro #reqB{opacity:0}
 .newreq{animation:pop .8s cubic-bezier(.34,1.56,.64,1)}
 .acc .fl input:focus{outline:none}.acc .box:focus-within{box-shadow:inset 0 1px 1px var(--rim2),0 0 0 2px rgba(108,184,255,.55)}
 .lbox{margin-top:14px;padding-top:10px;border-top:1px solid var(--sep)}
+
+/* =====================================================================================================================
+   v11 · TWO-TONE. Black and white, nothing else. The only colour in the app is the real one: the Earth and the stars.
+   Apple's rules: one clear hierarchy (large title → big number → what to do next), quiet surfaces, white for the one
+   thing to press, grey for everything else, motion that settles instead of bouncing.
+   ===================================================================================================================== */
+:root{--ink:#fff;--mute:rgba(255,255,255,.56);--faint:rgba(255,255,255,.34);--fill:rgba(255,255,255,.075);--fill2:rgba(255,255,255,.13);
+  --sep:rgba(255,255,255,.1);--acc:#fff;--gold:#fff;--blue:#fff;--sky:#fff;--grn:#fff;--gl:rgba(255,255,255,.075);--gl2:rgba(255,255,255,.13);--rim:rgba(255,255,255,.16);--rim2:rgba(255,255,255,.07)}
+/* an app, not a web page: holding a finger on it never selects text or pops up Copy / Translate / Speak */
+html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img,svg,canvas,a{-webkit-user-drag:none}
+/* surfaces: one quiet material instead of shiny glass */
+.glass{background:rgba(255,255,255,.075);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.1)}
+.glass::after,.glass::before{display:none}
+.grp.glass,.ct,.pv{background:rgba(255,255,255,.075);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.09)}
+.sheet.glass,.toast.glass{background:rgba(28,28,30,.82);box-shadow:inset 0 .5px 0 rgba(255,255,255,.14),0 30px 60px -20px rgba(0,0,0,.8);
+  backdrop-filter:blur(40px) saturate(160%);-webkit-backdrop-filter:blur(40px) saturate(160%)}
+.box{background:rgba(255,255,255,.07);box-shadow:none;border-radius:20px}
+.neb{display:none}
+/* type */
+.eyebrow,.eyebrow b{color:var(--mute)!important}
+.total{color:#fff;font-weight:600}
+.tsub,.mid span,.ct span,.pvm span,.cap,.foot,.val,.fsub,.fempty,.tip,.barx,.kp small,.leg span,.gh{color:var(--mute)}
+.ct em{color:var(--faint)}
+/* the one thing to press is white */
+.go{background:#fff!important;color:#000!important;box-shadow:0 6px 20px -8px rgba(255,255,255,.35)!important}
+.go.rec{background:#ff453a!important;color:#fff!important;box-shadow:0 0 0 0 rgba(255,69,58,.4)!important;animation:recring 1.4s ease-out infinite}
+@keyframes recring{0%{box-shadow:0 0 0 0 rgba(255,69,58,.45)}100%{box-shadow:0 0 0 14px rgba(255,69,58,0)}}
+.btn{background:var(--fill2);box-shadow:none;color:#fff;font-weight:600}
+.btn.y{background:#fff;color:#000}
+.btn.y .spin{border-color:rgba(0,0,0,.2);border-top-color:#000}
+.del{background:var(--fill);box-shadow:none}
+.lnk,.sh button,.fl select,.addrow button,.pp button.e,.toast button{color:#fff;font-weight:600}
+.lnk.red,.rm,.del,.fm button.no{color:#ff453a}
+/* chips and segmented choices: grey, the chosen one white */
+.ch button,.pre button,.fm button{background:var(--fill2);box-shadow:none;color:#fff}
+.ch button.on,.pre button.on{background:#fff!important;color:#000!important;transform:none;font-weight:600}
+.ch button.on.ich i{background:#000!important;color:#fff}
+.fm button.ok{background:#fff;color:#000}
+.fm .frole,.fm .frole.me{color:#fff;background:var(--fill2)}
+/* icons: white glyphs on a quiet disc — the category is told by its shape and its name, not by a colour */
+.ic,.ct .ci,.pvi,.ch button.ich i,.ri{background:rgba(255,255,255,.1)!important;color:#fff!important;box-shadow:none!important}
+.ic{border-radius:50%}.ct .ci{border-radius:50%;width:40px;height:40px}.pvi{border-radius:50%}
+.ct{--c:#fff!important}
+.ct.on{box-shadow:inset 0 0 0 1.5px #fff}
+.ct b,.pva,.amt{color:#fff}
+/* where the money went: one white bar, its parts in steps of grey */
+.stack{background:rgba(255,255,255,.1)}
+.stack i,.mb i{background:#fff!important;box-shadow:none!important}
+.stack i:nth-child(2),.leg div:nth-child(2) .sw{opacity:.72}.stack i:nth-child(3),.leg div:nth-child(3) .sw{opacity:.52}
+.stack i:nth-child(4),.leg div:nth-child(4) .sw{opacity:.38}.stack i:nth-child(5),.leg div:nth-child(5) .sw{opacity:.28}.stack i:nth-child(n+6),.leg div:nth-child(n+6) .sw{opacity:.2}
+.sw{background:#fff!important;box-shadow:none}
+.bars i{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.35));box-shadow:none}
+.bars button.sel i{background:#fff}
+/* people: initials on grey; the one in use is white */
+.dot{background:rgba(255,255,255,.14)!important;color:#fff;box-shadow:none}
+.pk.cur{box-shadow:inset 0 0 0 1.5px #fff}
+.pk.cur .dot{background:#fff!important;color:#000}
+.pg i{--c:#fff!important}
+.pd i{border-color:#fff}.pd i.f{background:#fff}
+/* switches: white when on */
+.tg{background:rgba(120,120,128,.36)}.tg.on{background:#fff}.tg.on .kn{background:#000;box-shadow:none}
+/* the dial and its marks: white */
+.dn.c,.tl.c{fill:#fff!important;font-weight:700}
+.dots i.on{background:#fff}
+.tapr{border-color:rgba(255,255,255,.85);box-shadow:0 0 18px rgba(255,255,255,.35)}
+.fly{background:rgba(40,40,42,.85)!important;box-shadow:0 10px 30px -10px rgba(0,0,0,.8)!important;color:#fff;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.act2{background:#3a3a3c}
+.shr{filter:grayscale(1) brightness(3)}
+.otp:focus,.acc input:focus{outline-color:rgba(255,255,255,.6)}
+.acc .box:focus-within{box-shadow:0 0 0 1.5px rgba(255,255,255,.55)}
+.sb button.tgt{box-shadow:inset 0 0 0 1.5px #fff}.sb button.tgt b{color:#fff}
+.aic{background:rgba(255,255,255,.1);box-shadow:none;color:#fff;font-size:0}
+.aic svg{display:block}
+button:focus-visible,input:focus-visible{outline-color:#fff}
+/* the composer: a plain field and one white button */
+.well{background:rgba(255,255,255,.085);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12)}
+body.live .well::before{display:none}
+/* the menu button, top right */
+.mbtn{flex:none;width:34px;height:34px;border-radius:50%;border:0;padding:0;margin:-4px -2px -4px 4px;display:grid;place-items:center;color:#fff;cursor:pointer;
+  background:rgba(255,255,255,.12);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);touch-action:none}
+.mbtn:active,.mbtn.on{background:rgba(255,255,255,.24)}
+.ebr .pg{margin-right:2px}
+body.intro #mBtn{opacity:0}
+/* the menu: an iPhone context menu — press, slide, let go */
+.mscrim{background:rgba(0,0,0,.18);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.menu{width:236px;border-radius:14px;background:rgba(37,37,39,.78);backdrop-filter:blur(40px) saturate(170%);-webkit-backdrop-filter:blur(40px) saturate(170%);
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12),0 24px 60px -12px rgba(0,0,0,.75);touch-action:none}
+.mi{height:46px;font-size:17px;transition:background .12s}
+.mi.hl,.mi:active{background:rgba(255,255,255,.14)}
+.mi.gap{margin-top:8px}.mi.gap::after{content:"";position:absolute;left:0;right:0;top:-8px;height:8px;background:rgba(0,0,0,.28)}
+.mi.gap::before{display:none}
+
+/* ================= v12 · the planet, up close ================= */
+html,body{touch-action:pan-x pan-y}
+#deck,#mini,#svg,#dots{transition:opacity .38s ease}
+body.ezoom #deck,body.ezoom #mini,body.ezoom #svg,body.ezoom #dots{opacity:var(--eui,1);transition:none}
+body.emode #deck,body.emode #mini,body.emode #svg,body.emode #dots{opacity:0;pointer-events:none}
+body.ezoom #deck,body.ezoom #mini{pointer-events:none}
+#eg{position:fixed;inset:0;z-index:60;display:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
+#eg:active{cursor:grabbing}
+body.emode #eg{display:block}
+.eDone{position:fixed;z-index:61;top:calc(env(safe-area-inset-top,0px) + 10px);right:16px;height:36px;padding:0 17px;border:0;border-radius:18px;
+  font:600 16px/36px -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;letter-spacing:-.2px;color:#fff;
+  background:rgba(120,120,128,.32);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);
+  opacity:0;pointer-events:none;transform:scale(.92);transition:opacity .28s ease,transform .28s ease}
+body.emode .eDone{opacity:1;pointer-events:auto;transform:none}
+.eDone:active{background:rgba(120,120,128,.5)}
+#eHint{position:fixed;z-index:61;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 30px);transform:translate(-50%,6px);white-space:nowrap;
+  padding:9px 16px;border-radius:20px;font:500 14px/1 -apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif;color:rgba(255,255,255,.86);
+  background:rgba(120,120,128,.24);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);opacity:0;pointer-events:none;transition:opacity .5s ease,transform .5s ease}
+#eHint.on{opacity:1;transform:translate(-50%,0)}
+#lock{color:#fff}
+#lkSub{opacity:.62}
+.empty small{display:block;margin-top:6px;font-size:13px;color:var(--faint,rgba(255,255,255,.38))}
 </style>
 </head>
 <body>
@@ -478,14 +594,14 @@ body.intro #reqB{opacity:0}
   <div class="scroller" id="page">
    <div class="wrap">
     <header class="hero" id="hero" aria-label="Hold for menu · swipe sideways for each person">
-     <div class="ebr"><div class="eyebrow" id="eb">Today</div><button class="reqb" id="reqB" hidden aria-label="Requests to join"></button><div class="pg" id="pgd" role="button" aria-label="Next person"></div></div>
+     <div class="ebr"><div class="eyebrow" id="eb">Today</div><button class="reqb" id="reqB" hidden aria-label="Requests to join"></button><div class="pg" id="pgd" role="button" aria-label="Next person"></div><button class="mbtn" id="mBtn" type="button" aria-label="Menu" aria-haspopup="menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="19" cy="12" r="2.1"/></svg></button></div>
      <h1 id="ttl">—</h1>
      <div class="total" id="total">₹0</div>
      <div class="tsub" id="tsub"></div>
      <div class="sum" id="sum" hidden role="button" aria-label="Show where the money went"><div class="stack" id="stk"></div><div class="leg" id="leg"></div></div>
     </header>
     <form class="comp" id="form" autocomplete="off">
-     <div class="well"><input id="q" placeholder="Milk 1800 cash" enterkeyhint="done" aria-label="Write or say an expense, for example Milk 1800 cash"></div>
+     <div class="well"><input id="q" placeholder="Add an expense" enterkeyhint="done" aria-label="Add an expense — write or say it, for example Milk 60 cash"></div>
      <button class="go" id="go" type="submit" aria-label="Save"></button>
     </form>
     <div class="pv" id="pv" aria-live="polite"></div>
@@ -504,11 +620,12 @@ body.intro #reqB{opacity:0}
  <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
  <div id="gest" role="slider" aria-label="Time dial. Drag sideways to change the day, pull down to zoom out, double tap for today, hold for the report"></div>
 </div>
+<div id="eg" aria-hidden="true"></div><button class="eDone" id="eDone" type="button">Done</button><div id="eHint" aria-hidden="true">Drag to turn · Pinch to zoom</div>
 <div class="mscrim" id="mscrim"></div>
 <div class="menu" id="menu" role="menu" hidden>
  <button class="mi" data-m="rep" role="menuitem"><span>Reports</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></button>
  <button class="mi" data-m="set" role="menuitem"><span>Settings<i class="badge" id="menuBadge" hidden></i></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
- <button class="mi" data-m="who" role="menuitem"><span>Switch person<small>Using as <b id="menuWho">—</b></small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+ <button class="mi gap" data-m="who" role="menuitem"><span>Switch person<small>Using as <b id="menuWho">—</b></small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
 </div>
 <label id="hapL" style="position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0" aria-hidden="true"><input type="checkbox" switch id="hapI" tabindex="-1"></label>
 <div class="toast glass" id="toast"><div id="tmsg"></div><button id="undo">Undo</button></div>
@@ -607,7 +724,7 @@ body.intro #reqB{opacity:0}
   </details>
   <p class="foot">Gestures — drag the planet to move through days · pull it down to zoom out to weeks, months, years · push up to come back · double-tap the planet for today · hold the planet for that period’s report · swipe the top of the screen sideways to turn to each person and back to everyone · swipe an expense left to delete, right to add it again · hold the date at the top, or pull the page down, for Reports, Settings and switching person.</p>
   <p class="foot" id="eStat"></p>
-  <p class="foot">Earth imagery: NASA Blue Marble Next Generation (November 2004, with September’s snow-free ground in the high mountains; true 8K detail), city lights from NASA Black Marble; built-in clouds, night lights and the elevation the relief is computed from via Solar System Scope (CC BY 4.0). Real clouds: Live Cloud Maps by Matt Eason (CC0) — contains modified EUMETSAT data. Category icons: Lucide (ISC licence).</p>
+  <p class="foot">Earth imagery: NASA Blue Marble Next Generation (November 2004, with September’s snow-free ground in the high mountains; true 8K detail), city lights from NASA Black Marble; built-in clouds, night lights and the elevation the relief is computed from via Solar System Scope (CC BY 4.0). Real clouds: Live Cloud Maps by Matt Eason (CC0) — contains modified EUMETSAT data. Stars and the Milky Way: the Hipparcos catalogue via d3-celestial © Olaf Frohn (BSD 3-Clause). Category icons: Lucide (ISC licence).</p>
   <p class="foot">Each phone picks its own ID, so every entry remembers who wrote it. A PIN only stops someone switching ID by mistake — it is not a lock. Only people the admin has accepted can see or add the family’s entries.</p>
 </div>
 
@@ -625,7 +742,7 @@ body.intro #reqB{opacity:0}
 <script>
 {
 /* Ghar Kharcha · Home Expenses — family expense recorder (offline-first PWA) */
-const APPV='1.0 · 2026.12.04-0943';
+const APPV='1.0 · 2026.12.04-1123';
 /* ================= constants ================= */
 const PAL=['#0a84ff','#ff375f','#30d158','#bf5af2','#ff9f0a','#64d2ff','#5e5ce6','#ffd60a','#ac8e68','#ff6b22'];
 const ALIAS={papa:['papa','dad','father','pitaji','पापा'],mummy:['mummy','mumma','mom','mother','maa','मम्मी'],me:['myself','i paid','maine','mene','मैंने'],didi:['didi','sister','दीदी']};
@@ -801,7 +918,7 @@ const countTo=counter($('total')),countMini=counter($('mTot')),countRep=counter(
 document.addEventListener('pointermove',e=>{const g=e.target.closest&&e.target.closest('.glass');if(!g)return;const r=g.getBoundingClientRect();
   g.style.setProperty('--sx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%');g.style.setProperty('--sy',((e.clientY-r.top)/r.height*100).toFixed(1)+'%');g.classList.add('lit');clearTimeout(g._lt);g._lt=setTimeout(()=>g.classList.remove('lit'),900)},{passive:true});
 document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('.glass');if(!g)return;const r=g.getBoundingClientRect();g.style.setProperty('--sx',((e.clientX-r.left)/r.width*100)+'%');g.style.setProperty('--sy',((e.clientY-r.top)/r.height*100)+'%');g.classList.add('lit');clearTimeout(g._lt);g._lt=setTimeout(()=>g.classList.remove('lit'),900)},{passive:true});
-function jelly(el,amt=1){if(RM||!el.animate)return;el.animate([{transform:'scale(1)'},{transform:`scale(${1+.09*amt},${1-.06*amt})`},{transform:`scale(${1-.04*amt},${1+.05*amt})`},{transform:'scale(1)'}],{duration:620,easing:'ease-out'})}
+function jelly(el,amt=1){if(RM||!el.animate)return;el.animate([{transform:'scale(1)'},{transform:`scale(${1+.025*amt})`},{transform:'scale(1)'}],{duration:360,easing:'cubic-bezier(.2,.8,.3,1)'})}   // a small nod, not a wobble
 
 /* ================= living glass =================
    Everything you can touch is a little liquid. A button gives under the finger — more on the side you press — leans after the
@@ -824,20 +941,20 @@ if(!RM){document.body.classList.add('live');
   document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest(LIVE_SEL);if(!el||el.disabled)return;
     const r=el.getBoundingClientRect(),big=r.width*r.height>12000,s=liveOf(el);
     const fx=Math.max(-1,Math.min(1,((e.clientX-r.left)/r.width-.5)*2)),fy=Math.max(-1,Math.min(1,((e.clientY-r.top)/r.height-.5)*2));
-    const d=big?.022:.09;
+    const d=big?.012:.045;   // Apple-calm: a slight give, no squash
     s.down=true;s.K=2*Math.PI/.2;s.Z=.8;s.r=r;s.x0=e.clientX;s.y0=e.clientY;s.big=big;s.fx=fx;s.fy=fy;
     /* pressed: it dips in, a touch more on the side the finger is on, and drifts a pixel or two toward it */
-    s.T={sx:1-d*(1-.3*Math.abs(fx))+d*.2*Math.abs(fy),sy:1-d*(1-.3*Math.abs(fy))+d*.2*Math.abs(fx),tx:fx*(big?1:2.2),ty:fy*(big?.8:2)};
+    s.T={sx:1-d,sy:1-d,tx:0,ty:0};
     liveKick()},{passive:true,capture:true});
-  document.addEventListener('pointermove',e=>{live.forEach(s=>{if(!s.down)return;const dx=e.clientX-s.x0,dy=e.clientY-s.y0,m=s.big?.03:.07;
+  document.addEventListener('pointermove',e=>{live.forEach(s=>{if(!s.down)return;const dx=e.clientX-s.x0,dy=e.clientY-s.y0,m=s.big?.008:.02;
       /* held: it leans after the finger like a drop of water clinging to it */
-      s.T.tx=s.fx*(s.big?1:2.2)+Math.max(-7,Math.min(7,dx*m));s.T.ty=s.fy*(s.big?.8:2)+Math.max(-7,Math.min(7,dy*m));liveKick()})},{passive:true});
+      s.T.tx=Math.max(-2,Math.min(2,dx*m));s.T.ty=Math.max(-2,Math.min(2,dy*m));liveKick()})},{passive:true});
   const up=()=>{live.forEach(s=>{if(!s.down)return;s.down=false;
       /* let go: back to rest through a soft wobble — wider than tall, then taller than wide, then still */
-      s.K=2*Math.PI/(s.big?.5:.42);s.Z=s.big?.42:.3;s.T={sx:1,sy:1,tx:0,ty:0};s.v.sx+=s.big?.25:.7;s.v.sy-=s.big?.18:.5});liveKick()};
+      s.K=2*Math.PI/(s.big?.42:.34);s.Z=.72;s.T={sx:1,sy:1,tx:0,ty:0}});liveKick()};   // let go: it settles back, no jelly
   document.addEventListener('pointerup',up,{passive:true,capture:true});document.addEventListener('pointercancel',up,{passive:true,capture:true})}
 /* a gentle nudge for things that change without a finger on them (a saved row, a total that jumps) */
-function wobble(el,amt){if(RM||!el)return;const s=liveOf(el);s.K=2*Math.PI/.42;s.Z=.3;s.v.sx+=.8*(amt||1);s.v.sy-=.55*(amt||1);liveKick()}
+function wobble(el,amt){if(RM||!el)return;const s=liveOf(el);s.K=2*Math.PI/.4;s.Z=.7;s.v.sx+=.22*(amt||1);s.v.sy+=.22*(amt||1);liveKick()}   // a soft settle
 /* switches: a real knob that stretches like a bead of water while it slides, and turns to clear glass under the finger */
 function liquidToggles(){document.querySelectorAll('.tg').forEach(t=>{if(t.querySelector('.kn'))return;const k=document.createElement('i');k.className='kn';t.appendChild(k)})}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.tg');if(!t||RM)return;
@@ -915,7 +1032,7 @@ function sunNow(t){const d=t?new Date(t):new Date(),y0=Date.UTC(d.getUTCFullYear
 const Earth=(()=>{
   const cv=$('earth');
   let lastKey='',gl=null,gl2=false,P=null,U={},tDay=null,tData=null,tNrm=null,tLum=null,tCl8=null,tL8=null,tLive=null,liveAB=[1,0],dpr=1,W=0,CH=0,raf=0,last=0,frameN=0,hidden=false,failed=false,aniso=null,hiState=0;
-  const S={lam:HOME.lon*DEG,sw:0,phi:-6*DEG,cloud:.938,Rs:300,cy:400,oy:0,tRs:300,tcy:400,vR:0,vC:0,
+  const S={lam:HOME.lon*DEG,sw:0,ox:0,phi:-6*DEG,cloud:.938,Rs:300,cy:400,oy:0,tRs:300,tcy:400,vR:0,vC:0,
     tint:[.32,.6,1.0],tTint:[.32,.6,1.0],pulse:0,lights:0,boost:0,expo:1,tExpo:1,hi:0,hiOn:0,relief:0,reliefK:9,
     idle:0,quiet:0,onGeom:null,canWork:null,hm:null,sunT:0,sunB:sunNow(),dayOK:0,fixed:0,D:3.6,texLog:{},errs:[],live:0,liveK:0,onLost:null};
   /* the 8K detail band covers rows 256…2560 of an 8192×4096 map: latitude +78.75° … −22.5°, everything the dial ever shows up close */
@@ -924,7 +1041,7 @@ const Earth=(()=>{
   const VS2='#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   function fs(v2){return (v2?'#version 300 es\n#define GL2\n':'#extension GL_OES_standard_derivatives : enable\n')+`
 precision highp float;
-uniform sampler2D uDay,uData,uNrm,uLive;uniform vec2 uC,uB,uLiveAB;uniform float uF,uD,uCloud,uTime,uLights,uPulse,uExpo,uAA,uSharp,uHi,uRelief,uLiveK;
+uniform sampler2D uDay,uData,uNrm,uLive;uniform vec2 uC,uB,uLiveAB;uniform float uF,uD,uCloud,uTime,uLights,uPulse,uExpo,uAA,uSharp,uHi,uRelief,uLiveK,uPinK;
 uniform mat3 uM;uniform vec3 uSun,uSunB,uAtm,uHome;
 #ifdef GL2
 uniform sampler2D uLum,uCl8,uL8;
@@ -966,7 +1083,7 @@ void main(){
   float win=smoothstep(.27,.12,alt);              /* the glow ends well inside the drawn square: no visible edge on black */
   vec3 col=atm*halo*win;
   col+=vec3(.12,.42,.22)*exp(-pow((alt-.006)/.0035,2.))*.045*(1.-lq)*win;   /* night: the faint green airglow line over the horizon */
-  col+=vec3(1.,.78,.4)*uPulse*(exp(-alt/.02)*.9+exp(-alt/.07)*.035)*win;
+  col+=vec3(1.,.96,.9)*uPulse*(exp(-alt/.02)*.9+exp(-alt/.07)*.035)*win;
   float cov=smoothstep(uAA,-uAA,dm-1.);
   if(cov>0.){
     vec3 sb=uSunB,vb=uM*(-rd);
@@ -1030,8 +1147,11 @@ void main(){
     vec3 land=al*sun*(.86*rel+.14)*1.05+al*vec3(.03,.04,.06)*day;
     /* the sea from orbit: dark water, the shallow seas turquoise, a deep teal where the sun is high, the faintest sheen */
     vec3 sea=(vec3(.008,.060,.118)+min(max(al-vec3(.003,.009,.028),0.)*.7,vec3(.03,.07,.07)))*sun;
-    vec3 hv=normalize(sb+vb);float nh=max(dot(nb,hv),0.);
-    sea+=vec3(.9,.95,1.)*(pow(nh,40.)*.05+pow(nh,8.)*.012)*df;
+    /* the sun's glint: a wind-roughened sea (Cox–Munk, ≈5 m/s) mirrors the sun into a soft bright patch where the slopes
+       line up — the brightest thing on a real ocean seen from orbit; Fresnel lifts it toward the edge of the disc */
+    vec3 hv=normalize(sb+vb);float nh=max(dot(nb,hv),1e-3);
+    float t2=(1.-nh*nh)/(nh*nh),fr=.02+.98*pow(1.-max(dot(vb,hv),0.),5.);
+    sea+=vec3(1.,.96,.9)*(exp(-t2/.042)*(.2+2.4*fr)+pow(nh,8.)*.012)*df;
     vec3 g=mix(land,sea,water);
     g*=1.-.42*cs*day*(1.-cl);                        /* cloud shadows on the ground, falling away from the light */
     /* clouds: soft, a little grey, each billow lit on the side facing the light and blue-grey on the far side */
@@ -1066,11 +1186,12 @@ void main(){
     float hd=dot(nb,uHome);
     float a2=max(2.*(1.-hd),0.),an=sqrt(a2);
     float ph=fract(uTime*.38);
-    float core=exp(-a2/(.0024*.0024));
-    float gw=exp(-a2/(.011*.011))*.32;
-    float ring=exp(-pow((an-(.004+.032*ph))/.0022,2.))*(1.-ph)*(1.-ph)*.7;
-    s+=vec3(1.,.76,.3)*(core*3.2+gw+ring)*step(0.,hd);
-    s+=vec3(1.,.78,.4)*uPulse*.03;
+    float pk=uPinK;                                 /* the pin keeps its size on screen at any zoom, like a map's */
+    float core=exp(-a2/(.0024*.0024*pk*pk));
+    float gw=exp(-a2/(.011*.011*pk*pk))*.32;
+    float ring=exp(-pow((an-(.004+.032*ph)*pk)/(.0022*pk),2.))*(1.-ph)*(1.-ph)*.7;
+    s+=vec3(1.,.95,.86)*(core*3.2+gw+ring)*step(0.,hd);
+    s+=vec3(1.,.96,.9)*uPulse*.03;
     col=mix(col,s,cov);
   }
   col=tone(col*uExpo);
@@ -1142,7 +1263,7 @@ void main(){
       if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(P));gl.useProgram(P);
       const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
       const loc=gl.getAttribLocation(P,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-      ['uDay','uData','uNrm','uRelief','uLum','uCl8','uL8','uLive','uLiveK','uLiveAB','uC','uB','uF','uD','uCloud','uTime','uLights','uPulse','uExpo','uAA','uSharp','uHi','uM','uSun','uSunB','uAtm','uHome'].forEach(k=>U[k]=gl.getUniformLocation(P,k));
+      ['uDay','uData','uNrm','uRelief','uLum','uCl8','uL8','uLive','uLiveK','uLiveAB','uC','uB','uF','uD','uCloud','uTime','uLights','uPulse','uExpo','uAA','uSharp','uHi','uM','uSun','uSunB','uAtm','uHome','uPinK'].forEach(k=>U[k]=gl.getUniformLocation(P,k));
       tDay=mkTex(0);tData=mkTex(1);tNrm=mkTex(4);gl.uniform1i(U.uDay,0);gl.uniform1i(U.uData,1);gl.uniform1i(U.uNrm,4);
       gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,tNrm);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([128,128,255,255]));
       if(gl2){tLum=mkTex(2,1);tCl8=mkTex(3,1);tL8=mkTex(5,1);gl.uniform1i(U.uLum,2);gl.uniform1i(U.uCl8,3);gl.uniform1i(U.uL8,5)}
@@ -1188,7 +1309,7 @@ void main(){
     if(!S.sunFix&&now-S.sunT>20){S.sunT=now;S.sunB=sunNow()}
     resize();
     /* only the globe's square (plus its glow) is drawn; everything else stays clear */
-    const cx=W/2,cyS=S.oy+S.cy,R=S.Rs*1.3+24;
+    const cx=W/2+S.ox,cyS=S.oy+S.cy,R=S.Rs*1.3+24;
     const x0=Math.max(0,Math.floor((cx-R)*dpr)),x1=Math.min(cv.width,Math.ceil((cx+R)*dpr));
     const y0=Math.max(0,Math.floor((CH-cyS-R)*dpr)),y1=Math.min(cv.height,Math.ceil((CH-cyS+R)*dpr));
     gl.viewport(0,0,cv.width,cv.height);
@@ -1205,7 +1326,7 @@ void main(){
     gl.uniform1f(U.uCloud,S.cloud);gl.uniform1f(U.uTime,now);gl.uniform1f(U.uSharp,.8);
     const e=S.hi*S.hi*(3-2*S.hi);gl.uniform1f(U.uHi,e);gl.uniform1f(U.uRelief,S.relief*S.reliefK);
     gl.uniform1f(U.uLiveK,S.liveK*S.lights);gl.uniform2f(U.uLiveAB,liveAB[0],liveAB[1]);
-    gl.uniform1f(U.uLights,S.lights);gl.uniform1f(U.uPulse,S.pulse);gl.uniform1f(U.uExpo,S.expo);gl.uniform1f(U.uAA,1.1*dpr*D/f);
+    gl.uniform1f(U.uPinK,Math.max(.25,Math.min(1.7,.8*W/S.Rs)));gl.uniform1f(U.uLights,S.lights);gl.uniform1f(U.uPulse,S.pulse);gl.uniform1f(U.uExpo,S.expo);gl.uniform1f(U.uAA,1.1*dpr*D/f);
     gl.uniform3fv(U.uSun,sV);gl.uniform3fv(U.uSunB,sB);gl.uniform3fv(U.uAtm,S.tint);gl.uniform3fv(U.uHome,homeV);
     gl.drawArrays(gl.TRIANGLES,0,3)}
   document.addEventListener('visibilitychange',()=>{hidden=document.hidden;last=0;if(!hidden){S.sunT=0;S.boost=.3}});
@@ -1224,16 +1345,16 @@ void main(){
   return{S,ok:()=>!!gl&&!failed,hi:()=>hiState===2,sunNow,status,diag,
     geom(Rs,cy,instant){S.tRs=Rs;S.tcy=cy;if(instant){S.Rs=Rs;S.cy=cy;S.vR=S.vC=0}},
     /* the opening shot drives the camera directly: radius, centre (stage coordinates), tilt and turn */
-    view(o){S.fixed=1;if(o.Rs!=null){S.Rs=S.tRs=o.Rs}if(o.cy!=null){S.cy=S.tcy=o.cy}if(o.phi!=null)S.phi=o.phi;if(o.lam!=null)S.lam=o.lam;if(o.D!=null)S.D=o.D;S.vR=S.vC=0;S.boost=.3},
+    view(o){S.fixed=1;if(o.Rs!=null){S.Rs=S.tRs=o.Rs}if(o.cy!=null){S.cy=S.tcy=o.cy}if(o.phi!=null)S.phi=o.phi;if(o.lam!=null)S.lam=o.lam;if(o.D!=null)S.D=o.D;if(o.ox!=null)S.ox=o.ox;S.vR=S.vC=0;S.boost=.3},
     release(){S.fixed=0;S.vR=S.vC=0},
-    spin(d){S.hm=null;S.lam+=d;S.boost=.4},
+    spin(d){if(S.evOn)return;S.hm=null;S.lam+=d;S.boost=.4},          // (while you hold the planet up close, the dial never turns it)
     /* back to Gwalior by the shortest way round */
-    home(ms){const d=homeDelta();if(Math.abs(d)<1e-4){S.hm=null;return}S.hm={t0:performance.now(),L0:S.lam,d,ms:ms||1300};S.boost=(ms||1300)/1000+.3},
+    home(ms){if(S.evOn)return;const d=homeDelta();if(Math.abs(d)<1e-4){S.hm=null;return}S.hm={t0:performance.now(),L0:S.lam,d,ms:ms||1300};S.boost=(ms||1300)/1000+.3},
     /* the cube swipe: offset follows the finger; fold() keeps it when the page lands */
     swipe(rad){S.hm=null;S.sw=rad;S.boost=.4},fold(){S.lam+=S.sw;S.sw=0},
     pulse(){S.pulse=1;S.boost=1.5},
-    tint(hex){S.tTint=tintOf(hex)},
-    tintMix(a,b,k){const A=tintOf(a),B=tintOf(b);const m=A.map((v,i)=>v+(B[i]-v)*k);S.tint=m.slice();S.tTint=m;S.boost=.4},
+    tint(hex){S.tTint=DEF.slice()},                 // two-tone: the air stays the real blue for everyone
+    tintMix(a,b,k){S.tTint=DEF.slice()},
     tintDefault(){S.tTint=DEF.slice()},
     /* live clouds: a fresh world cloud map (ImageBitmap or canvas) and the levels that make it match the built-in clouds */
     live(x,ab){if(!gl||failed||!tLive){free(x);return false}
@@ -1243,7 +1364,10 @@ void main(){
       free(x);liveAB=ab||[1,0];S.live=1;S.boost=2;return true},
     liveOff(){S.live=0;S.boost=2},
     /* the sun: where it really is now (the phone's clock), or a fixed late morning over India */
-    sunMode(real){if(real){S.sunFix=0;S.sunT=0;S.sunB=sunNow()}else{const d=new Date();d.setUTCHours(5,0,0,0);S.sunFix=1;S.sunB=sunNow(d)}S.boost=1},
+    sunMode(real){if(real){S.sunFix=0;S.sunT=0;S.sunB=sunNow();S.skyT=0}else{const d=new Date();d.setUTCHours(5,0,0,0);S.sunFix=1;S.sunB=sunNow(d);S.skyT=d.getTime()}S.boost=1},
+    /* the camera, for anything drawn in the same sky (the stars): body ← view matrix, focal length and centre in CSS pixels */
+    cam(){const D=S.D;if(!W)resize();return{m:rot(),f:S.Rs/Math.tan(Math.asin(1/D)),cx:(W||innerWidth)/2+S.ox,cy:S.oy+S.cy,D,W:W||innerWidth,H:CH||innerHeight}},
+    camKey(){return(S.lam+S.sw).toFixed(5)+','+S.phi.toFixed(5)+','+S.Rs.toFixed(1)+','+S.ox.toFixed(1)+','+(S.oy+S.cy).toFixed(1)+','+S.D.toFixed(4)+','+(W||innerWidth)+','+(CH||innerHeight)},
     homeDelta}
 })();
 /* ================= live clouds: the real weather on the planet =================
@@ -1360,8 +1484,8 @@ function drawArc(){const W=G.W,SH=G.SH;if(!W)return;
       const isC=i===c,val=fut?0:(T.m.get(keyOf(level,period(level,i).s))||0);
       let g=`<g transform="rotate(${deg} ${cx} ${cy})" opacity="${op.toFixed(2)}">`;
       if(val>0){const bh=4+Math.min(1,Math.sqrt(val/T.p))*(Rd-Rs-11);
-        g+=`<line x1="${cx}" y1="${cy-Rs-5}" x2="${cx}" y2="${(cy-Rs-5-bh).toFixed(1)}" stroke="#ffcf5a" stroke-opacity="${isC?.95:.7}" stroke-width="2.2" stroke-linecap="round"/>`}
-      const tc=isC?'#ffd60a':'#fff',to=isC?1:.8,tw=isC?1.8:1.3;
+        g+=`<line x1="${cx}" y1="${cy-Rs-5}" x2="${cx}" y2="${(cy-Rs-5-bh).toFixed(1)}" stroke="#fff" stroke-opacity="${isC?.95:.5}" stroke-width="2.2" stroke-linecap="round"/>`}
+      const tc='#fff',to=isC?1:.8,tw=isC?1.8:1.3;
       g+=`<line x1="${cx}" y1="${cy-Rd}" x2="${cx}" y2="${cy-Rd-8}" stroke="${tc}" stroke-opacity="${to}" stroke-width="${tw}" stroke-linecap="round"/>`;
       const [t1,t2]=tickLabel(level,i);
       g+=`<text class="dn${isC?' c':''}" x="${cx}" y="${(cy-Rn+4.6).toFixed(1)}">${esc(t1)}</text>`;
@@ -1446,6 +1570,103 @@ gest.addEventListener('pointerup',gEnd);gest.addEventListener('pointercancel',e=
 gest.addEventListener('contextmenu',e=>e.preventDefault());
 gest.addEventListener('wheel',e=>{e.preventDefault();userMoved=true;setPos(pos+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/SP*.6);clearTimeout(gest._w);gest._w=setTimeout(snap,130)},{passive:false});
 
+/* ================= the planet, up close =================
+   Two fingers on the Earth and it comes out of the dial: the app steps aside and the planet is yours. Pinch to zoom — from the
+   whole Earth hanging in the real stars to a country filling the screen — one finger to turn it (it keeps turning a little when
+   you let go), double-tap to zoom in where you tapped, Done to put it back. It is the same camera that draws the stars, so the
+   sky turns and zooms with it. The zoom is a lens, not a flight: the picture grows about your fingers exactly like a photo. */
+const EV=(()=>{
+  const eg=$('eg'),done=$('eDone'),hint=$('eHint'),body=document.body,S=Earth.S;
+  let on=false,moving=false,P=new Map(),pend=new Map(),g=null,raf=0,first=false,R0=1,lastTap={t:0,x:0,y:0},wq=0;
+  const Wd=()=>innerWidth,Hd=()=>innerHeight;
+  const Rfit=()=>Math.min(Wd(),Hd())*.42,Rmax=()=>Wd()*3.1,PH=80*DEG;
+  const cam=()=>({x:Wd()/2+S.ox,y:S.oy+S.cy,R:S.Rs,lam:S.lam+S.sw,phi:S.phi});
+  function put(c){S.sw=0;Earth.view({Rs:c.R,cy:c.y-S.oy,ox:c.x-Wd()/2,lam:c.lam,phi:c.phi,D:3.6})}
+  const soft=R=>{const a=Rfit(),b=Rmax();return R<a?a-(a-R)*.3:R>b?b+(R-b)*.25:R};
+  const softPhi=p=>p>PH?PH+(p-PH)*.25:p<-PH?-PH+(p+PH)*.25:p;
+  const uiK=k=>Math.max(0,Math.min(1,1-Math.abs(Math.log(k))/Math.log(1.4)));
+  function stop(){cancelAnimationFrame(raf);raf=0}
+  function anim(c0,c1,ms,done){stop();moving=true;const t0=performance.now(),e=k=>1-Math.pow(1-k,3);
+    const f=()=>{const k=Math.min(1,(performance.now()-t0)/ms),q=e(k),L=(a,b)=>a+(b-a)*q;
+      put({x:L(c0.x,c1.x),y:L(c0.y,c1.y),R:c0.R*Math.pow(c1.R/c0.R,q),lam:L(c0.lam,c1.lam),phi:L(c0.phi,c1.phi)});
+      if(k<1)raf=requestAnimationFrame(f);else{raf=0;moving=false;done&&done()}};raf=requestAnimationFrame(f)}
+  /* where the camera may rest: never zoomed past the limits, the whole planet centred once it fits, the middle of the screen always on the Earth */
+  function legal(c,ax,ay){const w=Wd(),h=Hd(),R=Math.max(Rfit(),Math.min(Rmax(),c.R)),k=R/c.R;ax=ax==null?w/2:ax;ay=ay==null?h/2:ay;
+    let x=ax+(c.x-ax)*k,y=ay+(c.y-ay)*k;
+    if(2*R<Math.min(w,h)*.97){x=w/2;y=h*.47}
+    else{const dx=x-w/2,dy=y-h/2,d=Math.hypot(dx,dy),lim=R*.88;if(d>lim){x=w/2+dx/d*lim;y=h/2+dy/d*lim}}
+    return{x,y,R,lam:c.lam,phi:Math.max(-PH,Math.min(PH,c.phi))}}
+  function settle(ax,ay){const c=cam(),t=legal(c,ax,ay);
+    if(Math.abs(t.x-c.x)+Math.abs(t.y-c.y)+Math.abs(t.R-c.R)+Math.abs(t.phi-c.phi)*300<1.5){moving=false;return}
+    anim(c,t,420)}
+  function enter(){if(on)return;on=true;S.evOn=true;stop();
+    clearTimeout(setPos.h);S.hm=null;Earth.fold();R0=S.Rs;put(cam());
+    body.classList.add('ezoom');body.style.setProperty('--eui','1');
+    try{const a=document.activeElement;if(a&&a.blur&&a!==body)a.blur()}catch(_){}
+    AU.tick();haptic()}
+  function stay(){body.classList.remove('ezoom');body.classList.add('emode');
+    const n=+ls.get('hx_ehint',0);if(n<3){ls.set('hx_ehint',n+1);hint.classList.add('on');clearTimeout(hint._t);hint._t=setTimeout(()=>hint.classList.remove('on'),2800)}}
+  function exit(){if(!on||exit.go)return;exit.go=1;stop();g=null;P.clear();hint.classList.remove('on');
+    body.classList.remove('emode','ezoom');AU.tick();haptic();
+    const c0=cam(),R1=RSK[level]*G.W;let dl=(HOME.lon*DEG-c0.lam)%(2*Math.PI);if(dl>Math.PI)dl-=2*Math.PI;if(dl<-Math.PI)dl+=2*Math.PI;
+    anim(c0,{x:Wd()/2,y:S.oy+LIMB+R1,R:R1,lam:c0.lam+dl,phi:-6*DEG},640,()=>{on=false;S.evOn=false;exit.go=0;S.ox=0;earthGeom(true);Earth.release();drawArc()})}
+  function zoomTo(c,x,y,f){const R=Math.min(Rmax(),c.R*f),k=R/c.R;anim(c,legal({...c,R,x:x+k*(c.x-x),y:y+k*(c.y-y)},x,y),400)}
+  /* the gesture: the same pointers whether they began on the dial or on the planet */
+  function anchor(){const ps=[...P.values()],c=cam();
+    if(ps.length>=2){const[a,b]=ps;g={n:2,d0:Math.max(24,Math.hypot(a.x-b.x,a.y-b.y)),m0:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},c0:c,m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2}}}
+    else if(ps.length===1){const a=ps[0];g={n:1,p0:{x:a.x,y:a.y},c0:c,vx:0,vy:0,t:performance.now(),lx:a.x,ly:a.y,moved:false,t0:performance.now(),was:g&&g.n===2}}
+    else g=null}
+  function move(){if(!g)return;const ps=[...P.values()];
+    if(g.n===2&&ps.length>=2){const[a,b]=ps,d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};g.m=m;
+      const R=soft(g.c0.R*d/g.d0),k=R/g.c0.R;
+      put({...g.c0,R,x:m.x+k*(g.c0.x-g.m0.x),y:m.y+k*(g.c0.y-g.m0.y)});
+      if(body.classList.contains('ezoom'))body.style.setProperty('--eui',uiK(R/R0).toFixed(3))}
+    else if(g.n===1&&ps.length===1){const a=ps[0],now=performance.now(),dt=Math.max(4,now-g.t);
+      g.vx=g.vx*.5+.5*(a.x-g.lx)/dt;g.vy=g.vy*.5+.5*(a.y-g.ly)/dt;g.t=now;g.lx=a.x;g.ly=a.y;
+      const dx=a.x-g.p0.x,dy=a.y-g.p0.y;if(!g.moved&&Math.hypot(dx,dy)>7){g.moved=true;g.p0={x:a.x,y:a.y};return}
+      if(g.moved){const R=g.c0.R;put({...g.c0,lam:g.c0.lam-dx/R,phi:softPhi(g.c0.phi+dy/R)})}}}
+  /* a flick keeps the planet turning, slowing like a globe on a good bearing */
+  function fling(vx,vy){const R=S.Rs;let vl=-vx/R*1000,vp=vy/R*1000,lt=performance.now();if(Math.hypot(vl,vp)<.08){settle();return}
+    moving=true;const f=()=>{const now=performance.now(),dt=Math.min(.05,(now-lt)/1000);lt=now;const c=cam();
+      c.lam+=vl*dt;c.phi=c.phi+vp*dt;if(c.phi>PH||c.phi<-PH){c.phi=Math.max(-PH,Math.min(PH,c.phi));vp=0}put(c);
+      const fr=Math.exp(-dt*3.2);vl*=fr;vp*=fr;if(Math.hypot(vl,vp)>.03)raf=requestAnimationFrame(f);else{raf=0;settle()}};stop();raf=requestAnimationFrame(f)}
+  function lift(e){const p=P.get(e.pointerId);if(!p)return;e.stopPropagation();P.delete(e.pointerId);
+    const was=g;if(P.size){anchor();return}g=null;
+    if(!body.classList.contains('emode')){                 // the pinch that pulled the planet out of the dial
+      const k=S.Rs/R0;if(k>.86&&k<1.16){exit();return}stay();settle(was&&was.m?was.m.x:null,was&&was.m?was.m.y:null);return}
+    if(!was)return;
+    if(was.n===2){settle(was.m.x,was.m.y);return}
+    if(was.moved){if(performance.now()-was.t<90)fling(was.vx,was.vy);else settle();return}
+    if(was.was){settle();return}                          // the last finger of a pinch is not a tap
+    const now=performance.now();                           // a tap: two make a double-tap
+    if(now-lastTap.t<330&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<44){lastTap.t=0;
+      const c=cam();if(c.R<Rmax()*.62)zoomTo(c,e.clientX,e.clientY,2.2);else anim(c,legal({...c,R:Rfit()*1.08}),460);return}
+    lastTap={t:now,x:e.clientX,y:e.clientY};settle()}
+  /* fingers on the dial: if a second joins, the planet comes out */
+  $('earthWrap').addEventListener('pointerdown',e=>{if(on||introOn||cube||!gest.contains(e.target)||e.pointerType==='mouse')return;
+    pend.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pend.size>=2){e.stopPropagation();clearTimeout(holdT);
+      if(drag){drag=null;svg.style.transform='';svg.style.opacity='';S.tExpo=1;snap()}
+      enter();for(const[id,p]of pend)P.set(id,p);pend.clear();anchor()}},true);
+  eg.addEventListener('pointerdown',e=>{if(!on||exit.go)return;try{eg.setPointerCapture(e.pointerId)}catch(_){}
+    stop();moving=true;P.set(e.pointerId,{x:e.clientX,y:e.clientY});anchor()});
+  addEventListener('pointermove',e=>{const q=pend.get(e.pointerId);if(q){q.x=e.clientX;q.y=e.clientY}
+    const p=P.get(e.pointerId);if(!p)return;e.stopPropagation();p.x=e.clientX;p.y=e.clientY;move()},true);
+  addEventListener('pointerup',e=>{pend.delete(e.pointerId);lift(e)},true);
+  addEventListener('pointercancel',e=>{pend.delete(e.pointerId);lift(e)},true);
+  /* trackpads and mice: pinch (ctrl + wheel) on the dial brings it out; on the planet the wheel zooms */
+  function wheel(e){e.preventDefault();e.stopImmediatePropagation();if(!on){enter();stay()}const c=cam(),k=Math.exp(-e.deltaY*(e.ctrlKey?.012:.0025));
+    const R=Math.max(Rfit()*.9,Math.min(Rmax()*1.05,c.R*k)),q=R/c.R;put({...c,R,x:e.clientX+q*(c.x-e.clientX),y:e.clientY+q*(c.y-e.clientY)});
+    clearTimeout(wq);wq=setTimeout(()=>settle(e.clientX,e.clientY),160)}
+  gest.addEventListener('wheel',e=>{if(e.ctrlKey&&!introOn)wheel(e)},{passive:false,capture:true});
+  eg.addEventListener('wheel',wheel,{passive:false});
+  eg.addEventListener('contextmenu',e=>e.preventDefault());
+  done.addEventListener('click',exit);
+  addEventListener('keydown',e=>{if(on&&e.key==='Escape')exit()});
+  /* Safari's own page zoom would fight the planet's: the app never zooms as a page */
+  document.addEventListener('gesturestart',e=>e.preventDefault());
+  return{busy:()=>on&&(moving||P.size>0),get on(){return on},exit,enter}
+})();
 /* ================= render: one template for the live page and for the face turning in ================= */
 const screens=()=>[null,...M().map(m=>m.id)];
 const scrIdx=id=>Math.max(0,screens().indexOf(id||null));
@@ -1482,7 +1703,7 @@ function pageData(pid,cap){
       const dl=d===iso(T0)?'Today':d===iso(addD(T0,-1))?'Yesterday':WD[dt.getDay()]+', '+dt.getDate()+' '+MS[dt.getMonth()];
       const st=g[d].filter(r=>!isT(r)).reduce((x,r)=>x+r.amt,0);
       return `<div class="gh"><span>${esc(dl)}</span><span>${inr(st)}</span></div><div class="glass grp">${L.map(r=>rowHTML(r,!cap&&r.id===newId)).join('')}</div>`}).join('')
-    :`<div class="gh"></div><div class="glass grp"><div class="empty">Nothing ${level===0?'on this day':'in this '+LV[level].toLowerCase()}${pid?' for '+esc(mName(pid)):''}.</div></div>`;
+    :`<div class="gh"></div><div class="glass grp"><div class="empty">${i===0&&level===0&&!pid?'No expenses yet today.<small>Type one above, or tap the mic and say it.</small>':`Nothing ${level===0?'on this day':'in this '+LV[level].toLowerCase()}${pid?' for '+esc(mName(pid)):''}.`}</div></div>`;
   return{pid,grid:gridHTML(top,tot,f),catF:f,ebH:pid?`<b style="color:${pColor(pid)}">${esc(mName(pid))}</b> · ${esc(eb)}`:esc(eb),eb,tt,tot,sub:sub.join(' · '),
     stk:top.map(([k,v])=>`<i style="flex:${v};background:${cat(k).c}"></i>`).join(''),
     leg:top.slice(0,6).map(([k,v])=>`<div><i class="sw" style="background:${cat(k).c}"></i><span>${esc(cat(k).n)}</span><b>${inr(v)}</b></div>`).join(''),
@@ -1794,7 +2015,7 @@ function fly(text,color,fromEl,toEl,done){
     jelly(toEl,1.4);done(pan)}}
 async function submit(raw){
   raw=raw.trim();if(!raw)return;const p=parse(raw);
-  if(!(p.amt>0)){toast('No amount found','Try “Milk 1800 cash”');jelly($('form'),.6);AU.low();return}
+  if(!(p.amt>0)){toast('No amount found','Try “Milk 60 cash”');jelly($('form'),.6);AU.low();return}
   if(!me){openPick(null);return}
   const id='x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const o={amt:p.amt,cat:p.cat,who:p.who,by:me,mode:p.mode,d:p.d,note:p.note,text:raw.slice(0,140),ts:Date.now()};
@@ -1849,7 +2070,10 @@ function mkDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecognit
 function initDict(){dict=mkDict();if(!dict){syncBtn();return}
   dict.onPartial(({text})=>{if(text){$('q').value=(base+' '+text).trim();preview()}});
   dict.onFinal(({text})=>{base=(base+' '+text).trim();$('q').value=base;preview();syncBtn()});
-  dict.onState(({state})=>{listening=state!=='idle';syncBtn();$('q').placeholder=listening?'Listening…':'Milk 1800 cash'});syncBtn()}
+  dict.onState(({state})=>{listening=state!=='idle';syncBtn();$('q').placeholder=listening?'Listening…':qHint()});syncBtn()}
+/* the field says what it is for; once you are in it, it shows how */
+const qHint=()=>document.activeElement===$('q')?'e.g. Milk 60 cash':'Add an expense';
+$('q').addEventListener('focus',()=>{if(!listening)$('q').placeholder=qHint()});$('q').addEventListener('blur',()=>{if(!listening)$('q').placeholder=qHint()});
 /* ================= sheets (morph from origin) ================= */
 let openS=null,originEl=null;
 function openSheet(id,from){const s=$(id);if(openS&&openS!==s)closeSheet(true);openS=s;originEl=from||null;s.hidden=false;s.scrollTop=0;$('scrim').classList.add('on');
@@ -2116,30 +2340,50 @@ function heroFx(){const y=PAGE.scrollTop,h=$('hero');
   $('mini').classList.toggle('on',y>h.offsetTop+h.offsetHeight-40)}
 let ticking=false;PAGE.addEventListener('scroll',()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{ticking=false;heroFx()})},{passive:true});
 $('mini').onclick=()=>{PAGE.scrollTo({top:0,behavior:RM?'auto':'smooth'});setTimeout(()=>$('q').focus(),RM?0:380)};
-/* ================= hidden menu: hold the header, or pull the page down ================= */
-const MENU=$('menu');let menuOpen=false;
-function openMenu(x,y){if(menuOpen)return;menuOpen=true;AU.soft();haptic();const cm=mem(me);$('menuWho').textContent=cm?cm.n:'Choose';
-  MENU.hidden=false;$('mscrim').classList.add('on');const w=MENU.offsetWidth,h=MENU.offsetHeight;
-  const L=Math.max(12,Math.min(innerWidth-w-12,x-w/2)),T=Math.max(12+(window.visualViewport?0:0),Math.min(innerHeight-h-12,y+14));
-  MENU.style.left=L+'px';MENU.style.top=T+'px';MENU.style.transformOrigin=`${x-L}px ${y-T}px`;
-  if(!RM&&MENU.animate)MENU.animate([{transform:'scale(.2)',opacity:0,filter:'blur(8px)'},{transform:'scale(1.03)',opacity:1,filter:'blur(0)',offset:.65},{transform:'none'}],{duration:440,easing:'cubic-bezier(.3,1.2,.4,1)'})}
-function closeMenu(){if(!menuOpen)return;menuOpen=false;$('mscrim').classList.remove('on');
-  if(!RM&&MENU.animate){MENU.animate([{transform:'none',opacity:1},{transform:'scale(.6)',opacity:0}],{duration:200,easing:'ease-in'}).onfinish=()=>{if(!menuOpen)MENU.hidden=true}}else MENU.hidden=true}
+/* ================= the menu: the ••• button, holding the header, or pulling the page down =================
+   Like an iPhone menu: press, slide the finger over the choices (each one ticks as you cross it) and let go on the one you
+   want. A plain tap works too — the menu then stays open for the next tap. */
+const MENU=$('menu');let menuOpen=false,mDrag=null,mHl=null,mSkip=0;
+function openMenu(x,y,o){if(menuOpen)return;menuOpen=true;AU.soft();haptic();const cm=mem(me);$('menuWho').textContent=cm?cm.n:'Choose';
+  MENU.hidden=false;$('mscrim').classList.add('on');const w=MENU.offsetWidth,h=MENU.offsetHeight;let L,T,ox,oy;
+  if(o&&o.anchor){const r=o.anchor.getBoundingClientRect();L=Math.max(12,Math.min(innerWidth-w-12,r.right-w));T=Math.min(innerHeight-h-12,r.bottom+8);ox=r.right-L-r.width/2;oy=-6;o.anchor.classList.add('on')}
+  else{L=Math.max(12,Math.min(innerWidth-w-12,x-w/2));T=Math.max(12,Math.min(innerHeight-h-12,y+14));ox=x-L;oy=y-T}
+  MENU.style.left=L+'px';MENU.style.top=T+'px';MENU.style.transformOrigin=`${ox}px ${oy}px`;
+  mDrag=o&&o.ptr!=null?{id:o.ptr,x:o.x,y:o.y,moved:false}:null;
+  if(!RM&&MENU.animate)MENU.animate([{transform:'scale(.4)',opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.9,.25,1)'})}
+function closeMenu(){if(!menuOpen)return;menuOpen=false;mDrag=null;hl(null);$('mscrim').classList.remove('on');$('mBtn').classList.remove('on');
+  if(!RM&&MENU.animate){MENU.animate([{transform:'none',opacity:1},{transform:'scale(.7)',opacity:0}],{duration:160,easing:'ease-in'}).onfinish=()=>{if(!menuOpen)MENU.hidden=true}}else MENU.hidden=true}
+function hl(b){if(b===mHl)return;if(mHl)mHl.classList.remove('hl');mHl=b;if(b){b.classList.add('hl');AU.tick();haptic()}}
+const mAt=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.closest?el.closest('#menu [data-m]'):null};
+function mPick(m){closeMenu();setTimeout(()=>{if(m==='rep'){rp.who=filt;openRep(null)}else if(m==='set'){drawSet();openSheet('set',null)}else openPick(null)},RM?0:110)}
+/* the finger slides over the choices */
+addEventListener('pointermove',e=>{if(!menuOpen||!mDrag||e.pointerId!==mDrag.id)return;
+  if(Math.hypot(e.clientX-mDrag.x,e.clientY-mDrag.y)>6)mDrag.moved=true;hl(mAt(e.clientX,e.clientY))},{capture:true,passive:true});
+addEventListener('pointerup',e=>{if(!mDrag||e.pointerId!==mDrag.id)return;const d=mDrag;mDrag=null;const b=mAt(e.clientX,e.clientY);
+  if(b&&(d.moved||d.inMenu)){mSkip=performance.now();hl(null);mPick(b.dataset.m);return}
+  hl(null)},{capture:true});
+addEventListener('pointercancel',e=>{if(mDrag&&e.pointerId===mDrag.id){mDrag=null;hl(null)}},{capture:true});
+addEventListener('touchmove',e=>{if(menuOpen&&mDrag)e.preventDefault()},{passive:false});   // the page stays still while choosing
+MENU.addEventListener('pointerdown',e=>{mDrag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,inMenu:true};hl(e.target.closest('[data-m]'))});
+MENU.addEventListener('click',e=>{if(performance.now()-mSkip<600)return;const b=e.target.closest('[data-m]');if(b)mPick(b.dataset.m)});
 $('mscrim').onclick=closeMenu;
-MENU.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;closeMenu();
-  setTimeout(()=>{if(m==='rep'){rp.who=filt;openRep(null)}else if(m==='set'){drawSet();openSheet('set',null)}else openPick(null)},RM?0:120)});
+/* the ••• button: the menu opens the moment it is touched, so the same press can slide straight onto a choice */
+$('mBtn').addEventListener('pointerdown',e=>{e.stopPropagation();if(menuOpen){closeMenu();return}openMenu(0,0,{anchor:$('mBtn'),ptr:e.pointerId,x:e.clientX,y:e.clientY})});
+$('mBtn').addEventListener('click',e=>e.stopPropagation());
+/* holding the header opens it under the finger */
 let hHold=0,hStart=null;
-$('hero').addEventListener('pointerdown',e=>{if(e.target.closest('button,input,.sum'))return;hStart={x:e.clientX,y:e.clientY};clearTimeout(hHold);
-  hHold=setTimeout(()=>{if(hStart){jelly($('ttl'),.5);openMenu(hStart.x,hStart.y);hStart=null}},480)});
+$('hero').addEventListener('pointerdown',e=>{if(e.target.closest('button,input,.sum'))return;hStart={x:e.clientX,y:e.clientY,id:e.pointerId};clearTimeout(hHold);
+  hHold=setTimeout(()=>{if(hStart){jelly($('ttl'),.35);openMenu(hStart.x,hStart.y,{ptr:hStart.id,x:hStart.x,y:hStart.y});hStart=null}},450)});
 $('hero').addEventListener('pointermove',e=>{if(hStart&&Math.hypot(e.clientX-hStart.x,e.clientY-hStart.y)>8){clearTimeout(hHold);hStart=null}});
 ['pointerup','pointercancel','pointerleave'].forEach(t=>$('hero').addEventListener(t,()=>{clearTimeout(hHold);hStart=null}));
-$('hero').addEventListener('contextmenu',e=>e.preventDefault());
+/* pulling the page down from the top */
 let pull=null;
 PAGE.addEventListener('touchstart',e=>{if(PAGE.scrollTop<=0&&e.touches.length===1)pull={x:e.touches[0].clientX,y:e.touches[0].clientY,fired:false};else pull=null},{passive:true});
 PAGE.addEventListener('touchmove',e=>{if(!pull||pull.fired||cube)return;const dy=e.touches[0].clientY-pull.y,dx=e.touches[0].clientX-pull.x;if(dy>84&&dy>Math.abs(dx)*1.5&&PAGE.scrollTop<=0){pull.fired=true;openMenu(innerWidth/2,60)}},{passive:true});
 addEventListener('touchend',()=>{pull=null},{passive:true});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
-
+/* nothing in the app pops up the browser's own long-press menu (Copy, Translate, Speak, Open link…) — only text fields do */
+document.addEventListener('contextmenu',e=>{if(!(e.target.closest&&e.target.closest('input,textarea')))e.preventDefault()});
 /* ================= person screens: the top of the app is a cube you turn with your finger =================
    Everyone → Papa → Mummy → Me → Didi → (back to Everyone). The face follows the finger 1:1 and can be held half-turned;
    let go past a third of the way (or flick) and it lands on the next face. The planet turns with it — one full revolution
@@ -2216,16 +2460,62 @@ addEventListener('keydown',e=>{const a=document.activeElement;if(openS||menuOpen
 /* first visit: half a second's peek at Papa's face so the turn is discoverable */
 function cubePeek(){if(RM||ls.get('hx_peek',false))return;ls.set('hx_peek',true);
   cubeTo(-.17,0,()=>setTimeout(()=>{if(!cube)cubeTo(0,0,()=>{FB.hidden=true;cubeNb=-1;GH.innerHTML=''})},320))}
-Earth.S.canWork=()=>!drag&&!cube&&!cubeRaf&&!sw&&!introMoving&&performance.now()-lastSpin>400;
-/* ================= stars ================= */
-/* one fixed star field behind everything; the water drop reads the same list to show them refracted */
-function drawStars(){const c=$('stars'),x=c.getContext('2d'),d=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight+80;c.width=w*d;c.height=h*d;c.style.height=h+'px';x.setTransform(d,0,0,d,0,0);
-  let s=987654321;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;const n=Math.round(w*h/1500);STARS=[];
-  for(let i=0;i<n;i++){const px=rnd()*w,py=rnd()*h,big=rnd()<.045,r=big?.8+rnd()*.5:.25+rnd()*.5,a=big?.65+rnd()*.3:.16+rnd()*.45,hue=rnd();
-    const col=hue<.14?'#afcdff':hue>.94?'#ffe1b9':'#fff';STARS.push({x:px,y:py,r,a,c:col});
-    x.globalAlpha=a;x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,7);x.fill()}
-  x.globalAlpha=1;drawArc()}
-drawStars();addEventListener('resize',()=>{clearTimeout(drawStars._t);drawStars._t=setTimeout(drawStars,250)});
+Earth.S.canWork=()=>!drag&&!cube&&!cubeRaf&&!sw&&!introMoving&&!EV.busy()&&performance.now()-lastSpin>400;
+/* ================= the real sky =================
+   41,000 real stars (every star brighter than magnitude 8, from the Hipparcos catalogue via d3-celestial) and the Milky Way,
+   each exactly where it is right now. The sky turns around the planet once a sidereal day by the phone's clock, and every
+   turn of the camera — moving through days, zooming, the opening shot — carries it along, as a real camera in orbit would.
+   Stars behind the planet are hidden by it. */
+const SKY=(()=>{
+  const cv=$('stars'),x=cv.getContext('2d'),mwc=document.createElement('canvas'),mx=mwc.getContext('2d');
+  let cat=null,n=0,mw=null,MW=0,MH=0,img=null,key='',drawn=0,dpr=1,W=0,H=0;
+  const gmst=t=>{const d=t/864e5+2440587.5-2451545;return((280.46061837+360.98564736629*d)%360)*DEG};
+  /* star colour from its B−V index: hot blue-white → sun-like white → cool orange */
+  function col(bv){const k=Math.max(-.3,Math.min(1.8,bv));
+    if(k<0)return[.74,.82,1];if(k<.45)return[.86+.3*k,.9+.2*k,1];if(k<1.1){const t=(k-.45)/.65;return[1,1-.1*t,1-.25*t]}const t=Math.min(1,(k-1.1)/.7);return[1,.9-.12*t,.75-.2*t]}
+  let cs=[];
+  fetch('tex/sky.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{const dv=new DataView(b);n=b.byteLength/6|0;const c=new Float32Array(n*6),k=[];
+    for(let i=0;i<n;i++){const ra=dv.getUint16(i*6,true)/65535*2*Math.PI,de=(dv.getUint16(i*6+2,true)/65535*180-90)*DEG,mag=dv.getUint8(i*6+4)/25-2,bv=dv.getUint8(i*6+5)/100-.5,[r,g,bl]=col(bv);
+      /* how a star looks: brightness and size both follow its magnitude — the faintest (8) are pin-pricks you only just see */
+      c.set([Math.cos(de)*Math.sin(ra),Math.sin(de),Math.cos(de)*Math.cos(ra),Math.max(.2,Math.min(1,1.02-(mag+1.5)*.09)),Math.max(.5,1.6-(mag+1.5)*.14),mag],i*6);
+      k.push(`rgb(${r*255|0},${g*255|0},${bl*255|0})`)}
+    cat=c;cs=k;key=''}).catch(()=>{});
+  const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=MW=im.width;c.height=MH=im.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);
+    const d=g.getImageData(0,0,MW,MH).data;mw=new Uint8Array(MW*MH);for(let i=0;i<mw.length;i++)mw[i]=d[i*4];key=''};im.src='tex/mw.jpg';
+  function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+'px';cv.style.height=H+'px';key=''}
+  /* the Milky Way: worked out on a coarse grid (one sample per 6 px) and drawn smoothed — it is a soft glow anyway */
+  function milkyWay(c,ct,st){const cs=6,gw=Math.ceil(W/cs)+1,gh=Math.ceil(H/cs)+1;if(mwc.width!==gw||mwc.height!==gh||!img){mwc.width=gw;mwc.height=gh;img=mx.createImageData(gw,gh)}
+    const d=img.data,m=c.m,f=c.f,D=c.D;
+    for(let j=0;j<gh;j++){const vy=(c.cy-j*cs)/f;for(let i=0;i<gw;i++){const vx=(i*cs-c.cx)/f,L=1/Math.sqrt(vx*vx+vy*vy+1),ux=vx*L,uy=vy*L,uz=-L,k=(i+j*gw)*4;
+      const b=D*uz;if(b<0&&b*b-(D*D-1)>0){d[k+3]=0;continue}                       // behind the planet
+      const bx=m[0][0]*ux+m[0][1]*uy+m[0][2]*uz,by=m[1][0]*ux+m[1][1]*uy+m[1][2]*uz,bz=m[2][0]*ux+m[2][1]*uy+m[2][2]*uz;
+      const ix=bx*ct+bz*st,iz=bz*ct-bx*st;
+      let u=Math.atan2(ix,iz)/(2*Math.PI);if(u<0)u+=1;const v=(.5-Math.asin(Math.max(-1,Math.min(1,by)))/Math.PI);
+      const p=mw[Math.min(MH-1,v*MH|0)*MW+Math.min(MW-1,u*MW|0)]/255;
+      d[k]=240;d[k+1]=238;d[k+2]=255;d[k+3]=p*p*40+p*16}}
+    mx.putImageData(img,0,0);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(mwc,0,0,gw*cs,gh*cs)}
+  function draw(c){const t=Earth.S.skyT||Date.now(),th=gmst(t),ct=Math.cos(th),st=Math.sin(th),m=c.m,D=c.D,f=c.f;
+    x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+    if(mw)milkyWay(c,ct,st);
+    STARS=[];if(!cat)return;
+    for(let i=0;i<n;i++){const o=i*6,ix=cat[o],iy=cat[o+1],iz=cat[o+2];
+      const bx=ix*ct-iz*st,bz=iz*ct+ix*st;                                         // the sky as the turning Earth sees it now
+      const vz=m[0][2]*bx+m[1][2]*iy+m[2][2]*bz;if(vz>-1e-3)continue;              // behind the camera
+      const b=D*vz;if(b*b-(D*D-1)>0)continue;                                       // behind the planet
+      const vx=m[0][0]*bx+m[1][0]*iy+m[2][0]*bz,vy=m[0][1]*bx+m[1][1]*iy+m[2][1]*bz;
+      const sx=c.cx+f*vx/-vz,sy=c.cy-f*vy/-vz;if(sx<-8||sx>W+8||sy<-8||sy>H+8)continue;
+      const a=cat[o+3],r=cat[o+4];x.fillStyle=cs[i];
+      if(cat[o+5]<2){x.globalAlpha=a*.1;x.beginPath();x.arc(sx,sy,r*4.2,0,6.2832);x.fill();x.globalAlpha=a*.28;x.beginPath();x.arc(sx,sy,r*2,0,6.2832);x.fill()}
+      x.globalAlpha=a;if(r<.8)x.fillRect(sx-r,sy-r,r*2,r*2);else{x.beginPath();x.arc(sx,sy,r,0,6.2832);x.fill()}
+      if(STARS.length<700)STARS.push({x:sx,y:sy,r,a,c:cs[i]})}
+    x.globalAlpha=1;
+    drawn=performance.now()}
+  /* redraw only when the camera moved (or every 20 s, as the sky turns) */
+  function loop(){requestAnimationFrame(loop);if(document.hidden)return;const k=Earth.camKey()+(cat?1:0)+(mw?1:0);
+    if(k===key&&performance.now()-drawn<2e4)return;key=k;draw(Earth.cam())}
+  size();addEventListener('resize',()=>{clearTimeout(size._t);size._t=setTimeout(size,200)});requestAnimationFrame(loop);
+  return{redraw(){key=''}}
+})();
 /* ================= opening shot: the whole Earth, then it rolls down into the dial =================
    Like waking an iPhone with the Earth wallpaper and swiping up: first the full globe mid-screen with today's date and today's
    spending above it (where a lock screen keeps its clock). Then the planet grows, slides down and tips forward — Gwalior climbs
@@ -2305,12 +2595,12 @@ const ACCT_FLOW=(()=>{
   function err(t){const e=$('aErr');if(e)e.textContent=t||''}
   const T={email:['Sign in',1],code:['Sign in',1],name:['Join the family',0],wait:['Request sent',1],declined:['Not accepted',1],admin:['Welcome',0],joined:['Welcome',0]};
   function draw(){const b=$('acctBody');const [t,cl]=T[view]||['Account',1];$('acctT').textContent=t;$('acctX').style.visibility=cl?'visible':'hidden';
-    if(view==='email')b.innerHTML=`<div class="acc"><div class="aic">✉️</div><div class="big2">Sign in with email</div>
+    if(view==='email')b.innerHTML=`<div class="acc"><div class="aic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.6 7.2 8.4 5.9 8.4-5.9"/></svg></div><div class="big2">Sign in with email</div>
       <p class="sub">We’ll email you a code. No password to remember.</p>
       <div class="box"><div class="fl"><input id="aEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Your email" value="${esc(email)}" enterkeyhint="send" aria-label="Email"></div></div>
       <button class="btn y wide" data-a="send">Send code</button>
       <button class="lnk" data-a="skip">Not now — use on this phone only</button><p class="aerr" id="aErr"></p>${IOS_SAFARI()?'<div class="inst" style="text-align:left"><b>First, put the app on your Home Screen</b>Tap <span class="shr"></span> Share below, then <b>Add to Home Screen</b>, open it from there and sign in inside it. (The Home Screen app keeps its own sign-in.)</div>':''}</div>`;
-    else if(view==='code'){b.innerHTML=`<div class="acc"><div class="aic">🔢</div><div class="big2">Enter the code</div>
+    else if(view==='code'){b.innerHTML=`<div class="acc"><div class="aic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/></svg></div><div class="big2">Enter the code</div>
       <p class="sub">Sent to <b>${esc(email)}</b>. It can take a minute — check Spam too.</p>
       <input id="aCode" class="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" placeholder="······" enterkeyhint="done" aria-label="Code from the email">
       <button class="btn y wide" data-a="verify">Sign in</button>
@@ -2319,25 +2609,25 @@ const ACCT_FLOW=(()=>{
         <div id="aLinkBox" hidden><p class="sub" style="font-size:14px;margin:8px 4px 12px">In the email, <b>press and hold</b> the link → <b>Copy Link</b>. Don’t tap it. Then:</p>
         <button class="btn y wide" data-a="pastelink">Paste the link</button>
         <div class="box" style="margin-top:10px"><div class="fl"><input id="aLink" placeholder="…or paste it here" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Link from the email"></div></div></div></div></div>`;resTick()}
-    else if(view==='name')b.innerHTML=`<div class="acc"><div class="aic">👋</div><div class="big2">Ask to join the family</div>
+    else if(view==='name')b.innerHTML=`<div class="acc"><div class="aic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20.5c1.2-3.8 3.6-5.6 6.5-5.6 1.4 0 2.7.4 3.8 1.2"/><path d="M18 14.5v6M15 17.5h6"/></svg></div><div class="big2">Ask to join the family</div>
       <p class="sub">Signed in as <b>${esc((ACCT.u||{}).email||email)}</b>. Write your name so the admin knows it’s you.</p>
       <div class="box"><div class="fl"><input id="aName" maxlength="30" placeholder="Your name" value="${esc(ls.get('gk_myname',''))}" autocapitalize="words" enterkeyhint="send" aria-label="Your name"></div></div>
       <button class="btn y wide" data-a="req">Send request</button>
       <p class="sub" style="font-size:13px;margin-top:12px">The first person on a new family becomes its admin straight away.</p>
       <button class="lnk" data-a="out">Use a different email</button><p class="aerr" id="aErr"></p></div>`;
-    else if(view==='wait')b.innerHTML=`<div class="acc"><div class="aic">⏳</div><div class="big2">Waiting for the admin</div>
+    else if(view==='wait')b.innerHTML=`<div class="acc"><div class="aic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.1 2"/></svg></div><div class="big2">Waiting for the admin</div>
       <p class="sub">Your request has reached the family’s admin. As soon as they accept it, this phone joins by itself — you’ll see it right here.</p>
       <button class="btn wide" data-a="check">Check now</button>
       <button class="btn wide" data-a="meanwhile">Use on this phone meanwhile</button>
       <button class="lnk" data-a="out">Sign out</button><p class="aerr" id="aErr"></p></div>`;
-    else if(view==='declined')b.innerHTML=`<div class="acc"><div class="aic">✋</div><div class="big2">Request not accepted</div>
+    else if(view==='declined')b.innerHTML=`<div class="acc"><div class="aic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M8.6 15.4l6.8-6.8"/></svg></div><div class="big2">Request not accepted</div>
       <p class="sub">The admin didn’t accept <b>${esc((ACCT.u||{}).email||email)}</b>. You can still use the app on this phone, or sign in with another email.</p>
       <button class="btn wide" data-a="meanwhile">Use on this phone only</button>
       <button class="lnk" data-a="out">Sign in with another email</button></div>`;
-    else if(view==='admin')b.innerHTML=`<div class="acc"><div class="aic">👑</div><div class="big2">You’re the admin</div>
+    else if(view==='admin')b.innerHTML=`<div class="acc"><div class="aic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 5.4 6v5.2c0 4.1 2.8 7.7 6.6 9.4 3.8-1.7 6.6-5.3 6.6-9.4V6z"/><path d="m9.1 12.2 2 2 3.9-4"/></svg></div><div class="big2">You’re the admin</div>
       <p class="sub">This is a new family. When someone opens the app and signs in with their email, their request comes to you — a red badge next to the date, and in Settings — and you accept or discard it.</p>
       <button class="btn y wide" data-a="done">Start</button></div>`;
-    else if(view==='joined')b.innerHTML=`<div class="acc"><div class="aic">🎉</div><div class="big2">You’re in!</div>
+    else if(view==='joined')b.innerHTML=`<div class="acc"><div class="aic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="m8.2 12.4 2.6 2.6 5-5.2"/></svg></div><div class="big2">You’re in!</div>
       <p class="sub">The family’s entries are coming to this phone. Everything you add now is shared with the family.</p>
       <button class="btn y wide" data-a="done">Start</button></div>`}
   function show(v){view=v;draw();if(!openS||openS.id!=='acct')openSheet('acct',null);clearTimeout(pollT);if(v==='wait')poll()}
@@ -2369,7 +2659,7 @@ const ACCT_FLOW=(()=>{
         /* a brand-new family: the "Me" in the list of people becomes the founder's own name, so it means the same on every phone */
         if(src==='request'&&m.role==='admin'&&m.name){const x=cfg.members.find(p=>p.id==='me'&&p.n==='Me');if(x){x.n=m.name.slice(0,20);saveCfg()}}
         if(inSheet||src==='request'||src==='signin'){view=src==='request'&&m.role==='admin'?'admin':'joined';if(inSheet)draw();else show(view)}
-        else{toast('You’re in! 🎉','The family’s entries are coming to this phone',false);AU.soft()}}
+        else{toast('You’re in','The family’s entries are coming to this phone',false);AU.soft()}}
       else if(old&&old.role!==m.role&&m.role==='admin')toast('You’re now an admin','You can accept people in Settings',false)}
     else if(m.status==='pending'){if(inSheet||src==='request'||src==='signin')show('wait')}
     else if(m.status==='rejected'){if(was!=='rejected'||inSheet||src==='signin')show('declined')}
@@ -2486,7 +2776,7 @@ addEventListener('offline',()=>toast('You’re offline','Keep adding — everyth
 addEventListener('online',()=>{if(ACCT.ok()&&SYNC.pending())toast('Back online','Sending this phone’s new entries',false)});
 /* test hook (only with ?test in the address) */
 if(/[?&]test\b/.test(location.search))window.__t={parse,classify,cubeSet,cubeLand,get intro(){return introOn},sunNow:Earth.sunNow,get cube(){return cube},get cubeRaf(){return cubeRaf},get cubeP(){return cubeP},get openS(){return openS&&openS.id},get menuOpen(){return menuOpen},turn,get pos(){return pos},get level(){return level},get drag(){return drag},get filt(){return filt},setPos,snap,render,drawArc,Earth,AU,
-  API,ACCT,ACCT_FLOW,SYNC,LIVE,ALL,OUT,importCsv,parseCsv,put,drop,get rows(){return rows},get cfg(){return cfg},get me(){return me}};
+  API,ACCT,ACCT_FLOW,SYNC,LIVE,ALL,OUT,importCsv,parseCsv,put,drop,get rows(){return rows},get cfg(){return cfg},get me(){return me},get stars(){return STARS.length},SKY,closeSheet,openSheet};
 }
 </script>
 </body>

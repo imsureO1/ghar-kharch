@@ -38,4 +38,7 @@ function mkDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecognit
 function initDict(){dict=mkDict();if(!dict){syncBtn();return}
   dict.onPartial(({text})=>{if(text){$('q').value=(base+' '+text).trim();preview()}});
   dict.onFinal(({text})=>{base=(base+' '+text).trim();$('q').value=base;preview();syncBtn()});
-  dict.onState(({state})=>{listening=state!=='idle';syncBtn();$('q').placeholder=listening?'Listening…':'Milk 1800 cash'});syncBtn()}
+  dict.onState(({state})=>{listening=state!=='idle';syncBtn();$('q').placeholder=listening?'Listening…':qHint()});syncBtn()}
+/* the field says what it is for; once you are in it, it shows how */
+const qHint=()=>document.activeElement===$('q')?'e.g. Milk 60 cash':'Add an expense';
+$('q').addEventListener('focus',()=>{if(!listening)$('q').placeholder=qHint()});$('q').addEventListener('blur',()=>{if(!listening)$('q').placeholder=qHint()});

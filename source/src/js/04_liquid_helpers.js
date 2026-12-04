@@ -12,5 +12,5 @@ const countTo=counter($('total')),countMini=counter($('mTot')),countRep=counter(
 document.addEventListener('pointermove',e=>{const g=e.target.closest&&e.target.closest('.glass');if(!g)return;const r=g.getBoundingClientRect();
   g.style.setProperty('--sx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%');g.style.setProperty('--sy',((e.clientY-r.top)/r.height*100).toFixed(1)+'%');g.classList.add('lit');clearTimeout(g._lt);g._lt=setTimeout(()=>g.classList.remove('lit'),900)},{passive:true});
 document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('.glass');if(!g)return;const r=g.getBoundingClientRect();g.style.setProperty('--sx',((e.clientX-r.left)/r.width*100)+'%');g.style.setProperty('--sy',((e.clientY-r.top)/r.height*100)+'%');g.classList.add('lit');clearTimeout(g._lt);g._lt=setTimeout(()=>g.classList.remove('lit'),900)},{passive:true});
-function jelly(el,amt=1){if(RM||!el.animate)return;el.animate([{transform:'scale(1)'},{transform:`scale(${1+.09*amt},${1-.06*amt})`},{transform:`scale(${1-.04*amt},${1+.05*amt})`},{transform:'scale(1)'}],{duration:620,easing:'ease-out'})}
+function jelly(el,amt=1){if(RM||!el.animate)return;el.animate([{transform:'scale(1)'},{transform:`scale(${1+.025*amt})`},{transform:'scale(1)'}],{duration:360,easing:'cubic-bezier(.2,.8,.3,1)'})}   // a small nod, not a wobble
 

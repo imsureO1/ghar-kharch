@@ -10,12 +10,12 @@ const ACCT_FLOW=(()=>{
   function err(t){const e=$('aErr');if(e)e.textContent=t||''}
   const T={email:['Sign in',1],code:['Sign in',1],name:['Join the family',0],wait:['Request sent',1],declined:['Not accepted',1],admin:['Welcome',0],joined:['Welcome',0]};
   function draw(){const b=$('acctBody');const [t,cl]=T[view]||['Account',1];$('acctT').textContent=t;$('acctX').style.visibility=cl?'visible':'hidden';
-    if(view==='email')b.innerHTML=`<div class="acc"><div class="aic">✉️</div><div class="big2">Sign in with email</div>
+    if(view==='email')b.innerHTML=`<div class="acc"><div class="aic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.6 7.2 8.4 5.9 8.4-5.9"/></svg></div><div class="big2">Sign in with email</div>
       <p class="sub">We’ll email you a code. No password to remember.</p>
       <div class="box"><div class="fl"><input id="aEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Your email" value="${esc(email)}" enterkeyhint="send" aria-label="Email"></div></div>
       <button class="btn y wide" data-a="send">Send code</button>
       <button class="lnk" data-a="skip">Not now — use on this phone only</button><p class="aerr" id="aErr"></p>${IOS_SAFARI()?'<div class="inst" style="text-align:left"><b>First, put the app on your Home Screen</b>Tap <span class="shr"></span> Share below, then <b>Add to Home Screen</b>, open it from there and sign in inside it. (The Home Screen app keeps its own sign-in.)</div>':''}</div>`;
-    else if(view==='code'){b.innerHTML=`<div class="acc"><div class="aic">🔢</div><div class="big2">Enter the code</div>
+    else if(view==='code'){b.innerHTML=`<div class="acc"><div class="aic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/></svg></div><div class="big2">Enter the code</div>
       <p class="sub">Sent to <b>${esc(email)}</b>. It can take a minute — check Spam too.</p>
       <input id="aCode" class="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" placeholder="······" enterkeyhint="done" aria-label="Code from the email">
       <button class="btn y wide" data-a="verify">Sign in</button>
@@ -24,25 +24,25 @@ const ACCT_FLOW=(()=>{
         <div id="aLinkBox" hidden><p class="sub" style="font-size:14px;margin:8px 4px 12px">In the email, <b>press and hold</b> the link → <b>Copy Link</b>. Don’t tap it. Then:</p>
         <button class="btn y wide" data-a="pastelink">Paste the link</button>
         <div class="box" style="margin-top:10px"><div class="fl"><input id="aLink" placeholder="…or paste it here" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Link from the email"></div></div></div></div></div>`;resTick()}
-    else if(view==='name')b.innerHTML=`<div class="acc"><div class="aic">👋</div><div class="big2">Ask to join the family</div>
+    else if(view==='name')b.innerHTML=`<div class="acc"><div class="aic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20.5c1.2-3.8 3.6-5.6 6.5-5.6 1.4 0 2.7.4 3.8 1.2"/><path d="M18 14.5v6M15 17.5h6"/></svg></div><div class="big2">Ask to join the family</div>
       <p class="sub">Signed in as <b>${esc((ACCT.u||{}).email||email)}</b>. Write your name so the admin knows it’s you.</p>
       <div class="box"><div class="fl"><input id="aName" maxlength="30" placeholder="Your name" value="${esc(ls.get('gk_myname',''))}" autocapitalize="words" enterkeyhint="send" aria-label="Your name"></div></div>
       <button class="btn y wide" data-a="req">Send request</button>
       <p class="sub" style="font-size:13px;margin-top:12px">The first person on a new family becomes its admin straight away.</p>
       <button class="lnk" data-a="out">Use a different email</button><p class="aerr" id="aErr"></p></div>`;
-    else if(view==='wait')b.innerHTML=`<div class="acc"><div class="aic">⏳</div><div class="big2">Waiting for the admin</div>
+    else if(view==='wait')b.innerHTML=`<div class="acc"><div class="aic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.1 2"/></svg></div><div class="big2">Waiting for the admin</div>
       <p class="sub">Your request has reached the family’s admin. As soon as they accept it, this phone joins by itself — you’ll see it right here.</p>
       <button class="btn wide" data-a="check">Check now</button>
       <button class="btn wide" data-a="meanwhile">Use on this phone meanwhile</button>
       <button class="lnk" data-a="out">Sign out</button><p class="aerr" id="aErr"></p></div>`;
-    else if(view==='declined')b.innerHTML=`<div class="acc"><div class="aic">✋</div><div class="big2">Request not accepted</div>
+    else if(view==='declined')b.innerHTML=`<div class="acc"><div class="aic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M8.6 15.4l6.8-6.8"/></svg></div><div class="big2">Request not accepted</div>
       <p class="sub">The admin didn’t accept <b>${esc((ACCT.u||{}).email||email)}</b>. You can still use the app on this phone, or sign in with another email.</p>
       <button class="btn wide" data-a="meanwhile">Use on this phone only</button>
       <button class="lnk" data-a="out">Sign in with another email</button></div>`;
-    else if(view==='admin')b.innerHTML=`<div class="acc"><div class="aic">👑</div><div class="big2">You’re the admin</div>
+    else if(view==='admin')b.innerHTML=`<div class="acc"><div class="aic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 5.4 6v5.2c0 4.1 2.8 7.7 6.6 9.4 3.8-1.7 6.6-5.3 6.6-9.4V6z"/><path d="m9.1 12.2 2 2 3.9-4"/></svg></div><div class="big2">You’re the admin</div>
       <p class="sub">This is a new family. When someone opens the app and signs in with their email, their request comes to you — a red badge next to the date, and in Settings — and you accept or discard it.</p>
       <button class="btn y wide" data-a="done">Start</button></div>`;
-    else if(view==='joined')b.innerHTML=`<div class="acc"><div class="aic">🎉</div><div class="big2">You’re in!</div>
+    else if(view==='joined')b.innerHTML=`<div class="acc"><div class="aic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="m8.2 12.4 2.6 2.6 5-5.2"/></svg></div><div class="big2">You’re in!</div>
       <p class="sub">The family’s entries are coming to this phone. Everything you add now is shared with the family.</p>
       <button class="btn y wide" data-a="done">Start</button></div>`}
   function show(v){view=v;draw();if(!openS||openS.id!=='acct')openSheet('acct',null);clearTimeout(pollT);if(v==='wait')poll()}
@@ -74,7 +74,7 @@ const ACCT_FLOW=(()=>{
         /* a brand-new family: the "Me" in the list of people becomes the founder's own name, so it means the same on every phone */
         if(src==='request'&&m.role==='admin'&&m.name){const x=cfg.members.find(p=>p.id==='me'&&p.n==='Me');if(x){x.n=m.name.slice(0,20);saveCfg()}}
         if(inSheet||src==='request'||src==='signin'){view=src==='request'&&m.role==='admin'?'admin':'joined';if(inSheet)draw();else show(view)}
-        else{toast('You’re in! 🎉','The family’s entries are coming to this phone',false);AU.soft()}}
+        else{toast('You’re in','The family’s entries are coming to this phone',false);AU.soft()}}
       else if(old&&old.role!==m.role&&m.role==='admin')toast('You’re now an admin','You can accept people in Settings',false)}
     else if(m.status==='pending'){if(inSheet||src==='request'||src==='signin')show('wait')}
     else if(m.status==='rejected'){if(was!=='rejected'||inSheet||src==='signin')show('declined')}

@@ -50,6 +50,8 @@ def main():
         shutil.copytree(SRC, OUT + '/source/src')
         shutil.copytree(STATIC, OUT + '/source/static')
         shutil.copy(HERE + '/build.py', OUT + '/source/build.py')
+        if os.path.isdir(HERE + '/tools'):
+            shutil.copytree(HERE + '/tools', OUT + '/source/tools', ignore=shutil.ignore_patterns('__pycache__'))
     elif not os.path.exists(OUT + '/config.js'):
         shutil.copy(STATIC + '/config.js', OUT + '/config.js')
     stamp = time.strftime('%Y.%m.%d-%H%M')

@@ -23,8 +23,8 @@ On iPhone: open in Safari → Share → **Add to Home Screen**.
 
 * `index.html` — the whole app (styles and code inline)
 * `sw.js` — the offline helper (service worker)
-* `tex/` — Earth pictures (NASA Blue Marble, Black Marble; Solar System Scope)
+* `tex/` — Earth pictures (NASA Blue Marble, Black Marble; Solar System Scope); `sky.bin` (41,000 real stars) and `mw.jpg` (the Milky Way)
 * `vendor/supabase.js` — supabase-js 2.120.0
 * `supabase/setup.sql` — tables, rules and triggers
 
-Credits: NASA Blue Marble Next Generation & Black Marble; Solar System Scope textures (CC BY 4.0); Live Cloud Maps by Matt Eason (CC0) — contains modified EUMETSAT data; Lucide icons (ISC).
+Credits: NASA Blue Marble Next Generation & Black Marble; Solar System Scope textures (CC BY 4.0); Live Cloud Maps by Matt Eason (CC0) — contains modified EUMETSAT data; Lucide icons (ISC); stars and the Milky Way from the Hipparcos catalogue via d3-celestial © Olaf Frohn (BSD 3-Clause), rebuilt with `tools/sky.py`.

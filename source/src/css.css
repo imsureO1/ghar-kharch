@@ -436,3 +436,119 @@ body.intro #reqB{opacity:0}
 .newreq{animation:pop .8s cubic-bezier(.34,1.56,.64,1)}
 .acc .fl input:focus{outline:none}.acc .box:focus-within{box-shadow:inset 0 1px 1px var(--rim2),0 0 0 2px rgba(108,184,255,.55)}
 .lbox{margin-top:14px;padding-top:10px;border-top:1px solid var(--sep)}
+
+/* =====================================================================================================================
+   v11 · TWO-TONE. Black and white, nothing else. The only colour in the app is the real one: the Earth and the stars.
+   Apple's rules: one clear hierarchy (large title → big number → what to do next), quiet surfaces, white for the one
+   thing to press, grey for everything else, motion that settles instead of bouncing.
+   ===================================================================================================================== */
+:root{--ink:#fff;--mute:rgba(255,255,255,.56);--faint:rgba(255,255,255,.34);--fill:rgba(255,255,255,.075);--fill2:rgba(255,255,255,.13);
+  --sep:rgba(255,255,255,.1);--acc:#fff;--gold:#fff;--blue:#fff;--sky:#fff;--grn:#fff;--gl:rgba(255,255,255,.075);--gl2:rgba(255,255,255,.13);--rim:rgba(255,255,255,.16);--rim2:rgba(255,255,255,.07)}
+/* an app, not a web page: holding a finger on it never selects text or pops up Copy / Translate / Speak */
+html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img,svg,canvas,a{-webkit-user-drag:none}
+/* surfaces: one quiet material instead of shiny glass */
+.glass{background:rgba(255,255,255,.075);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.1)}
+.glass::after,.glass::before{display:none}
+.grp.glass,.ct,.pv{background:rgba(255,255,255,.075);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.09)}
+.sheet.glass,.toast.glass{background:rgba(28,28,30,.82);box-shadow:inset 0 .5px 0 rgba(255,255,255,.14),0 30px 60px -20px rgba(0,0,0,.8);
+  backdrop-filter:blur(40px) saturate(160%);-webkit-backdrop-filter:blur(40px) saturate(160%)}
+.box{background:rgba(255,255,255,.07);box-shadow:none;border-radius:20px}
+.neb{display:none}
+/* type */
+.eyebrow,.eyebrow b{color:var(--mute)!important}
+.total{color:#fff;font-weight:600}
+.tsub,.mid span,.ct span,.pvm span,.cap,.foot,.val,.fsub,.fempty,.tip,.barx,.kp small,.leg span,.gh{color:var(--mute)}
+.ct em{color:var(--faint)}
+/* the one thing to press is white */
+.go{background:#fff!important;color:#000!important;box-shadow:0 6px 20px -8px rgba(255,255,255,.35)!important}
+.go.rec{background:#ff453a!important;color:#fff!important;box-shadow:0 0 0 0 rgba(255,69,58,.4)!important;animation:recring 1.4s ease-out infinite}
+@keyframes recring{0%{box-shadow:0 0 0 0 rgba(255,69,58,.45)}100%{box-shadow:0 0 0 14px rgba(255,69,58,0)}}
+.btn{background:var(--fill2);box-shadow:none;color:#fff;font-weight:600}
+.btn.y{background:#fff;color:#000}
+.btn.y .spin{border-color:rgba(0,0,0,.2);border-top-color:#000}
+.del{background:var(--fill);box-shadow:none}
+.lnk,.sh button,.fl select,.addrow button,.pp button.e,.toast button{color:#fff;font-weight:600}
+.lnk.red,.rm,.del,.fm button.no{color:#ff453a}
+/* chips and segmented choices: grey, the chosen one white */
+.ch button,.pre button,.fm button{background:var(--fill2);box-shadow:none;color:#fff}
+.ch button.on,.pre button.on{background:#fff!important;color:#000!important;transform:none;font-weight:600}
+.ch button.on.ich i{background:#000!important;color:#fff}
+.fm button.ok{background:#fff;color:#000}
+.fm .frole,.fm .frole.me{color:#fff;background:var(--fill2)}
+/* icons: white glyphs on a quiet disc — the category is told by its shape and its name, not by a colour */
+.ic,.ct .ci,.pvi,.ch button.ich i,.ri{background:rgba(255,255,255,.1)!important;color:#fff!important;box-shadow:none!important}
+.ic{border-radius:50%}.ct .ci{border-radius:50%;width:40px;height:40px}.pvi{border-radius:50%}
+.ct{--c:#fff!important}
+.ct.on{box-shadow:inset 0 0 0 1.5px #fff}
+.ct b,.pva,.amt{color:#fff}
+/* where the money went: one white bar, its parts in steps of grey */
+.stack{background:rgba(255,255,255,.1)}
+.stack i,.mb i{background:#fff!important;box-shadow:none!important}
+.stack i:nth-child(2),.leg div:nth-child(2) .sw{opacity:.72}.stack i:nth-child(3),.leg div:nth-child(3) .sw{opacity:.52}
+.stack i:nth-child(4),.leg div:nth-child(4) .sw{opacity:.38}.stack i:nth-child(5),.leg div:nth-child(5) .sw{opacity:.28}.stack i:nth-child(n+6),.leg div:nth-child(n+6) .sw{opacity:.2}
+.sw{background:#fff!important;box-shadow:none}
+.bars i{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.35));box-shadow:none}
+.bars button.sel i{background:#fff}
+/* people: initials on grey; the one in use is white */
+.dot{background:rgba(255,255,255,.14)!important;color:#fff;box-shadow:none}
+.pk.cur{box-shadow:inset 0 0 0 1.5px #fff}
+.pk.cur .dot{background:#fff!important;color:#000}
+.pg i{--c:#fff!important}
+.pd i{border-color:#fff}.pd i.f{background:#fff}
+/* switches: white when on */
+.tg{background:rgba(120,120,128,.36)}.tg.on{background:#fff}.tg.on .kn{background:#000;box-shadow:none}
+/* the dial and its marks: white */
+.dn.c,.tl.c{fill:#fff!important;font-weight:700}
+.dots i.on{background:#fff}
+.tapr{border-color:rgba(255,255,255,.85);box-shadow:0 0 18px rgba(255,255,255,.35)}
+.fly{background:rgba(40,40,42,.85)!important;box-shadow:0 10px 30px -10px rgba(0,0,0,.8)!important;color:#fff;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.act2{background:#3a3a3c}
+.shr{filter:grayscale(1) brightness(3)}
+.otp:focus,.acc input:focus{outline-color:rgba(255,255,255,.6)}
+.acc .box:focus-within{box-shadow:0 0 0 1.5px rgba(255,255,255,.55)}
+.sb button.tgt{box-shadow:inset 0 0 0 1.5px #fff}.sb button.tgt b{color:#fff}
+.aic{background:rgba(255,255,255,.1);box-shadow:none;color:#fff;font-size:0}
+.aic svg{display:block}
+button:focus-visible,input:focus-visible{outline-color:#fff}
+/* the composer: a plain field and one white button */
+.well{background:rgba(255,255,255,.085);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12)}
+body.live .well::before{display:none}
+/* the menu button, top right */
+.mbtn{flex:none;width:34px;height:34px;border-radius:50%;border:0;padding:0;margin:-4px -2px -4px 4px;display:grid;place-items:center;color:#fff;cursor:pointer;
+  background:rgba(255,255,255,.12);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);touch-action:none}
+.mbtn:active,.mbtn.on{background:rgba(255,255,255,.24)}
+.ebr .pg{margin-right:2px}
+body.intro #mBtn{opacity:0}
+/* the menu: an iPhone context menu — press, slide, let go */
+.mscrim{background:rgba(0,0,0,.18);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.menu{width:236px;border-radius:14px;background:rgba(37,37,39,.78);backdrop-filter:blur(40px) saturate(170%);-webkit-backdrop-filter:blur(40px) saturate(170%);
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12),0 24px 60px -12px rgba(0,0,0,.75);touch-action:none}
+.mi{height:46px;font-size:17px;transition:background .12s}
+.mi.hl,.mi:active{background:rgba(255,255,255,.14)}
+.mi.gap{margin-top:8px}.mi.gap::after{content:"";position:absolute;left:0;right:0;top:-8px;height:8px;background:rgba(0,0,0,.28)}
+.mi.gap::before{display:none}
+
+/* ================= v12 · the planet, up close ================= */
+html,body{touch-action:pan-x pan-y}
+#deck,#mini,#svg,#dots{transition:opacity .38s ease}
+body.ezoom #deck,body.ezoom #mini,body.ezoom #svg,body.ezoom #dots{opacity:var(--eui,1);transition:none}
+body.emode #deck,body.emode #mini,body.emode #svg,body.emode #dots{opacity:0;pointer-events:none}
+body.ezoom #deck,body.ezoom #mini{pointer-events:none}
+#eg{position:fixed;inset:0;z-index:60;display:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
+#eg:active{cursor:grabbing}
+body.emode #eg{display:block}
+.eDone{position:fixed;z-index:61;top:calc(env(safe-area-inset-top,0px) + 10px);right:16px;height:36px;padding:0 17px;border:0;border-radius:18px;
+  font:600 16px/36px -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;letter-spacing:-.2px;color:#fff;
+  background:rgba(120,120,128,.32);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);
+  opacity:0;pointer-events:none;transform:scale(.92);transition:opacity .28s ease,transform .28s ease}
+body.emode .eDone{opacity:1;pointer-events:auto;transform:none}
+.eDone:active{background:rgba(120,120,128,.5)}
+#eHint{position:fixed;z-index:61;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 30px);transform:translate(-50%,6px);white-space:nowrap;
+  padding:9px 16px;border-radius:20px;font:500 14px/1 -apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif;color:rgba(255,255,255,.86);
+  background:rgba(120,120,128,.24);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);opacity:0;pointer-events:none;transition:opacity .5s ease,transform .5s ease}
+#eHint.on{opacity:1;transform:translate(-50%,0)}
+#lock{color:#fff}
+#lkSub{opacity:.62}
+.empty small{display:block;margin-top:6px;font-size:13px;color:var(--faint,rgba(255,255,255,.38))}

@@ -4,7 +4,7 @@
 const V='gk-app-__BUILD__';          // changes with every new version of the app
 const TEXC='gk-tex-1';               // the Earth pictures: kept across app updates (bump only when the pictures change)
 const SHELL=['./','config.js','vendor/supabase.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
-const TEX=['tex/day.jpg','tex/nrm.jpg','tex/data.jpg'];
+const TEX=['tex/day.jpg','tex/nrm.jpg','tex/data.jpg','tex/sky.bin','tex/mw.jpg'];
 self.addEventListener('install',e=>{e.waitUntil((async()=>{
   const c=await caches.open(V);await c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})));
   const t=await caches.open(TEXC);for(const u of TEX){try{if(!(await t.match(u)))await t.add(u)}catch(err){}}

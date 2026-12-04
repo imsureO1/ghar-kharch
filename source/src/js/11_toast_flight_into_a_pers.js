@@ -19,7 +19,7 @@ function fly(text,color,fromEl,toEl,done){
     jelly(toEl,1.4);done(pan)}}
 async function submit(raw){
   raw=raw.trim();if(!raw)return;const p=parse(raw);
-  if(!(p.amt>0)){toast('No amount found','Try “Milk 1800 cash”');jelly($('form'),.6);AU.low();return}
+  if(!(p.amt>0)){toast('No amount found','Try “Milk 60 cash”');jelly($('form'),.6);AU.low();return}
   if(!me){openPick(null);return}
   const id='x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const o={amt:p.amt,cat:p.cat,who:p.who,by:me,mode:p.mode,d:p.d,note:p.note,text:raw.slice(0,140),ts:Date.now()};

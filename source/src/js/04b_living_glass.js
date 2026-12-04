@@ -19,20 +19,20 @@ if(!RM){document.body.classList.add('live');
   document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest(LIVE_SEL);if(!el||el.disabled)return;
     const r=el.getBoundingClientRect(),big=r.width*r.height>12000,s=liveOf(el);
     const fx=Math.max(-1,Math.min(1,((e.clientX-r.left)/r.width-.5)*2)),fy=Math.max(-1,Math.min(1,((e.clientY-r.top)/r.height-.5)*2));
-    const d=big?.022:.09;
+    const d=big?.012:.045;   // Apple-calm: a slight give, no squash
     s.down=true;s.K=2*Math.PI/.2;s.Z=.8;s.r=r;s.x0=e.clientX;s.y0=e.clientY;s.big=big;s.fx=fx;s.fy=fy;
     /* pressed: it dips in, a touch more on the side the finger is on, and drifts a pixel or two toward it */
-    s.T={sx:1-d*(1-.3*Math.abs(fx))+d*.2*Math.abs(fy),sy:1-d*(1-.3*Math.abs(fy))+d*.2*Math.abs(fx),tx:fx*(big?1:2.2),ty:fy*(big?.8:2)};
+    s.T={sx:1-d,sy:1-d,tx:0,ty:0};
     liveKick()},{passive:true,capture:true});
-  document.addEventListener('pointermove',e=>{live.forEach(s=>{if(!s.down)return;const dx=e.clientX-s.x0,dy=e.clientY-s.y0,m=s.big?.03:.07;
+  document.addEventListener('pointermove',e=>{live.forEach(s=>{if(!s.down)return;const dx=e.clientX-s.x0,dy=e.clientY-s.y0,m=s.big?.008:.02;
       /* held: it leans after the finger like a drop of water clinging to it */
-      s.T.tx=s.fx*(s.big?1:2.2)+Math.max(-7,Math.min(7,dx*m));s.T.ty=s.fy*(s.big?.8:2)+Math.max(-7,Math.min(7,dy*m));liveKick()})},{passive:true});
+      s.T.tx=Math.max(-2,Math.min(2,dx*m));s.T.ty=Math.max(-2,Math.min(2,dy*m));liveKick()})},{passive:true});
   const up=()=>{live.forEach(s=>{if(!s.down)return;s.down=false;
       /* let go: back to rest through a soft wobble — wider than tall, then taller than wide, then still */
-      s.K=2*Math.PI/(s.big?.5:.42);s.Z=s.big?.42:.3;s.T={sx:1,sy:1,tx:0,ty:0};s.v.sx+=s.big?.25:.7;s.v.sy-=s.big?.18:.5});liveKick()};
+      s.K=2*Math.PI/(s.big?.42:.34);s.Z=.72;s.T={sx:1,sy:1,tx:0,ty:0}});liveKick()};   // let go: it settles back, no jelly
   document.addEventListener('pointerup',up,{passive:true,capture:true});document.addEventListener('pointercancel',up,{passive:true,capture:true})}
 /* a gentle nudge for things that change without a finger on them (a saved row, a total that jumps) */
-function wobble(el,amt){if(RM||!el)return;const s=liveOf(el);s.K=2*Math.PI/.42;s.Z=.3;s.v.sx+=.8*(amt||1);s.v.sy-=.55*(amt||1);liveKick()}
+function wobble(el,amt){if(RM||!el)return;const s=liveOf(el);s.K=2*Math.PI/.4;s.Z=.7;s.v.sx+=.22*(amt||1);s.v.sy+=.22*(amt||1);liveKick()}   // a soft settle
 /* switches: a real knob that stretches like a bead of water while it slides, and turns to clear glass under the finger */
 function liquidToggles(){document.querySelectorAll('.tg').forEach(t=>{if(t.querySelector('.kn'))return;const k=document.createElement('i');k.className='kn';t.appendChild(k)})}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.tg');if(!t||RM)return;

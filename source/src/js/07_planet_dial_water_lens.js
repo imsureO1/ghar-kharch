@@ -56,8 +56,8 @@ function drawArc(){const W=G.W,SH=G.SH;if(!W)return;
       const isC=i===c,val=fut?0:(T.m.get(keyOf(level,period(level,i).s))||0);
       let g=`<g transform="rotate(${deg} ${cx} ${cy})" opacity="${op.toFixed(2)}">`;
       if(val>0){const bh=4+Math.min(1,Math.sqrt(val/T.p))*(Rd-Rs-11);
-        g+=`<line x1="${cx}" y1="${cy-Rs-5}" x2="${cx}" y2="${(cy-Rs-5-bh).toFixed(1)}" stroke="#ffcf5a" stroke-opacity="${isC?.95:.7}" stroke-width="2.2" stroke-linecap="round"/>`}
-      const tc=isC?'#ffd60a':'#fff',to=isC?1:.8,tw=isC?1.8:1.3;
+        g+=`<line x1="${cx}" y1="${cy-Rs-5}" x2="${cx}" y2="${(cy-Rs-5-bh).toFixed(1)}" stroke="#fff" stroke-opacity="${isC?.95:.5}" stroke-width="2.2" stroke-linecap="round"/>`}
+      const tc='#fff',to=isC?1:.8,tw=isC?1.8:1.3;
       g+=`<line x1="${cx}" y1="${cy-Rd}" x2="${cx}" y2="${cy-Rd-8}" stroke="${tc}" stroke-opacity="${to}" stroke-width="${tw}" stroke-linecap="round"/>`;
       const [t1,t2]=tickLabel(level,i);
       g+=`<text class="dn${isC?' c':''}" x="${cx}" y="${(cy-Rn+4.6).toFixed(1)}">${esc(t1)}</text>`;

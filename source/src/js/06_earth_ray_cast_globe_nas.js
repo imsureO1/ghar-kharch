@@ -16,7 +16,7 @@ function sunNow(t){const d=t?new Date(t):new Date(),y0=Date.UTC(d.getUTCFullYear
 const Earth=(()=>{
   const cv=$('earth');
   let lastKey='',gl=null,gl2=false,P=null,U={},tDay=null,tData=null,tNrm=null,tLum=null,tCl8=null,tL8=null,tLive=null,liveAB=[1,0],dpr=1,W=0,CH=0,raf=0,last=0,frameN=0,hidden=false,failed=false,aniso=null,hiState=0;
-  const S={lam:HOME.lon*DEG,sw:0,phi:-6*DEG,cloud:.938,Rs:300,cy:400,oy:0,tRs:300,tcy:400,vR:0,vC:0,
+  const S={lam:HOME.lon*DEG,sw:0,ox:0,phi:-6*DEG,cloud:.938,Rs:300,cy:400,oy:0,tRs:300,tcy:400,vR:0,vC:0,
     tint:[.32,.6,1.0],tTint:[.32,.6,1.0],pulse:0,lights:0,boost:0,expo:1,tExpo:1,hi:0,hiOn:0,relief:0,reliefK:9,
     idle:0,quiet:0,onGeom:null,canWork:null,hm:null,sunT:0,sunB:sunNow(),dayOK:0,fixed:0,D:3.6,texLog:{},errs:[],live:0,liveK:0,onLost:null};
   /* the 8K detail band covers rows 256…2560 of an 8192×4096 map: latitude +78.75° … −22.5°, everything the dial ever shows up close */
@@ -25,7 +25,7 @@ const Earth=(()=>{
   const VS2='#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   function fs(v2){return (v2?'#version 300 es\n#define GL2\n':'#extension GL_OES_standard_derivatives : enable\n')+`
 precision highp float;
-uniform sampler2D uDay,uData,uNrm,uLive;uniform vec2 uC,uB,uLiveAB;uniform float uF,uD,uCloud,uTime,uLights,uPulse,uExpo,uAA,uSharp,uHi,uRelief,uLiveK;
+uniform sampler2D uDay,uData,uNrm,uLive;uniform vec2 uC,uB,uLiveAB;uniform float uF,uD,uCloud,uTime,uLights,uPulse,uExpo,uAA,uSharp,uHi,uRelief,uLiveK,uPinK;
 uniform mat3 uM;uniform vec3 uSun,uSunB,uAtm,uHome;
 #ifdef GL2
 uniform sampler2D uLum,uCl8,uL8;
@@ -67,7 +67,7 @@ void main(){
   float win=smoothstep(.27,.12,alt);              /* the glow ends well inside the drawn square: no visible edge on black */
   vec3 col=atm*halo*win;
   col+=vec3(.12,.42,.22)*exp(-pow((alt-.006)/.0035,2.))*.045*(1.-lq)*win;   /* night: the faint green airglow line over the horizon */
-  col+=vec3(1.,.78,.4)*uPulse*(exp(-alt/.02)*.9+exp(-alt/.07)*.035)*win;
+  col+=vec3(1.,.96,.9)*uPulse*(exp(-alt/.02)*.9+exp(-alt/.07)*.035)*win;
   float cov=smoothstep(uAA,-uAA,dm-1.);
   if(cov>0.){
     vec3 sb=uSunB,vb=uM*(-rd);
@@ -131,8 +131,11 @@ void main(){
     vec3 land=al*sun*(.86*rel+.14)*1.05+al*vec3(.03,.04,.06)*day;
     /* the sea from orbit: dark water, the shallow seas turquoise, a deep teal where the sun is high, the faintest sheen */
     vec3 sea=(vec3(.008,.060,.118)+min(max(al-vec3(.003,.009,.028),0.)*.7,vec3(.03,.07,.07)))*sun;
-    vec3 hv=normalize(sb+vb);float nh=max(dot(nb,hv),0.);
-    sea+=vec3(.9,.95,1.)*(pow(nh,40.)*.05+pow(nh,8.)*.012)*df;
+    /* the sun's glint: a wind-roughened sea (Cox–Munk, ≈5 m/s) mirrors the sun into a soft bright patch where the slopes
+       line up — the brightest thing on a real ocean seen from orbit; Fresnel lifts it toward the edge of the disc */
+    vec3 hv=normalize(sb+vb);float nh=max(dot(nb,hv),1e-3);
+    float t2=(1.-nh*nh)/(nh*nh),fr=.02+.98*pow(1.-max(dot(vb,hv),0.),5.);
+    sea+=vec3(1.,.96,.9)*(exp(-t2/.042)*(.2+2.4*fr)+pow(nh,8.)*.012)*df;
     vec3 g=mix(land,sea,water);
     g*=1.-.42*cs*day*(1.-cl);                        /* cloud shadows on the ground, falling away from the light */
     /* clouds: soft, a little grey, each billow lit on the side facing the light and blue-grey on the far side */
@@ -167,11 +170,12 @@ void main(){
     float hd=dot(nb,uHome);
     float a2=max(2.*(1.-hd),0.),an=sqrt(a2);
     float ph=fract(uTime*.38);
-    float core=exp(-a2/(.0024*.0024));
-    float gw=exp(-a2/(.011*.011))*.32;
-    float ring=exp(-pow((an-(.004+.032*ph))/.0022,2.))*(1.-ph)*(1.-ph)*.7;
-    s+=vec3(1.,.76,.3)*(core*3.2+gw+ring)*step(0.,hd);
-    s+=vec3(1.,.78,.4)*uPulse*.03;
+    float pk=uPinK;                                 /* the pin keeps its size on screen at any zoom, like a map's */
+    float core=exp(-a2/(.0024*.0024*pk*pk));
+    float gw=exp(-a2/(.011*.011*pk*pk))*.32;
+    float ring=exp(-pow((an-(.004+.032*ph)*pk)/(.0022*pk),2.))*(1.-ph)*(1.-ph)*.7;
+    s+=vec3(1.,.95,.86)*(core*3.2+gw+ring)*step(0.,hd);
+    s+=vec3(1.,.96,.9)*uPulse*.03;
     col=mix(col,s,cov);
   }
   col=tone(col*uExpo);
@@ -243,7 +247,7 @@ void main(){
       if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(P));gl.useProgram(P);
       const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
       const loc=gl.getAttribLocation(P,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-      ['uDay','uData','uNrm','uRelief','uLum','uCl8','uL8','uLive','uLiveK','uLiveAB','uC','uB','uF','uD','uCloud','uTime','uLights','uPulse','uExpo','uAA','uSharp','uHi','uM','uSun','uSunB','uAtm','uHome'].forEach(k=>U[k]=gl.getUniformLocation(P,k));
+      ['uDay','uData','uNrm','uRelief','uLum','uCl8','uL8','uLive','uLiveK','uLiveAB','uC','uB','uF','uD','uCloud','uTime','uLights','uPulse','uExpo','uAA','uSharp','uHi','uM','uSun','uSunB','uAtm','uHome','uPinK'].forEach(k=>U[k]=gl.getUniformLocation(P,k));
       tDay=mkTex(0);tData=mkTex(1);tNrm=mkTex(4);gl.uniform1i(U.uDay,0);gl.uniform1i(U.uData,1);gl.uniform1i(U.uNrm,4);
       gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,tNrm);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([128,128,255,255]));
       if(gl2){tLum=mkTex(2,1);tCl8=mkTex(3,1);tL8=mkTex(5,1);gl.uniform1i(U.uLum,2);gl.uniform1i(U.uCl8,3);gl.uniform1i(U.uL8,5)}
@@ -289,7 +293,7 @@ void main(){
     if(!S.sunFix&&now-S.sunT>20){S.sunT=now;S.sunB=sunNow()}
     resize();
     /* only the globe's square (plus its glow) is drawn; everything else stays clear */
-    const cx=W/2,cyS=S.oy+S.cy,R=S.Rs*1.3+24;
+    const cx=W/2+S.ox,cyS=S.oy+S.cy,R=S.Rs*1.3+24;
     const x0=Math.max(0,Math.floor((cx-R)*dpr)),x1=Math.min(cv.width,Math.ceil((cx+R)*dpr));
     const y0=Math.max(0,Math.floor((CH-cyS-R)*dpr)),y1=Math.min(cv.height,Math.ceil((CH-cyS+R)*dpr));
     gl.viewport(0,0,cv.width,cv.height);
@@ -306,7 +310,7 @@ void main(){
     gl.uniform1f(U.uCloud,S.cloud);gl.uniform1f(U.uTime,now);gl.uniform1f(U.uSharp,.8);
     const e=S.hi*S.hi*(3-2*S.hi);gl.uniform1f(U.uHi,e);gl.uniform1f(U.uRelief,S.relief*S.reliefK);
     gl.uniform1f(U.uLiveK,S.liveK*S.lights);gl.uniform2f(U.uLiveAB,liveAB[0],liveAB[1]);
-    gl.uniform1f(U.uLights,S.lights);gl.uniform1f(U.uPulse,S.pulse);gl.uniform1f(U.uExpo,S.expo);gl.uniform1f(U.uAA,1.1*dpr*D/f);
+    gl.uniform1f(U.uPinK,Math.max(.25,Math.min(1.7,.8*W/S.Rs)));gl.uniform1f(U.uLights,S.lights);gl.uniform1f(U.uPulse,S.pulse);gl.uniform1f(U.uExpo,S.expo);gl.uniform1f(U.uAA,1.1*dpr*D/f);
     gl.uniform3fv(U.uSun,sV);gl.uniform3fv(U.uSunB,sB);gl.uniform3fv(U.uAtm,S.tint);gl.uniform3fv(U.uHome,homeV);
     gl.drawArrays(gl.TRIANGLES,0,3)}
   document.addEventListener('visibilitychange',()=>{hidden=document.hidden;last=0;if(!hidden){S.sunT=0;S.boost=.3}});
@@ -325,16 +329,16 @@ void main(){
   return{S,ok:()=>!!gl&&!failed,hi:()=>hiState===2,sunNow,status,diag,
     geom(Rs,cy,instant){S.tRs=Rs;S.tcy=cy;if(instant){S.Rs=Rs;S.cy=cy;S.vR=S.vC=0}},
     /* the opening shot drives the camera directly: radius, centre (stage coordinates), tilt and turn */
-    view(o){S.fixed=1;if(o.Rs!=null){S.Rs=S.tRs=o.Rs}if(o.cy!=null){S.cy=S.tcy=o.cy}if(o.phi!=null)S.phi=o.phi;if(o.lam!=null)S.lam=o.lam;if(o.D!=null)S.D=o.D;S.vR=S.vC=0;S.boost=.3},
+    view(o){S.fixed=1;if(o.Rs!=null){S.Rs=S.tRs=o.Rs}if(o.cy!=null){S.cy=S.tcy=o.cy}if(o.phi!=null)S.phi=o.phi;if(o.lam!=null)S.lam=o.lam;if(o.D!=null)S.D=o.D;if(o.ox!=null)S.ox=o.ox;S.vR=S.vC=0;S.boost=.3},
     release(){S.fixed=0;S.vR=S.vC=0},
-    spin(d){S.hm=null;S.lam+=d;S.boost=.4},
+    spin(d){if(S.evOn)return;S.hm=null;S.lam+=d;S.boost=.4},          // (while you hold the planet up close, the dial never turns it)
     /* back to Gwalior by the shortest way round */
-    home(ms){const d=homeDelta();if(Math.abs(d)<1e-4){S.hm=null;return}S.hm={t0:performance.now(),L0:S.lam,d,ms:ms||1300};S.boost=(ms||1300)/1000+.3},
+    home(ms){if(S.evOn)return;const d=homeDelta();if(Math.abs(d)<1e-4){S.hm=null;return}S.hm={t0:performance.now(),L0:S.lam,d,ms:ms||1300};S.boost=(ms||1300)/1000+.3},
     /* the cube swipe: offset follows the finger; fold() keeps it when the page lands */
     swipe(rad){S.hm=null;S.sw=rad;S.boost=.4},fold(){S.lam+=S.sw;S.sw=0},
     pulse(){S.pulse=1;S.boost=1.5},
-    tint(hex){S.tTint=tintOf(hex)},
-    tintMix(a,b,k){const A=tintOf(a),B=tintOf(b);const m=A.map((v,i)=>v+(B[i]-v)*k);S.tint=m.slice();S.tTint=m;S.boost=.4},
+    tint(hex){S.tTint=DEF.slice()},                 // two-tone: the air stays the real blue for everyone
+    tintMix(a,b,k){S.tTint=DEF.slice()},
     tintDefault(){S.tTint=DEF.slice()},
     /* live clouds: a fresh world cloud map (ImageBitmap or canvas) and the levels that make it match the built-in clouds */
     live(x,ab){if(!gl||failed||!tLive){free(x);return false}
@@ -344,6 +348,9 @@ void main(){
       free(x);liveAB=ab||[1,0];S.live=1;S.boost=2;return true},
     liveOff(){S.live=0;S.boost=2},
     /* the sun: where it really is now (the phone's clock), or a fixed late morning over India */
-    sunMode(real){if(real){S.sunFix=0;S.sunT=0;S.sunB=sunNow()}else{const d=new Date();d.setUTCHours(5,0,0,0);S.sunFix=1;S.sunB=sunNow(d)}S.boost=1},
+    sunMode(real){if(real){S.sunFix=0;S.sunT=0;S.sunB=sunNow();S.skyT=0}else{const d=new Date();d.setUTCHours(5,0,0,0);S.sunFix=1;S.sunB=sunNow(d);S.skyT=d.getTime()}S.boost=1},
+    /* the camera, for anything drawn in the same sky (the stars): body ← view matrix, focal length and centre in CSS pixels */
+    cam(){const D=S.D;if(!W)resize();return{m:rot(),f:S.Rs/Math.tan(Math.asin(1/D)),cx:(W||innerWidth)/2+S.ox,cy:S.oy+S.cy,D,W:W||innerWidth,H:CH||innerHeight}},
+    camKey(){return(S.lam+S.sw).toFixed(5)+','+S.phi.toFixed(5)+','+S.Rs.toFixed(1)+','+S.ox.toFixed(1)+','+(S.oy+S.cy).toFixed(1)+','+S.D.toFixed(4)+','+(W||innerWidth)+','+(CH||innerHeight)},
     homeDelta}
 })();

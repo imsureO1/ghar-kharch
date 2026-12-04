@@ -34,7 +34,7 @@ function pageData(pid,cap){
       const dl=d===iso(T0)?'Today':d===iso(addD(T0,-1))?'Yesterday':WD[dt.getDay()]+', '+dt.getDate()+' '+MS[dt.getMonth()];
       const st=g[d].filter(r=>!isT(r)).reduce((x,r)=>x+r.amt,0);
       return `<div class="gh"><span>${esc(dl)}</span><span>${inr(st)}</span></div><div class="glass grp">${L.map(r=>rowHTML(r,!cap&&r.id===newId)).join('')}</div>`}).join('')
-    :`<div class="gh"></div><div class="glass grp"><div class="empty">Nothing ${level===0?'on this day':'in this '+LV[level].toLowerCase()}${pid?' for '+esc(mName(pid)):''}.</div></div>`;
+    :`<div class="gh"></div><div class="glass grp"><div class="empty">${i===0&&level===0&&!pid?'No expenses yet today.<small>Type one above, or tap the mic and say it.</small>':`Nothing ${level===0?'on this day':'in this '+LV[level].toLowerCase()}${pid?' for '+esc(mName(pid)):''}.`}</div></div>`;
   return{pid,grid:gridHTML(top,tot,f),catF:f,ebH:pid?`<b style="color:${pColor(pid)}">${esc(mName(pid))}</b> · ${esc(eb)}`:esc(eb),eb,tt,tot,sub:sub.join(' · '),
     stk:top.map(([k,v])=>`<i style="flex:${v};background:${cat(k).c}"></i>`).join(''),
     leg:top.slice(0,6).map(([k,v])=>`<div><i class="sw" style="background:${cat(k).c}"></i><span>${esc(cat(k).n)}</span><b>${inr(v)}</b></div>`).join(''),

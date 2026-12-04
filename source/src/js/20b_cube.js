@@ -74,4 +74,4 @@ addEventListener('keydown',e=>{const a=document.activeElement;if(openS||menuOpen
 /* first visit: half a second's peek at Papa's face so the turn is discoverable */
 function cubePeek(){if(RM||ls.get('hx_peek',false))return;ls.set('hx_peek',true);
   cubeTo(-.17,0,()=>setTimeout(()=>{if(!cube)cubeTo(0,0,()=>{FB.hidden=true;cubeNb=-1;GH.innerHTML=''})},320))}
-Earth.S.canWork=()=>!drag&&!cube&&!cubeRaf&&!sw&&!introMoving&&performance.now()-lastSpin>400;
+Earth.S.canWork=()=>!drag&&!cube&&!cubeRaf&&!sw&&!introMoving&&!EV.busy()&&performance.now()-lastSpin>400;

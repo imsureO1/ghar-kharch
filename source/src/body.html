@@ -5,14 +5,14 @@
   <div class="scroller" id="page">
    <div class="wrap">
     <header class="hero" id="hero" aria-label="Hold for menu · swipe sideways for each person">
-     <div class="ebr"><div class="eyebrow" id="eb">Today</div><button class="reqb" id="reqB" hidden aria-label="Requests to join"></button><div class="pg" id="pgd" role="button" aria-label="Next person"></div></div>
+     <div class="ebr"><div class="eyebrow" id="eb">Today</div><button class="reqb" id="reqB" hidden aria-label="Requests to join"></button><div class="pg" id="pgd" role="button" aria-label="Next person"></div><button class="mbtn" id="mBtn" type="button" aria-label="Menu" aria-haspopup="menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="19" cy="12" r="2.1"/></svg></button></div>
      <h1 id="ttl">—</h1>
      <div class="total" id="total">₹0</div>
      <div class="tsub" id="tsub"></div>
      <div class="sum" id="sum" hidden role="button" aria-label="Show where the money went"><div class="stack" id="stk"></div><div class="leg" id="leg"></div></div>
     </header>
     <form class="comp" id="form" autocomplete="off">
-     <div class="well"><input id="q" placeholder="Milk 1800 cash" enterkeyhint="done" aria-label="Write or say an expense, for example Milk 1800 cash"></div>
+     <div class="well"><input id="q" placeholder="Add an expense" enterkeyhint="done" aria-label="Add an expense — write or say it, for example Milk 60 cash"></div>
      <button class="go" id="go" type="submit" aria-label="Save"></button>
     </form>
     <div class="pv" id="pv" aria-live="polite"></div>
@@ -31,11 +31,12 @@
  <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
  <div id="gest" role="slider" aria-label="Time dial. Drag sideways to change the day, pull down to zoom out, double tap for today, hold for the report"></div>
 </div>
+<div id="eg" aria-hidden="true"></div><button class="eDone" id="eDone" type="button">Done</button><div id="eHint" aria-hidden="true">Drag to turn · Pinch to zoom</div>
 <div class="mscrim" id="mscrim"></div>
 <div class="menu" id="menu" role="menu" hidden>
  <button class="mi" data-m="rep" role="menuitem"><span>Reports</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></button>
  <button class="mi" data-m="set" role="menuitem"><span>Settings<i class="badge" id="menuBadge" hidden></i></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
- <button class="mi" data-m="who" role="menuitem"><span>Switch person<small>Using as <b id="menuWho">—</b></small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+ <button class="mi gap" data-m="who" role="menuitem"><span>Switch person<small>Using as <b id="menuWho">—</b></small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
 </div>
 <label id="hapL" style="position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0" aria-hidden="true"><input type="checkbox" switch id="hapI" tabindex="-1"></label>
 <div class="toast glass" id="toast"><div id="tmsg"></div><button id="undo">Undo</button></div>
@@ -134,7 +135,7 @@
   </details>
   <p class="foot">Gestures — drag the planet to move through days · pull it down to zoom out to weeks, months, years · push up to come back · double-tap the planet for today · hold the planet for that period’s report · swipe the top of the screen sideways to turn to each person and back to everyone · swipe an expense left to delete, right to add it again · hold the date at the top, or pull the page down, for Reports, Settings and switching person.</p>
   <p class="foot" id="eStat"></p>
-  <p class="foot">Earth imagery: NASA Blue Marble Next Generation (November 2004, with September’s snow-free ground in the high mountains; true 8K detail), city lights from NASA Black Marble; built-in clouds, night lights and the elevation the relief is computed from via Solar System Scope (CC BY 4.0). Real clouds: Live Cloud Maps by Matt Eason (CC0) — contains modified EUMETSAT data. Category icons: Lucide (ISC licence).</p>
+  <p class="foot">Earth imagery: NASA Blue Marble Next Generation (November 2004, with September’s snow-free ground in the high mountains; true 8K detail), city lights from NASA Black Marble; built-in clouds, night lights and the elevation the relief is computed from via Solar System Scope (CC BY 4.0). Real clouds: Live Cloud Maps by Matt Eason (CC0) — contains modified EUMETSAT data. Stars and the Milky Way: the Hipparcos catalogue via d3-celestial © Olaf Frohn (BSD 3-Clause). Category icons: Lucide (ISC licence).</p>
   <p class="foot">Each phone picks its own ID, so every entry remembers who wrote it. A PIN only stops someone switching ID by mistake — it is not a lock. Only people the admin has accepted can see or add the family’s entries.</p>
 </div>
 
