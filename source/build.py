@@ -54,7 +54,7 @@ def main():
             shutil.copytree(HERE + '/tools', OUT + '/source/tools', ignore=shutil.ignore_patterns('__pycache__'))
     elif not os.path.exists(OUT + '/config.js'):
         shutil.copy(STATIC + '/config.js', OUT + '/config.js')
-    stamp = time.strftime('%Y.%m.%d-%H%M')
+    stamp = os.environ.get('GK_STAMP') or time.strftime('%Y.%m.%d-%H%M')   # (GK_STAMP: tests only)
     head, css, body = rd(SRC + '/head.html'), rd(SRC + '/css.css'), rd(SRC + '/body.html')
     js = ''.join(rd(f) for f in sorted(glob.glob(SRC + '/js/*.js')))
     day_s = rd(SRC + '/day_s.txt').strip()
@@ -69,6 +69,7 @@ def main():
             '\n<script>\n{\n' + js + '}\n</script>\n</body>\n</html>\n')
     html = html.replace('__BUILD__', f'{VERSION} · {stamp}')
     wr(OUT + '/index.html', html)
+    wr(OUT + '/version.json', '{"v": "' + f'{VERSION} · {stamp}' + '"}\n')   # the app asks for this to learn that a newer version exists
     for n in ['manifest.webmanifest', '.nojekyll']:
         shutil.copy(STATIC + '/' + n, OUT + '/' + n)
     # the offline helper gets a fresh name whenever anything it keeps has changed

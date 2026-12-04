@@ -10,11 +10,13 @@ const EZ=bez(.52,0,.12,1);                       // starts the way a finger star
 let introOn=false,introMoving=false;   // while the planet is moving, big textures wait (no hitch mid-flight)
 const introWait=[];function afterIntro(f){if(introOn)introWait.push(f);else f()}
 function lockDate(){const d=new Date();return d.toLocaleDateString('en-GB',{weekday:'long'})+', '+d.getDate()+' '+d.toLocaleDateString('en-GB',{month:'long'})}
+/* straight after the app restarted itself into a new version, it opens without the show */
+const quietStart=()=>{try{return sessionStorage.getItem('gk_upd')==='1'}catch(e){return false}};
 function intro(){const S=Earth.S,W=G.W,H=innerHeight;
   const R1=RSK[level]*W,p1={Rs:R1,cy:LIMB+R1,phi:-6*DEG,lam:HOME.lon*DEG,D:3.6};
   const fin=()=>{introMoving=false;Earth.view(p1);Earth.release();earthGeom(true);S.expo=S.tExpo=1;pos=0;lastI=0;render();drawArc();
     document.body.classList.remove('intro');introOn=false;const w=introWait.splice(0);w.forEach(f=>{try{f()}catch(e){}})};
-  if(RM||!document.body.animate||!Earth.ok()||!ls.get('gk_intro',true)){fin();return}
+  if(RM||!document.body.animate||!Earth.ok()||!ls.get('gk_intro',true)||quietStart()){fin();return}
   introOn=true;document.body.classList.add('intro');
   const TS=+(/[?&]slow=(\d+)/.exec(location.search)||[0,1])[1];   // test only: run the shot slower
   const d=pageData(filt),lk=$('lock'),la=$('lkAmt');lk.hidden=false;

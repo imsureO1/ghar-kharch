@@ -709,6 +709,7 @@ body.emode .eDone{opacity:1;pointer-events:auto;transform:none}
     <div class="fl"><span>Version</span><span id="sVer" class="val">—</span></div>
     <div class="fl"><span>Works offline</span><span id="sOff" class="val">—</span></div>
     <div class="fl"><span>Space used</span><span id="sSpace" class="val">—</span></div>
+    <div class="fl"><span>Updates</span><button class="lnk" id="sChk">Check now</button></div>
     <div class="fl" id="sUpdRow" hidden><span>New version ready</span><button class="lnk" id="sUpd">Reload ›</button></div>
   </div>
   <div class="inst" id="sInst" hidden><b>Put it on your Home Screen</b>In Safari tap <span class="shr"></span> Share, then <b>Add to Home Screen</b>. It then opens full-screen like an app and works without internet.</div>
@@ -742,7 +743,7 @@ body.emode .eDone{opacity:1;pointer-events:auto;transform:none}
 <script>
 {
 /* Ghar Kharcha · Home Expenses — family expense recorder (offline-first PWA) */
-const APPV='1.0 · 2026.12.04-1123';
+const APPV='1.0 · 2026.12.04-1625';
 /* ================= constants ================= */
 const PAL=['#0a84ff','#ff375f','#30d158','#bf5af2','#ff9f0a','#64d2ff','#5e5ce6','#ffd60a','#ac8e68','#ff6b22'];
 const ALIAS={papa:['papa','dad','father','pitaji','पापा'],mummy:['mummy','mumma','mom','mother','maa','मम्मी'],me:['myself','i paid','maine','mene','मैंने'],didi:['didi','sister','दीदी']};
@@ -2305,7 +2306,11 @@ $('sFile').onchange=async()=>{const f=$('sFile').files&&$('sFile').files[0];$('s
   try{const r=importCsv(await f.text());if(r.err&&!r.added){toast('Couldn’t import',r.err,false);return}
     toast(r.added?'Imported '+r.added+(r.added===1?' entry':' entries'):'Nothing new to import',[r.skipped?r.skipped+' already here':'',r.bad?r.bad+' rows skipped':''].filter(Boolean).join(' · '),false)}
   catch(e){toast('Couldn’t read that file','Choose a CSV file',false)}};
-$('sUpd').onclick=()=>location.reload();
+$('sUpd').onclick=()=>UPD.restart();
+/* Settings › Check now: like Software Update — "Up to date", or it fetches the new version and restarts into it */
+$('sChk').onclick=async()=>{const b=$('sChk');if(b.dataset.busy)return;b.dataset.busy=1;b.textContent='Checking…';
+  const r=await UPD.check(true);delete b.dataset.busy;
+  b.textContent=r.offline?'No internet':r.newer?'Downloading…':'Up to date ✓';if(!r.newer)setTimeout(()=>{b.textContent='Check now'},2600)};
 $('sSrvSave').onclick=()=>{const url=$('sUrl').value.trim(),key=$('sKey').value.trim();
   if(url&&!/^https:\/\/[^\s]+$/.test(url)){toast('The URL should start with https://','',false);return}
   ls.set('gk_server',url&&key?{url,key}:null);toast('Saved','Restarting…',false);setTimeout(()=>location.reload(),700)};
@@ -2528,11 +2533,13 @@ const EZ=bez(.52,0,.12,1);                       // starts the way a finger star
 let introOn=false,introMoving=false;   // while the planet is moving, big textures wait (no hitch mid-flight)
 const introWait=[];function afterIntro(f){if(introOn)introWait.push(f);else f()}
 function lockDate(){const d=new Date();return d.toLocaleDateString('en-GB',{weekday:'long'})+', '+d.getDate()+' '+d.toLocaleDateString('en-GB',{month:'long'})}
+/* straight after the app restarted itself into a new version, it opens without the show */
+const quietStart=()=>{try{return sessionStorage.getItem('gk_upd')==='1'}catch(e){return false}};
 function intro(){const S=Earth.S,W=G.W,H=innerHeight;
   const R1=RSK[level]*W,p1={Rs:R1,cy:LIMB+R1,phi:-6*DEG,lam:HOME.lon*DEG,D:3.6};
   const fin=()=>{introMoving=false;Earth.view(p1);Earth.release();earthGeom(true);S.expo=S.tExpo=1;pos=0;lastI=0;render();drawArc();
     document.body.classList.remove('intro');introOn=false;const w=introWait.splice(0);w.forEach(f=>{try{f()}catch(e){}})};
-  if(RM||!document.body.animate||!Earth.ok()||!ls.get('gk_intro',true)){fin();return}
+  if(RM||!document.body.animate||!Earth.ok()||!ls.get('gk_intro',true)||quietStart()){fin();return}
   introOn=true;document.body.classList.add('intro');
   const TS=+(/[?&]slow=(\d+)/.exec(location.search)||[0,1])[1];   // test only: run the shot slower
   const d=pageData(filt),lk=$('lock'),la=$('lkAmt');lk.hidden=false;
@@ -2758,25 +2765,60 @@ afterIntro(async()=>{let shown=false;try{shown=await ACCT_FLOW.boot()}catch(e){}
   if(IOS_SAFARI()&&!ls.get('gk_insttip',false))setTimeout(()=>{if(openS)return;ls.set('gk_insttip',true);toastAct('Add it to your Home Screen','It opens full-screen and works offline','How',()=>{drawSet();openSheet('set',null);setTimeout(()=>$('sInst').scrollIntoView({behavior:'smooth',block:'center'}),480)},9000)},6000)});
 /* offline: the app (and its Earth pictures) are kept on the phone by a service worker after the first visit */
 let hiddenAt=0;
-if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))&&!/[?&]nosw\b/.test(location.search)){
-  const had=!!navigator.serviceWorker.controller;let chk=Date.now();
-  navigator.serviceWorker.register('sw.js').then(reg=>{
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-chk>30*6e4){chk=Date.now();reg.update().catch(()=>{})}});
-    if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});   // ask the phone not to clear it when space runs low
-  }).catch(()=>{});
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||updReady)return;updReady=true;drawSet();
-    toastAct('New version ready','It loads the next time you open the app','Reload',()=>location.reload(),8000)});
-}
+/* ================= updates =================
+   Like an iPhone app that updated overnight: every time the app opens (and whenever you come back to it) it asks the server
+   whether there is a newer version. That downloads in the background, and if you are not in the middle of something the app
+   simply restarts into it — no opening animation, just a small "Updated" note. Busy? A Reload button waits for you instead.
+   iPhones sometimes keep a home-screen app stuck on an old copy; if the normal way hasn't landed in 25 s, the old copy is
+   replaced the hard way (the family's entries are never touched — they live in the phone's storage and on the server). */
+const UPD=(()=>{
+  const ok='serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))&&!/[?&]nosw\b/.test(location.search);
+  const had=ok&&!!navigator.serviceWorker.controller;
+  let reg=null,lastChk=0,lastTouch=0,hardT=0,force=false,fresh=false;
+  try{fresh=sessionStorage.getItem('gk_upd')==='1';sessionStorage.removeItem('gk_upd')}catch(e){}
+  addEventListener('pointerdown',()=>{lastTouch=Date.now()},true);addEventListener('keydown',()=>{lastTouch=Date.now()},true);
+  const busy=()=>!!(openS||menuOpen||EV.on||drag||cube||cubeRaf||introOn||$('q').value.trim()||Date.now()-lastTouch<2500||
+    (document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)));
+  function restart(){try{sessionStorage.setItem('gk_upd','1')}catch(e){}location.reload()}
+  /* the new version is on the phone: restart into it at the first quiet moment (asked for → at once), else offer it */
+  function ready(){if(updReady)return;updReady=true;clearTimeout(hardT);hardT=0;try{drawSet()}catch(e){}
+    if(force){restart();return}
+    let n=0;const go=()=>{if(!busy()){restart();return}if(++n<14){setTimeout(go,1500);return}
+      toastAct('New version ready','Tap Reload to start using it','Reload',restart,9000)};
+    afterIntro(()=>setTimeout(go,300))}
+  const upTo=(p,ms)=>Promise.race([p,new Promise(ok=>setTimeout(ok,ms))]);   // never wait on the phone's helper for ever
+  async function hard(){hardT=0;if(updReady||!navigator.onLine)return;
+    try{for(const r of await upTo(navigator.serviceWorker.getRegistrations(),3000)||[])await upTo(r.unregister(),3000)}catch(e){}
+    try{for(const k of await caches.keys())if(k.startsWith('gk-app-'))await caches.delete(k)}catch(e){}   // its kept copy goes: the next start comes fresh from the server
+    ready()}
+  /* ask the server which version is current (never from a cache), and let the offline helper fetch it */
+  async function check(manual){lastChk=Date.now();if(manual)force=true;
+    let v=null;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok)v=(await r.json()).v}catch(e){}
+    if(ok)try{reg=reg||await upTo(navigator.serviceWorker.getRegistration(),3000);if(reg)reg.update().catch(()=>{})}catch(e){}   // (not awaited: on some phones it never answers)
+    const newer=!!v&&v!==APPV;if(!newer)force=false;
+    if(newer&&!updReady){if(!ok)ready();else if(!hardT)hardT=setTimeout(hard,manual?12000:25000)}
+    return{v,newer,offline:!v}}
+  if(ok){
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{reg=r;
+      if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}).catch(()=>{});   // ask the phone not to clear it when space runs low
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)ready()});
+    afterIntro(()=>setTimeout(()=>{if(navigator.onLine)check(false)},1200));
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine&&Date.now()-lastChk>60e3)check(false)});
+  }
+  if(fresh)afterIntro(()=>setTimeout(()=>toast('Updated','You’re on the newest version',false),500));
+  return{check,restart,busy}
+})();
 /* coming back to the app: a new day (or a new version) starts fresh; otherwise catch up */
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}
   const away=hiddenAt?Date.now()-hiddenAt:0;
-  if(iso(new Date())!==iso(T0)||(updReady&&away>60000)){location.reload();return}
+  if(updReady&&away>20000&&!UPD.busy()){UPD.restart();return}
+  if(iso(new Date())!==iso(T0)){location.reload();return}
   if(away>20000)Earth.S.boost=.5});
 addEventListener('offline',()=>toast('You’re offline','Keep adding — everything is saved on this phone',false));
 addEventListener('online',()=>{if(ACCT.ok()&&SYNC.pending())toast('Back online','Sending this phone’s new entries',false)});
 /* test hook (only with ?test in the address) */
 if(/[?&]test\b/.test(location.search))window.__t={parse,classify,cubeSet,cubeLand,get intro(){return introOn},sunNow:Earth.sunNow,get cube(){return cube},get cubeRaf(){return cubeRaf},get cubeP(){return cubeP},get openS(){return openS&&openS.id},get menuOpen(){return menuOpen},turn,get pos(){return pos},get level(){return level},get drag(){return drag},get filt(){return filt},setPos,snap,render,drawArc,Earth,AU,
-  API,ACCT,ACCT_FLOW,SYNC,LIVE,ALL,OUT,importCsv,parseCsv,put,drop,get rows(){return rows},get cfg(){return cfg},get me(){return me},get stars(){return STARS.length},SKY,closeSheet,openSheet};
+  API,ACCT,ACCT_FLOW,SYNC,LIVE,ALL,OUT,importCsv,parseCsv,put,drop,get rows(){return rows},get cfg(){return cfg},get me(){return me},get stars(){return STARS.length},SKY,closeSheet,openSheet,UPD,APPV,get updReady(){return updReady}};
 }
 </script>
 </body>

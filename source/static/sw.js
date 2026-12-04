@@ -7,7 +7,9 @@ const SHELL=['./','config.js','vendor/supabase.js','manifest.webmanifest','icons
 const TEX=['tex/day.jpg','tex/nrm.jpg','tex/data.jpg','tex/sky.bin','tex/mw.jpg'];
 self.addEventListener('install',e=>{e.waitUntil((async()=>{
   const c=await caches.open(V);await c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})));
-  const t=await caches.open(TEXC);for(const u of TEX){try{if(!(await t.match(u)))await t.add(u)}catch(err){}}
+  /* the Earth pictures only on the very first install (so it works offline at once); an update doesn't wait for them —
+     the app asks for any new picture itself and it is kept then */
+  const t=await caches.open(TEXC);if(!(await t.match('tex/day.jpg')))for(const u of TEX){try{if(!(await t.match(u)))await t.add(u)}catch(err){}}
   await self.skipWaiting()})())});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
   for(const k of await caches.keys())if((k.startsWith('gk-app-')&&k!==V)||(k.startsWith('gk-tex-')&&k!==TEXC))await caches.delete(k);
@@ -15,6 +17,7 @@ self.addEventListener('activate',e=>{e.waitUntil((async()=>{
   await self.clients.claim()})())});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
   if(u.origin!==self.location.origin)return;
+  if(u.pathname.endsWith('/version.json'))return;      // which version is current: always the server's answer
   /* the app itself: from the phone at once (new versions arrive in the background and load the next time) */
   if(r.mode==='navigate'){e.respondWith((async()=>{const c=await caches.open(V);return(await c.match('./'))||fetch(r).catch(()=>new Response('<h1>Offline</h1><p>Open the app once with internet first.</p>',{headers:{'content-type':'text/html'}}))})());return}
   /* Earth pictures: kept forever once fetched (the 8K detail too) */

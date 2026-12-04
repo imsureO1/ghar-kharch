@@ -53,7 +53,11 @@ $('sFile').onchange=async()=>{const f=$('sFile').files&&$('sFile').files[0];$('s
   try{const r=importCsv(await f.text());if(r.err&&!r.added){toast('Couldn’t import',r.err,false);return}
     toast(r.added?'Imported '+r.added+(r.added===1?' entry':' entries'):'Nothing new to import',[r.skipped?r.skipped+' already here':'',r.bad?r.bad+' rows skipped':''].filter(Boolean).join(' · '),false)}
   catch(e){toast('Couldn’t read that file','Choose a CSV file',false)}};
-$('sUpd').onclick=()=>location.reload();
+$('sUpd').onclick=()=>UPD.restart();
+/* Settings › Check now: like Software Update — "Up to date", or it fetches the new version and restarts into it */
+$('sChk').onclick=async()=>{const b=$('sChk');if(b.dataset.busy)return;b.dataset.busy=1;b.textContent='Checking…';
+  const r=await UPD.check(true);delete b.dataset.busy;
+  b.textContent=r.offline?'No internet':r.newer?'Downloading…':'Up to date ✓';if(!r.newer)setTimeout(()=>{b.textContent='Check now'},2600)};
 $('sSrvSave').onclick=()=>{const url=$('sUrl').value.trim(),key=$('sKey').value.trim();
   if(url&&!/^https:\/\/[^\s]+$/.test(url)){toast('The URL should start with https://','',false);return}
   ls.set('gk_server',url&&key?{url,key}:null);toast('Saved','Restarting…',false);setTimeout(()=>location.reload(),700)};
