@@ -6,6 +6,29 @@ afterIntro(async()=>{let shown=false;try{shown=await ACCT_FLOW.boot()}catch(e){}
   setTimeout(()=>LIVE.refresh(false),900);
   /* in Safari on an iPhone: once, a nudge to put it on the Home Screen (full screen, works offline) */
   if(IOS_SAFARI()&&!ls.get('gk_insttip',false))setTimeout(()=>{if(openS)return;ls.set('gk_insttip',true);toastAct('Add it to your Home Screen','It opens full-screen and works offline','How',()=>{drawSet();openSheet('set',null);setTimeout(()=>$('sInst').scrollIntoView({behavior:'smooth',block:'center'}),480)},9000)},6000)});
+/* ================= the whole screen =================
+   An iPhone home-screen app can lose the bottom of its screen once the keyboard has been up (and now and then at launch): the
+   page decides the screen is shorter than it is, and a black band sits above the home bar for the rest of the session.
+   When that happens the page is made to measure the screen again — the full-screen layer is taken out and put back within
+   one frame, so nothing flickers. (A known iOS 17/18 behaviour of installed web apps.) */
+const VH=(()=>{const phone=/iPhone/.test(navigator.userAgent)&&(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches);
+  let maxVH=innerHeight,useScreen=phone,tries=0;
+  const portrait=()=>matchMedia('(orientation: portrait)').matches;
+  const want=()=>useScreen&&portrait()?Math.max(maxVH,screen.height):maxVH;
+  addEventListener('resize',()=>{if(portrait())maxVH=Math.max(maxVH,innerHeight)});
+  addEventListener('orientationchange',()=>{maxVH=0;setTimeout(()=>{maxVH=innerHeight},700)});
+  const typing=()=>{const a=document.activeElement;return!!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
+  const flip=el=>{if(!el)return;const sc=[...document.querySelectorAll('.scroller')].map(x=>[x,x.scrollTop]);
+    el.style.display='none';void el.offsetHeight;el.style.display='';sc.forEach(([x,t])=>{x.scrollTop=t})};
+  function heal(){if(typing()||!portrait())return;const h0=innerHeight;if(want()-h0<=4)return;
+    flip($('deck'));
+    setTimeout(()=>{if(want()-innerHeight<=4)return;flip($('earthWrap'));
+      setTimeout(()=>{if(innerHeight<=h0+4&&++tries>=2)useScreen=false},250)},140)}   // the screen really is that tall here: stop trying
+  document.addEventListener('focusout',()=>setTimeout(heal,160),true);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(heal,300)});
+  setTimeout(heal,1200);
+  return{heal,get gap(){return Math.max(0,want()-innerHeight)}}
+})();
 /* offline: the app (and its Earth pictures) are kept on the phone by a service worker after the first visit */
 let hiddenAt=0;
 /* ================= updates =================
@@ -61,4 +84,4 @@ addEventListener('offline',()=>toast('You’re offline','Keep adding — everyth
 addEventListener('online',()=>{if(ACCT.ok()&&SYNC.pending())toast('Back online','Sending this phone’s new entries',false)});
 /* test hook (only with ?test in the address) */
 if(/[?&]test\b/.test(location.search))window.__t={parse,classify,cubeSet,cubeLand,get intro(){return introOn},sunNow:Earth.sunNow,get cube(){return cube},get cubeRaf(){return cubeRaf},get cubeP(){return cubeP},get openS(){return openS&&openS.id},get menuOpen(){return menuOpen},turn,get pos(){return pos},get level(){return level},get drag(){return drag},get filt(){return filt},setPos,snap,render,drawArc,Earth,AU,
-  API,ACCT,ACCT_FLOW,SYNC,LIVE,ALL,OUT,importCsv,parseCsv,put,drop,get rows(){return rows},get cfg(){return cfg},get me(){return me},get stars(){return STARS.length},SKY,closeSheet,openSheet,UPD,APPV,get updReady(){return updReady}};
+  API,ACCT,ACCT_FLOW,SYNC,LIVE,ALL,OUT,importCsv,parseCsv,put,drop,get rows(){return rows},get cfg(){return cfg},get me(){return me},get stars(){return STARS.length},SKY,closeSheet,openSheet,UPD,APPV,VH,get updReady(){return updReady}};

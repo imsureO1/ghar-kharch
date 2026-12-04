@@ -70,7 +70,7 @@ const EV=(()=>{
     else if(g.n===1&&ps.length===1){const a=ps[0],now=performance.now(),dt=Math.max(4,now-g.t);
       g.vx=g.vx*.5+.5*(a.x-g.lx)/dt;g.vy=g.vy*.5+.5*(a.y-g.ly)/dt;g.t=now;g.lx=a.x;g.ly=a.y;
       const dx=a.x-g.p0.x,dy=a.y-g.p0.y;
-      if(!g.moved){if(Math.hypot(dx,dy)<7)return;g.moved=true;g.pull=g.sky&&dy>Math.abs(dx);g.p0={x:a.x,y:a.y};return}
+      if(!g.moved){if(Math.hypot(dx,dy)<7)return;g.moved=true;g.pull=g.sky&&g.p0.y<Hd()*.2&&dy>Math.abs(dx)*1.3;g.p0={x:a.x,y:a.y};return}   // pulling the sky down only from the very top: a thumb resting higher up just turns the planet
       if(g.pull){const p=clamp01(dy/(Hd()*.42));put({...g.c0,y:g.c0.y+Math.max(0,dy)*.9,R:g.c0.R*(1-.18*p)});ui(p*.85);return}   // pulled down by the sky
       const R=g.c0.R;put({...g.c0,lam:g.c0.lam-dx/R,phi:softPhi(g.c0.phi+dy/R)})}}
   /* a flick keeps the planet turning, slowing like a globe on a good bearing */
@@ -88,10 +88,10 @@ const EV=(()=>{
     if(pin){if(S.Rs<Rfit()*.86){exit();return}uiAway();settle(pin.m.x,pin.m.y);return}
     if(was.pinch){if(was.pinch.dial&&!was.pinch.inView)settled();else uiAway();settle();return}   // a finger kept turning it after a pinch
     const fast=performance.now()-was.t<90;
-    if(was.pull){const p=(e.clientY-was.p0.y)/(Hd()*.42);if(p>.3||(fast&&was.vy>.45)){exit(Math.max(0,was.vy));return}
+    if(was.pull){const p=(e.clientY-was.p0.y)/(Hd()*.42);if(p>.38||(fast&&was.vy>.6&&p>.12)){exit(Math.max(0,was.vy));return}
       uiAway();anim(cam(),legal(was.c0),380);return}
     if(was.moved){
-      if(fast&&was.vy>.85&&was.vy>Math.abs(was.vx)*2.2){exit(was.vy);return}          // thrown down: back into the dial
+      if(fast&&was.vy>1&&was.vy>Math.abs(was.vx)*2.4&&e.clientY-was.p0.y>Hd()*.22){exit(was.vy);return}   // thrown down — a long, fast throw, not a quick spin: back into the dial
       if(fast)fling(was.vx,was.vy);else settle();return}
     const now=performance.now();                           // a tap: two make a double-tap
     if(now-lastTap.t<330&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<44){lastTap.t=0;

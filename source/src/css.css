@@ -550,3 +550,85 @@ body.eon #eg{display:block}
 #lock{color:#fff}
 #lkSub{opacity:.62}
 .empty small{display:block;margin-top:6px;font-size:13px;color:var(--faint,rgba(255,255,255,.38))}
+
+/* =====================================================================================================================
+   v14 · LIQUID GLASS. Every surface is glass again — clear, lit along its edges, catching the light where a finger
+   touches it — and the things you press are iPhone green: a switch when it is on, the mic, the button that does the
+   work, the chip you chose, Done. Everything else stays white on black, so the green always means "this one".
+   ===================================================================================================================== */
+:root{--grn:#30d158;--gtint:linear-gradient(180deg,rgba(66,222,112,.9),rgba(36,188,80,.86))}
+/* the material: clear glass, brighter at the top, a thin rim of light that is strongest at the top-left corner */
+.glass,.ct,.box,.well{background:radial-gradient(140% 90% at 12% -30%,rgba(255,255,255,.15),rgba(255,255,255,0) 55%),
+  linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04));
+  -webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(255,255,255,.04),0 16px 36px -18px rgba(0,0,0,.75)}
+.grp.glass,.ct,.pv{background:radial-gradient(140% 90% at 12% -30%,rgba(255,255,255,.14),rgba(255,255,255,0) 55%),
+  linear-gradient(180deg,rgba(255,255,255,.095),rgba(255,255,255,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 16px 36px -18px rgba(0,0,0,.75)}
+.glass::after,.ct::after,.box::after,.well::after,.menu::after{display:block;content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1px;z-index:2;
+  background:linear-gradient(148deg,rgba(255,255,255,.52),rgba(255,255,255,.12) 26%,rgba(255,255,255,.03) 52%,rgba(255,255,255,.07) 74%,rgba(255,255,255,.3));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;mix-blend-mode:normal}
+.box{position:relative}
+.hero::after,.hero::before{display:none!important}
+/* where a finger rests, the glass lights up (the living-glass spotlight comes back) */
+.glass::before{display:block}
+/* sheets, the menu and notes float on clearer glass: you can see the planet through them */
+.sheet.glass{background:linear-gradient(180deg,rgba(44,44,48,.62),rgba(22,22,24,.7));-webkit-backdrop-filter:blur(44px) saturate(185%);backdrop-filter:blur(44px) saturate(185%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 30px 70px -20px rgba(0,0,0,.85)}
+.toast.glass{background:linear-gradient(180deg,rgba(60,60,64,.6),rgba(34,34,38,.66));-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%)}
+.menu{background:linear-gradient(180deg,rgba(60,60,64,.58),rgba(34,34,38,.66));-webkit-backdrop-filter:blur(40px) saturate(190%);backdrop-filter:blur(40px) saturate(190%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 24px 60px -12px rgba(0,0,0,.75)}
+.mi.hl,.mi:active{background:rgba(255,255,255,.16)}
+/* the composer: a glass well with a slow ribbon of light moving through it */
+.well{border-radius:30px}
+body.live .well::before{display:block;opacity:.8}
+/* the mic: green glass — the one thing to press on the main screen */
+.go{background:radial-gradient(90% 70% at 32% 18%,rgba(255,255,255,.42),rgba(255,255,255,0) 60%),var(--gtint)!important;color:#fff!important;
+  -webkit-backdrop-filter:blur(12px) saturate(180%);backdrop-filter:blur(12px) saturate(180%);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -6px 14px rgba(0,70,24,.28),inset 0 0 0 .5px rgba(255,255,255,.35),0 12px 28px -10px rgba(48,209,88,.6)!important}
+.go:active{filter:brightness(1.12)}
+.go.rec{background:radial-gradient(90% 70% at 32% 18%,rgba(255,255,255,.38),rgba(255,255,255,0) 60%),linear-gradient(180deg,rgba(255,96,86,.94),rgba(230,52,42,.9))!important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 0 0 0 rgba(255,69,58,.4)!important}
+/* buttons: clear glass; the one that does the work is green glass */
+.btn{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.07));color:#fff;
+  -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 .5px rgba(255,255,255,.12)}
+.btn.y,.addrow button,.fm button.ok{background:radial-gradient(90% 120% at 30% -10%,rgba(255,255,255,.3),rgba(255,255,255,0) 60%),var(--gtint);color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 .5px rgba(255,255,255,.25),0 10px 24px -12px rgba(48,209,88,.65)}
+.btn.y .spin{border-color:rgba(255,255,255,.3);border-top-color:#fff}
+.btn:active,.addrow button:active{filter:brightness(1.15)}
+.del{background:linear-gradient(180deg,rgba(255,69,58,.2),rgba(255,69,58,.1));color:#ff453a;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 .5px rgba(255,69,58,.3)}
+/* text buttons are green, like an iPhone's */
+.lnk,.toast button,.pp button.e{color:var(--grn)}
+.lnk.red,.rm,.fm button.no{color:#ff453a}
+/* the sheet's top bar: Cancel on clear glass, Done on green glass */
+.sh{padding:0 10px}
+.sh button{height:34px;padding:0 15px;border-radius:17px;font-weight:600;color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.08));
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 .5px rgba(255,255,255,.12)}
+.sh button.x,.sh .x{width:auto;min-width:0}
+.sh span.x{width:64px}
+.sh button:last-child{background:radial-gradient(90% 120% at 30% -10%,rgba(255,255,255,.3),rgba(255,255,255,0) 60%),var(--gtint);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 .5px rgba(255,255,255,.25),0 8px 20px -10px rgba(48,209,88,.6)}
+.sh button b{font-weight:600}
+.sh button:active{filter:brightness(1.15)}
+/* chips: clear glass capsules; the chosen one is green glass */
+.ch button,.pre button,.fm button{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.06));color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 0 0 .5px rgba(255,255,255,.1)}
+.ch button.on,.pre button.on{background:radial-gradient(90% 120% at 30% -10%,rgba(255,255,255,.3),rgba(255,255,255,0) 60%),var(--gtint)!important;color:#fff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 .5px rgba(255,255,255,.25),0 8px 18px -10px rgba(48,209,88,.6)!important}
+.ch button.on.ich i{background:rgba(255,255,255,.24)!important;color:#fff!important}
+/* switches: green when on, the knob a bead of white glass that turns into a clear lens under your finger */
+.tg{background:linear-gradient(180deg,rgba(120,120,128,.42),rgba(120,120,128,.3));box-shadow:inset 0 1px 1px rgba(0,0,0,.2),inset 0 0 0 .5px rgba(255,255,255,.08)}
+.tg.on{background:linear-gradient(180deg,#3ddc67,#2cc556);box-shadow:inset 0 1px 1px rgba(0,60,20,.3),inset 0 0 0 .5px rgba(255,255,255,.2)}
+.tg .kn,.tg.on .kn{background:radial-gradient(80% 80% at 35% 25%,#fff,#f1f1f4 60%,#e2e2e8);box-shadow:0 3px 8px rgba(0,0,0,.28),inset 0 -1px 1px rgba(0,0,0,.06)}
+.tg:active .kn,.tg.on:active .kn{background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),inset 0 -7px 10px rgba(255,255,255,.24),inset 0 3px 6px rgba(255,255,255,.3),0 4px 14px rgba(0,0,0,.32);
+  -webkit-backdrop-filter:blur(2px) saturate(200%);backdrop-filter:blur(2px) saturate(200%)}
+/* small round things — icons, initials, the menu button — are beads of glass */
+.ic,.ct .ci,.pvi,.ri,.aic{background:radial-gradient(90% 80% at 30% 20%,rgba(255,255,255,.24),rgba(255,255,255,.07) 70%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 .5px rgba(255,255,255,.1)!important}
+.dot{background:radial-gradient(90% 80% at 30% 20%,rgba(255,255,255,.26),rgba(255,255,255,.08) 70%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.pk.cur .dot{background:var(--gtint)!important;color:#fff}
+.mbtn{background:radial-gradient(90% 80% at 30% 20%,rgba(255,255,255,.26),rgba(255,255,255,.08) 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 0 0 .5px rgba(255,255,255,.14),0 6px 16px -8px rgba(0,0,0,.6)}
+.mbtn:active,.mbtn.on{background:radial-gradient(90% 80% at 30% 20%,rgba(255,255,255,.4),rgba(255,255,255,.14) 70%)}
+/* the Earth hint follows the same glass */
+#eHint{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+.lnk{white-space:nowrap}
