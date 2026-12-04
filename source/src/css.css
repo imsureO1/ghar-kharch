@@ -435,3 +435,4 @@ body.intro #reqB{opacity:0}
 .fempty{padding:14px 16px;color:var(--mute);font-size:14px}
 .newreq{animation:pop .8s cubic-bezier(.34,1.56,.64,1)}
 .acc .fl input:focus{outline:none}.acc .box:focus-within{box-shadow:inset 0 1px 1px var(--rim2),0 0 0 2px rgba(108,184,255,.55)}
+.lbox{margin-top:14px;padding-top:10px;border-top:1px solid var(--sep)}

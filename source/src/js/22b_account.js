@@ -19,7 +19,11 @@ const ACCT_FLOW=(()=>{
       <p class="sub">Sent to <b>${esc(email)}</b>. It can take a minute — check Spam too.</p>
       <input id="aCode" class="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" placeholder="······" enterkeyhint="done" aria-label="Code from the email">
       <button class="btn y wide" data-a="verify">Sign in</button>
-      <div class="row2"><button class="lnk" data-a="back">Change email</button><button class="lnk" data-a="resend" id="aRes">Send again</button></div><p class="aerr" id="aErr"></p></div>`;resTick()}
+      <div class="row2"><button class="lnk" data-a="back">Change email</button><button class="lnk" data-a="resend" id="aRes">Send again</button></div><p class="aerr" id="aErr"></p>
+      <div class="lbox"><button class="lnk" data-a="showlink">Email has a link, not a code?</button>
+        <div id="aLinkBox" hidden><p class="sub" style="font-size:14px;margin:8px 4px 12px">In the email, <b>press and hold</b> the link → <b>Copy Link</b>. Don’t tap it. Then:</p>
+        <button class="btn y wide" data-a="pastelink">Paste the link</button>
+        <div class="box" style="margin-top:10px"><div class="fl"><input id="aLink" placeholder="…or paste it here" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Link from the email"></div></div></div></div></div>`;resTick()}
     else if(view==='name')b.innerHTML=`<div class="acc"><div class="aic">👋</div><div class="big2">Ask to join the family</div>
       <p class="sub">Signed in as <b>${esc((ACCT.u||{}).email||email)}</b>. Write your name so the admin knows it’s you.</p>
       <div class="box"><div class="fl"><input id="aName" maxlength="30" placeholder="Your name" value="${esc(ls.get('gk_myname',''))}" autocapitalize="words" enterkeyhint="send" aria-label="Your name"></div></div>
@@ -55,6 +59,12 @@ const ACCT_FLOW=(()=>{
   async function signedIn(){let m=null;try{m=await API.me()}catch(e){if(isNet(e)){closeSheet();toast('Signed in','No internet right now — the family joins when you’re online',false);return}throw e}
     if(!m){view='name';draw();setTimeout(()=>{const n=$('aName');n&&!n.value&&n.focus()},380);return}
     got(m,'signin')}
+  /* sign in with the link from the email (copied, not tapped): the link carries the same one-time key as the code */
+  async function viaLink(text,btn){const t=linkToken(text);if(!t){err('That isn’t the link from the email. Press and hold the link in the email → Copy Link.');return false}
+    await act(btn,async()=>{await API.verifyLink(t);ls.set('gk_localok',false);ls.set('gk_meanwhile',false);API.live();await signedIn()});return true}
+  async function pasteLink(btn){let t='';try{t=await navigator.clipboard.readText()}catch(e){}
+    if(!t){err('Couldn’t read the copied link — paste it into the box below.');const i=$('aLink');i&&i.focus();return}
+    viaLink(t,btn)}
   async function request(btn){const n=String($('aName').value||'').trim();if(!n){err('Write your name first.');return}ls.set('gk_myname',n);
     await act(btn,async()=>{const m=await API.request(n);got(m,'request')})}
   /* the account's place in the family changed (or was checked) */
@@ -117,6 +127,8 @@ const ACCT_FLOW=(()=>{
     try{await API.rename(n);const m=ACCT.m;if(m){m.name=n;ls.set('gk_member',m)}toast('Name saved','',false);loadFam()}catch(er){toast('Couldn’t save the name',errText(er),false)}});
   /* ---------- the sheet's buttons ---------- */
   $('acctBody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
+    if(a==='showlink'){const x=$('aLinkBox');x.hidden=!x.hidden;b.hidden=true;return}
+    if(a==='pastelink'){pasteLink(b);return}
     if(a==='send')send(b);else if(a==='verify')verify(b);
     else if(a==='resend'){if(Date.now()<resendAt)return;act(b,async()=>{await API.sendCode(email);resendAt=Date.now()+60000;resTick();err('');toast('New code sent',email,false)})}
     else if(a==='back'){view='email';draw()}
@@ -127,7 +139,8 @@ const ACCT_FLOW=(()=>{
   $('acctBody').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target.id;e.preventDefault();
     const q=s=>$('acctBody').querySelector(s);if(t==='aEmail')send(q('[data-a="send"]'));else if(t==='aCode')verify(q('[data-a="verify"]'));else if(t==='aName')request(q('[data-a="req"]'))});
   /* the code fills itself from Mail (iOS) or is pasted whole: sign in as soon as it is complete */
-  $('acctBody').addEventListener('input',e=>{if(e.target.id!=='aCode')return;const v=e.target.value.replace(/\D/g,'');if(v!==e.target.value)e.target.value=v;err('');
+  $('acctBody').addEventListener('input',e=>{if(e.target.id==='aLink'){const v=e.target.value;if(linkToken(v)&&!busy)viaLink(v,$('acctBody').querySelector('[data-a="pastelink"]'));return}
+    if(e.target.id!=='aCode')return;const v=e.target.value.replace(/\D/g,'');if(v!==e.target.value)e.target.value=v;err('');
     clearTimeout(e.target._t);if(v.length===6||v.length===8)e.target._t=setTimeout(()=>{if(e.target.value===v&&!busy)verify($('acctBody').querySelector('[data-a="verify"]'))},450)});
   /* live news about members: my own request decided, or (for the admin) someone new asking */
   API.cb('mem',(type,n,o)=>{const u=ACCT.u;if(!u)return;const id=(n&&n.user_id)||(o&&o.user_id);

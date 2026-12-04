@@ -25,6 +25,10 @@ function errText(e){if(!e)return'Something went wrong';
   if(c==='42P01'||/relation .* does not exist|schema cache/i.test(m))return'The server isn’t set up yet (run supabase/setup.sql in the SQL Editor).';
   return m.slice(0,140)+det}
 
+/* the token inside an email link, whatever wraps it: the Supabase link itself, Gmail's google.com/url?q=… redirect, extra text */
+function linkToken(text){let t=String(text||'').trim();
+  for(let i=0;i<4;i++){const m=/[?&#]token=([^&#\s"'<>]+)/.exec(t);if(m)return decodeURIComponent(m[1]);try{const d=decodeURIComponent(t);if(d===t)break;t=d}catch(e){break}}
+  return''}
 const API=(()=>{
   let sb=null,lib=null,ready=null,chan=null,rt='',cbs={};
   const store={getItem:k=>{try{return localStorage.getItem(LSP+k)}catch(e){return null}},setItem:(k,v)=>{try{localStorage.setItem(LSP+k,v)}catch(e){}},removeItem:k=>{try{localStorage.removeItem(LSP+k)}catch(e){}}};
@@ -39,14 +43,18 @@ const API=(()=>{
   function seen(s){if(s&&s.user){const a={id:s.user.id,email:s.user.email||''};const o=acct();if(!o||o.id!==a.id||o.email!==a.email)ls.set('gk_acct',a)}}
   function init(){if(!on())return Promise.resolve(null);if(ready)return ready;
     if(MOCK){ready=Promise.resolve(MK.init());return ready}
-    ready=loadLib().then(S=>{sb=S.createClient(SERVER.url,SERVER.key,{auth:{storage:store,storageKey:'gk-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false},realtime:{params:{eventsPerSecond:5}}});
+    ready=loadLib().then(S=>{sb=S.createClient(SERVER.url,SERVER.key,{auth:{storage:store,storageKey:'gk-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},realtime:{params:{eventsPerSecond:5}}});
       sb.auth.onAuthStateChange((ev,s)=>{if(s)seen(s);if(ev==='SIGNED_OUT'){ls.del('gk_acct');ls.del('gk_member')}setTimeout(()=>cbs.auth&&cbs.auth(ev),0)});
-      return sb.auth.getSession().then(r=>{const s=r&&r.data&&r.data.session;if(s)seen(s);return acct()},()=>acct())}).catch(e=>{ready=null;throw e});
+      return sb.auth.getSession().then(r=>{const s=r&&r.data&&r.data.session;if(s)seen(s);cleanUrl();return acct()},()=>{cleanUrl();return acct()})}).catch(e=>{ready=null;throw e});
     return ready}
   const need=async()=>{await init();if(!sb&&!MOCK)throw new TypeError('offline')};
+  /* a sign-in link leaves its tokens (or an error) in the address: read once, then wipe them from the address bar */
+  function cleanUrl(){if(/access_token|error_description|error_code|[?&]code=/.test(location.hash+location.search)){try{history.replaceState(null,'',location.pathname+location.search.replace(/[?&]code=[^&]*/,''))}catch(e){}}}
   return{on,init,cb(k,f){cbs[k]=f},rtState:()=>rt,
     async sendCode(email){await need();if(MOCK)return MK.sendCode(email);ok(await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}}))},
     async verify(email,token){await need();if(MOCK)return MK.verify(email,token);const d=ok(await sb.auth.verifyOtp({email,token,type:'email'}));seen(d.session);return acct()},
+    /* the email had a link instead of a code: the link's token works too (pasted, not tapped) */
+    async verifyLink(tokenHash){await need();if(MOCK)return MK.verifyLink(tokenHash);const d=ok(await sb.auth.verifyOtp({token_hash:tokenHash,type:'email'}));seen(d.session);return acct()},
     async signOut(){this.unlive();try{if(MOCK)MK.signOut();else{await need();const r=await sb.auth.signOut({scope:'local'});if(r.error)throw r.error}}catch(e){store.removeItem('gk-auth')}
       ls.del('gk_acct');ls.del('gk_member')},
     async me(){await need();if(MOCK)return MK.me();return ok(await sb.from('members').select('*').eq('user_id',uid()).maybeSingle())},
@@ -93,7 +101,8 @@ const MK=(()=>{if(!MOCK)return null;
   return{
     init(){const s=sess();if(s)ls.set('gk_acct',{id:s.id,email:s.email});return ls.get('gk_acct',null)},
     async sendCode(email){await net();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw{code:'validation_failed',message:'Unable to validate email address: invalid format'};
-      const d=load();d.codes=d.codes||{};d.codes[email.toLowerCase()]='123456';save(d)},
+      const d=load();d.codes=d.codes||{};d.codes[email.toLowerCase()]='123456';d.links=d.links||{};d.links['tok'+email.toLowerCase().replace(/[^a-z0-9]/g,'')]=email.toLowerCase();save(d)},
+    async verifyLink(t){await net();const d=load(),e=d.links&&d.links[t];if(!e)throw{code:'otp_expired',message:'Email link is invalid or has expired'};delete d.links[t];save(d);d.codes=d.codes||{};d.codes[e]='LINK';save(d);return this.verify(e,'LINK')},
     async verify(email,token){await net();const d=load(),e=email.toLowerCase();if(!d.codes||d.codes[e]!==String(token))throw{code:'otp_expired',message:'Token has expired or is invalid'};
       delete d.codes[e];let u=d.users[e];if(!u){u={id:'u'+Math.random().toString(36).slice(2,10),email:e};d.users[e]=u}save(d);
       ls.set('gk_mock_sess',u);ls.set('gk_acct',{id:u.id,email:u.email});return ls.get('gk_acct',null)},

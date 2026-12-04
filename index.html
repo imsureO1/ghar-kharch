@@ -467,6 +467,7 @@ body.intro #reqB{opacity:0}
 .fempty{padding:14px 16px;color:var(--mute);font-size:14px}
 .newreq{animation:pop .8s cubic-bezier(.34,1.56,.64,1)}
 .acc .fl input:focus{outline:none}.acc .box:focus-within{box-shadow:inset 0 1px 1px var(--rim2),0 0 0 2px rgba(108,184,255,.55)}
+.lbox{margin-top:14px;padding-top:10px;border-top:1px solid var(--sep)}
 </style>
 </head>
 <body>
@@ -624,7 +625,7 @@ body.intro #reqB{opacity:0}
 <script>
 {
 /* Ghar Kharcha · Home Expenses — family expense recorder (offline-first PWA) */
-const APPV='1.0 · 2026.12.03-1825';
+const APPV='1.0 · 2026.12.04-0943';
 /* ================= constants ================= */
 const PAL=['#0a84ff','#ff375f','#30d158','#bf5af2','#ff9f0a','#64d2ff','#5e5ce6','#ffd60a','#ac8e68','#ff6b22'];
 const ALIAS={papa:['papa','dad','father','pitaji','पापा'],mummy:['mummy','mumma','mom','mother','maa','मम्मी'],me:['myself','i paid','maine','mene','मैंने'],didi:['didi','sister','दीदी']};
@@ -1585,6 +1586,10 @@ function errText(e){if(!e)return'Something went wrong';
   if(c==='42P01'||/relation .* does not exist|schema cache/i.test(m))return'The server isn’t set up yet (run supabase/setup.sql in the SQL Editor).';
   return m.slice(0,140)+det}
 
+/* the token inside an email link, whatever wraps it: the Supabase link itself, Gmail's google.com/url?q=… redirect, extra text */
+function linkToken(text){let t=String(text||'').trim();
+  for(let i=0;i<4;i++){const m=/[?&#]token=([^&#\s"'<>]+)/.exec(t);if(m)return decodeURIComponent(m[1]);try{const d=decodeURIComponent(t);if(d===t)break;t=d}catch(e){break}}
+  return''}
 const API=(()=>{
   let sb=null,lib=null,ready=null,chan=null,rt='',cbs={};
   const store={getItem:k=>{try{return localStorage.getItem(LSP+k)}catch(e){return null}},setItem:(k,v)=>{try{localStorage.setItem(LSP+k,v)}catch(e){}},removeItem:k=>{try{localStorage.removeItem(LSP+k)}catch(e){}}};
@@ -1599,14 +1604,18 @@ const API=(()=>{
   function seen(s){if(s&&s.user){const a={id:s.user.id,email:s.user.email||''};const o=acct();if(!o||o.id!==a.id||o.email!==a.email)ls.set('gk_acct',a)}}
   function init(){if(!on())return Promise.resolve(null);if(ready)return ready;
     if(MOCK){ready=Promise.resolve(MK.init());return ready}
-    ready=loadLib().then(S=>{sb=S.createClient(SERVER.url,SERVER.key,{auth:{storage:store,storageKey:'gk-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false},realtime:{params:{eventsPerSecond:5}}});
+    ready=loadLib().then(S=>{sb=S.createClient(SERVER.url,SERVER.key,{auth:{storage:store,storageKey:'gk-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},realtime:{params:{eventsPerSecond:5}}});
       sb.auth.onAuthStateChange((ev,s)=>{if(s)seen(s);if(ev==='SIGNED_OUT'){ls.del('gk_acct');ls.del('gk_member')}setTimeout(()=>cbs.auth&&cbs.auth(ev),0)});
-      return sb.auth.getSession().then(r=>{const s=r&&r.data&&r.data.session;if(s)seen(s);return acct()},()=>acct())}).catch(e=>{ready=null;throw e});
+      return sb.auth.getSession().then(r=>{const s=r&&r.data&&r.data.session;if(s)seen(s);cleanUrl();return acct()},()=>{cleanUrl();return acct()})}).catch(e=>{ready=null;throw e});
     return ready}
   const need=async()=>{await init();if(!sb&&!MOCK)throw new TypeError('offline')};
+  /* a sign-in link leaves its tokens (or an error) in the address: read once, then wipe them from the address bar */
+  function cleanUrl(){if(/access_token|error_description|error_code|[?&]code=/.test(location.hash+location.search)){try{history.replaceState(null,'',location.pathname+location.search.replace(/[?&]code=[^&]*/,''))}catch(e){}}}
   return{on,init,cb(k,f){cbs[k]=f},rtState:()=>rt,
     async sendCode(email){await need();if(MOCK)return MK.sendCode(email);ok(await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}}))},
     async verify(email,token){await need();if(MOCK)return MK.verify(email,token);const d=ok(await sb.auth.verifyOtp({email,token,type:'email'}));seen(d.session);return acct()},
+    /* the email had a link instead of a code: the link's token works too (pasted, not tapped) */
+    async verifyLink(tokenHash){await need();if(MOCK)return MK.verifyLink(tokenHash);const d=ok(await sb.auth.verifyOtp({token_hash:tokenHash,type:'email'}));seen(d.session);return acct()},
     async signOut(){this.unlive();try{if(MOCK)MK.signOut();else{await need();const r=await sb.auth.signOut({scope:'local'});if(r.error)throw r.error}}catch(e){store.removeItem('gk-auth')}
       ls.del('gk_acct');ls.del('gk_member')},
     async me(){await need();if(MOCK)return MK.me();return ok(await sb.from('members').select('*').eq('user_id',uid()).maybeSingle())},
@@ -1653,7 +1662,8 @@ const MK=(()=>{if(!MOCK)return null;
   return{
     init(){const s=sess();if(s)ls.set('gk_acct',{id:s.id,email:s.email});return ls.get('gk_acct',null)},
     async sendCode(email){await net();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw{code:'validation_failed',message:'Unable to validate email address: invalid format'};
-      const d=load();d.codes=d.codes||{};d.codes[email.toLowerCase()]='123456';save(d)},
+      const d=load();d.codes=d.codes||{};d.codes[email.toLowerCase()]='123456';d.links=d.links||{};d.links['tok'+email.toLowerCase().replace(/[^a-z0-9]/g,'')]=email.toLowerCase();save(d)},
+    async verifyLink(t){await net();const d=load(),e=d.links&&d.links[t];if(!e)throw{code:'otp_expired',message:'Email link is invalid or has expired'};delete d.links[t];save(d);d.codes=d.codes||{};d.codes[e]='LINK';save(d);return this.verify(e,'LINK')},
     async verify(email,token){await net();const d=load(),e=email.toLowerCase();if(!d.codes||d.codes[e]!==String(token))throw{code:'otp_expired',message:'Token has expired or is invalid'};
       delete d.codes[e];let u=d.users[e];if(!u){u={id:'u'+Math.random().toString(36).slice(2,10),email:e};d.users[e]=u}save(d);
       ls.set('gk_mock_sess',u);ls.set('gk_acct',{id:u.id,email:u.email});return ls.get('gk_acct',null)},
@@ -2304,7 +2314,11 @@ const ACCT_FLOW=(()=>{
       <p class="sub">Sent to <b>${esc(email)}</b>. It can take a minute — check Spam too.</p>
       <input id="aCode" class="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" placeholder="······" enterkeyhint="done" aria-label="Code from the email">
       <button class="btn y wide" data-a="verify">Sign in</button>
-      <div class="row2"><button class="lnk" data-a="back">Change email</button><button class="lnk" data-a="resend" id="aRes">Send again</button></div><p class="aerr" id="aErr"></p></div>`;resTick()}
+      <div class="row2"><button class="lnk" data-a="back">Change email</button><button class="lnk" data-a="resend" id="aRes">Send again</button></div><p class="aerr" id="aErr"></p>
+      <div class="lbox"><button class="lnk" data-a="showlink">Email has a link, not a code?</button>
+        <div id="aLinkBox" hidden><p class="sub" style="font-size:14px;margin:8px 4px 12px">In the email, <b>press and hold</b> the link → <b>Copy Link</b>. Don’t tap it. Then:</p>
+        <button class="btn y wide" data-a="pastelink">Paste the link</button>
+        <div class="box" style="margin-top:10px"><div class="fl"><input id="aLink" placeholder="…or paste it here" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Link from the email"></div></div></div></div></div>`;resTick()}
     else if(view==='name')b.innerHTML=`<div class="acc"><div class="aic">👋</div><div class="big2">Ask to join the family</div>
       <p class="sub">Signed in as <b>${esc((ACCT.u||{}).email||email)}</b>. Write your name so the admin knows it’s you.</p>
       <div class="box"><div class="fl"><input id="aName" maxlength="30" placeholder="Your name" value="${esc(ls.get('gk_myname',''))}" autocapitalize="words" enterkeyhint="send" aria-label="Your name"></div></div>
@@ -2340,6 +2354,12 @@ const ACCT_FLOW=(()=>{
   async function signedIn(){let m=null;try{m=await API.me()}catch(e){if(isNet(e)){closeSheet();toast('Signed in','No internet right now — the family joins when you’re online',false);return}throw e}
     if(!m){view='name';draw();setTimeout(()=>{const n=$('aName');n&&!n.value&&n.focus()},380);return}
     got(m,'signin')}
+  /* sign in with the link from the email (copied, not tapped): the link carries the same one-time key as the code */
+  async function viaLink(text,btn){const t=linkToken(text);if(!t){err('That isn’t the link from the email. Press and hold the link in the email → Copy Link.');return false}
+    await act(btn,async()=>{await API.verifyLink(t);ls.set('gk_localok',false);ls.set('gk_meanwhile',false);API.live();await signedIn()});return true}
+  async function pasteLink(btn){let t='';try{t=await navigator.clipboard.readText()}catch(e){}
+    if(!t){err('Couldn’t read the copied link — paste it into the box below.');const i=$('aLink');i&&i.focus();return}
+    viaLink(t,btn)}
   async function request(btn){const n=String($('aName').value||'').trim();if(!n){err('Write your name first.');return}ls.set('gk_myname',n);
     await act(btn,async()=>{const m=await API.request(n);got(m,'request')})}
   /* the account's place in the family changed (or was checked) */
@@ -2402,6 +2422,8 @@ const ACCT_FLOW=(()=>{
     try{await API.rename(n);const m=ACCT.m;if(m){m.name=n;ls.set('gk_member',m)}toast('Name saved','',false);loadFam()}catch(er){toast('Couldn’t save the name',errText(er),false)}});
   /* ---------- the sheet's buttons ---------- */
   $('acctBody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
+    if(a==='showlink'){const x=$('aLinkBox');x.hidden=!x.hidden;b.hidden=true;return}
+    if(a==='pastelink'){pasteLink(b);return}
     if(a==='send')send(b);else if(a==='verify')verify(b);
     else if(a==='resend'){if(Date.now()<resendAt)return;act(b,async()=>{await API.sendCode(email);resendAt=Date.now()+60000;resTick();err('');toast('New code sent',email,false)})}
     else if(a==='back'){view='email';draw()}
@@ -2412,7 +2434,8 @@ const ACCT_FLOW=(()=>{
   $('acctBody').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target.id;e.preventDefault();
     const q=s=>$('acctBody').querySelector(s);if(t==='aEmail')send(q('[data-a="send"]'));else if(t==='aCode')verify(q('[data-a="verify"]'));else if(t==='aName')request(q('[data-a="req"]'))});
   /* the code fills itself from Mail (iOS) or is pasted whole: sign in as soon as it is complete */
-  $('acctBody').addEventListener('input',e=>{if(e.target.id!=='aCode')return;const v=e.target.value.replace(/\D/g,'');if(v!==e.target.value)e.target.value=v;err('');
+  $('acctBody').addEventListener('input',e=>{if(e.target.id==='aLink'){const v=e.target.value;if(linkToken(v)&&!busy)viaLink(v,$('acctBody').querySelector('[data-a="pastelink"]'));return}
+    if(e.target.id!=='aCode')return;const v=e.target.value.replace(/\D/g,'');if(v!==e.target.value)e.target.value=v;err('');
     clearTimeout(e.target._t);if(v.length===6||v.length===8)e.target._t=setTimeout(()=>{if(e.target.value===v&&!busy)verify($('acctBody').querySelector('[data-a="verify"]'))},450)});
   /* live news about members: my own request decided, or (for the admin) someone new asking */
   API.cb('mem',(type,n,o)=>{const u=ACCT.u;if(!u)return;const id=(n&&n.user_id)||(o&&o.user_id);
