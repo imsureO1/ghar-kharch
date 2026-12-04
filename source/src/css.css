@@ -530,21 +530,19 @@ body.intro #mBtn{opacity:0}
 .mi.gap{margin-top:8px}.mi.gap::after{content:"";position:absolute;left:0;right:0;top:-8px;height:8px;background:rgba(0,0,0,.28)}
 .mi.gap::before{display:none}
 
-/* ================= v12 · the planet, up close ================= */
+/* ================= v13 · the planet, up close ================= */
 html,body{touch-action:pan-x pan-y}
-#deck,#mini,#svg,#dots{transition:opacity .38s ease}
-body.ezoom #deck,body.ezoom #mini,body.ezoom #svg,body.ezoom #dots{opacity:var(--eui,1);transition:none}
-body.emode #deck,body.emode #mini,body.emode #svg,body.emode #dots{opacity:0;pointer-events:none}
-body.ezoom #deck,body.ezoom #mini{pointer-events:none}
+/* the rest of the app slides up out of the way while you hold the planet, and back down when you let it go */
+#deck,#mini{transition:transform .55s cubic-bezier(.22,.8,.2,1),opacity .42s ease}
+#svg,#dots{transition:transform .5s cubic-bezier(.22,.8,.2,1),opacity .36s ease}
+body.ezoom #deck,body.ezoom #mini{transform:translate3d(0,calc((var(--eui,1) - 1)*46vh),0);opacity:var(--eui,1);transition:none}
+body.ezoom #svg,body.ezoom #dots{transform:translate3d(0,calc((var(--eui,1) - 1)*34vh),0);opacity:var(--eui,1);transition:none}
+body.emode #deck,body.emode #mini{transform:translate3d(0,-46vh,0);opacity:0}
+body.emode #svg,body.emode #dots{transform:translate3d(0,-34vh,0);opacity:0}
+body.ezoom #deck,body.ezoom #mini,body.emode #deck,body.emode #mini,body.eon #gest{pointer-events:none}
 #eg{position:fixed;inset:0;z-index:60;display:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
 #eg:active{cursor:grabbing}
-body.emode #eg{display:block}
-.eDone{position:fixed;z-index:61;top:calc(env(safe-area-inset-top,0px) + 10px);right:16px;height:36px;padding:0 17px;border:0;border-radius:18px;
-  font:600 16px/36px -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;letter-spacing:-.2px;color:#fff;
-  background:rgba(120,120,128,.32);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);
-  opacity:0;pointer-events:none;transform:scale(.92);transition:opacity .28s ease,transform .28s ease}
-body.emode .eDone{opacity:1;pointer-events:auto;transform:none}
-.eDone:active{background:rgba(120,120,128,.5)}
+body.eon #eg{display:block}
 #eHint{position:fixed;z-index:61;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 30px);transform:translate(-50%,6px);white-space:nowrap;
   padding:9px 16px;border-radius:20px;font:500 14px/1 -apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif;color:rgba(255,255,255,.86);
   background:rgba(120,120,128,.24);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);opacity:0;pointer-events:none;transition:opacity .5s ease,transform .5s ease}

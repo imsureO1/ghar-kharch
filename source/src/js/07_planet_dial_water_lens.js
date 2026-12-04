@@ -125,11 +125,12 @@ gest.addEventListener('pointerdown',e=>{if(e.button>0)return;cancelAnimationFram
 gest.addEventListener('pointermove',e=>{if(!drag||drag.mode==='hold')return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(!drag.mode&&Math.hypot(dx,dy)>8){drag.mode=Math.abs(dy)>Math.abs(dx)*1.2?'v':'h';clearTimeout(holdT)}
   if(drag.mode==='h'){const now=performance.now();drag.v=(e.clientX-drag.lx)/Math.max(1,now-drag.t);drag.t=now;drag.lx=e.clientX;setPos(drag.p-dx/SP)}
-  if(drag.mode==='v'){const k=Math.max(-1,Math.min(1,dy/70));svg.style.transform=`translateY(${k*16}px)`;svg.style.opacity=1-Math.abs(k)*.35;Earth.S.tExpo=1+k*.12}});
+  if(drag.mode==='v'){const k=Math.max(-1,Math.min(1,dy/70));svg.style.transform=`translateY(${k*16}px)`;svg.style.opacity=1-Math.abs(k)*.35;Earth.S.tExpo=1+k*.12;
+    if(level===0){const R=RSK[0]*G.W;Earth.geom(R,LIMB+R+Math.max(-110,Math.min(0,dy*.5)),false)}}});   // on today's dial the planet lifts with the finger: let go high enough and it rises
 function gEnd(e){clearTimeout(holdT);if(!drag)return;const dy=e.clientY-drag.y,m=drag.mode,v=drag.v,dur=performance.now()-drag.t0;drag=null;
   svg.style.transform='';svg.style.opacity='';Earth.S.tExpo=1;
   if(m==='hold')return;
-  if(m==='v'){if(dy>40)zoom(level+1);else if(dy<-40)zoom(level-1);return}
+  if(m==='v'){if(dy>40){earthGeom(false);zoom(level+1)}else if(dy<-40){if(level===0)EV.rise();else zoom(level-1)}else earthGeom(false);return}
   if(m==='h'){if(Math.abs(v)>.3){let vel=-v*16/SP;const f=()=>{vel*=.935;setPos(pos+vel);if(Math.abs(vel)>.02&&pos>-MAX[level]&&pos<0)anim=requestAnimationFrame(f);else snap()};anim=requestAnimationFrame(f);return}
     snap();return}
   const now=performance.now();

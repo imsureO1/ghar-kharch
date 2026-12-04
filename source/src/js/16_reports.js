@@ -78,8 +78,21 @@ function importCsv(text){const R=parseCsv(text);if(R.length<2)return{added:0,ski
   if(added){if(!saveNow())return{added:0,skipped,bad,err:'Storage is full'};loadLocal();SYNC.soon()}
   return{added,skipped,bad}}
 $('rCsv').onclick=e=>{const {a,b,R}=repData();const L=R.filter(r=>!rp.who||r.who===rp.who||cat(r.cat).t===rp.who);download(`home-expenses_${a}_to_${b}.csv`,csv(L),e.currentTarget)};
-$('rCopy').onclick=async()=>{const s=rp.summary;if(!s)return;const L=[`Home expenses${rp.who?' — '+mName(rp.who):''}`,`${nice(s.a)} to ${nice(s.b)}`,`Total: ${inr(s.tot)} (${s.S.length} expenses)`,'',...s.byC.map(([k,v])=>`${cat(k).n}: ${inr(v)}`),'',...s.byP.map(([k,v])=>`${mName(k)}: ${inr(v)}`),'',...s.byMo.map(([k,v])=>`${k}: ${inr(v)}`)];
-  try{await navigator.clipboard.writeText(L.join('\n'));toast('Summary copied','Paste it in WhatsApp',false)}catch(e){toast('Couldn’t copy','',false)}};
+/* the summary as a WhatsApp message: the title and total in bold, a line per category, then who paid */
+function waText(head,S){const tot=S.reduce((x,r)=>x+r.amt,0),byC={},byP={};S.forEach(r=>{byC[r.cat]=(byC[r.cat]||0)+r.amt;byP[r.who]=(byP[r.who]||0)+r.amt});
+  const srt=o=>Object.entries(o).sort((x,y)=>y[1]-x[1]),L=[`*घर का खर्च* · ${head}`,`*${inr(tot)}* · ${S.length} ${S.length===1?'expense':'expenses'}`];
+  if(S.length){L.push('',...srt(byC).map(([k,v])=>`${cat(k).n} — ${inr(v)}`));const P=srt(byP).filter(([k])=>k&&k!=='undefined');
+    if(P.length)L.push('',P.map(([k,v])=>`${mName(k)} ${inr(v)}`).join(' · '))}
+  return L.join('\n')}
+/* out through the iPhone's share sheet (WhatsApp is in it); where there is none, onto the clipboard */
+async function shareText(t){
+  if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(t);toast('Copied','Paste it in WhatsApp',false)}catch(e){toast('Couldn’t share from here','',false)}}
+/* what is on the screen right now — the day (or week, month, year) under the dial, for everyone or the person whose page it is */
+function shareNow(){const i=Math.round(pos),{s,e}=period(level,i),a=iso(s),b=iso(e),[eb,tt]=heading();
+  const S=rows.filter(r=>r.d>=a&&r.d<b&&!isT(r)&&(!filt||r.who===filt));
+  shareText(waText((filt?mName(filt)+' · ':'')+(eb&&eb!==tt?eb+', ':'')+tt,S))}
+$('rCopy').onclick=()=>{const s=rp.summary;if(!s)return;shareText(waText((rp.who?mName(rp.who)+' · ':'')+nice(s.a)+' – '+nice(s.b),s.S))};
 
 
 

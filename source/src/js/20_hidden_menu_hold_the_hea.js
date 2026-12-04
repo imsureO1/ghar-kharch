@@ -13,7 +13,8 @@ function closeMenu(){if(!menuOpen)return;menuOpen=false;mDrag=null;hl(null);$('m
   if(!RM&&MENU.animate){MENU.animate([{transform:'none',opacity:1},{transform:'scale(.7)',opacity:0}],{duration:160,easing:'ease-in'}).onfinish=()=>{if(!menuOpen)MENU.hidden=true}}else MENU.hidden=true}
 function hl(b){if(b===mHl)return;if(mHl)mHl.classList.remove('hl');mHl=b;if(b){b.classList.add('hl');AU.tick();haptic()}}
 const mAt=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.closest?el.closest('#menu [data-m]'):null};
-function mPick(m){closeMenu();setTimeout(()=>{if(m==='rep'){rp.who=filt;openRep(null)}else if(m==='set'){drawSet();openSheet('set',null)}else openPick(null)},RM?0:110)}
+function mPick(m){closeMenu();if(m==='share'){shareNow();return}   // at once: the share sheet only opens straight from a touch
+  setTimeout(()=>{if(m==='rep'){rp.who=filt;openRep(null)}else if(m==='set'){drawSet();openSheet('set',null)}else openPick(null)},RM?0:110)}
 /* the finger slides over the choices */
 addEventListener('pointermove',e=>{if(!menuOpen||!mDrag||e.pointerId!==mDrag.id)return;
   if(Math.hypot(e.clientX-mDrag.x,e.clientY-mDrag.y)>6)mDrag.moved=true;hl(mAt(e.clientX,e.clientY))},{capture:true,passive:true});

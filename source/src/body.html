@@ -29,12 +29,13 @@
  <canvas id="earth" aria-hidden="true"></canvas>
  <svg id="svg" aria-hidden="true"></svg>
  <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
- <div id="gest" role="slider" aria-label="Time dial. Drag sideways to change the day, pull down to zoom out, double tap for today, hold for the report"></div>
+ <div id="gest" role="slider" aria-label="Time dial. Drag sideways to change the day, pull down to zoom out, double tap for today, hold for the report. Pinch the Earth, or swipe it up, to hold the planet; throw it down to put it back"></div>
 </div>
-<div id="eg" aria-hidden="true"></div><button class="eDone" id="eDone" type="button">Done</button><div id="eHint" aria-hidden="true">Drag to turn · Pinch to zoom</div>
+<div id="eg" aria-hidden="true"></div><div id="eHint" aria-hidden="true">Spin it with a finger · Throw it down to go back</div>
 <div class="mscrim" id="mscrim"></div>
 <div class="menu" id="menu" role="menu" hidden>
  <button class="mi" data-m="rep" role="menuitem"><span>Reports</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></button>
+ <button class="mi" data-m="share" role="menuitem"><span>Share<small>As a WhatsApp message</small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
  <button class="mi" data-m="set" role="menuitem"><span>Settings<i class="badge" id="menuBadge" hidden></i></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
  <button class="mi gap" data-m="who" role="menuitem"><span>Switch person<small>Using as <b id="menuWho">—</b></small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
 </div>
@@ -73,7 +74,7 @@
   <div class="cap">By person</div><div class="box rl" id="rPpl"></div>
   <div class="cap">By payment</div><div class="box rl" id="rMode"></div>
   <div class="cap">Biggest expenses</div><div class="box" id="rTop"></div>
-  <div class="acts"><button class="btn y" id="rCsv">Download CSV</button><button class="btn" id="rCopy">Copy summary</button></div>
+  <div class="acts"><button class="btn y" id="rCsv">Download CSV</button><button class="btn" id="rCopy">Share summary</button></div>
 </div>
 
 <div class="sheet glass tall" id="set" role="dialog" aria-label="Settings" hidden>
