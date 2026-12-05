@@ -658,3 +658,9 @@ body.live .well::before{display:block;opacity:.8}
   transition:background .1s,box-shadow .1s}
 .go.rec{background:radial-gradient(64% 50% at 34% 22%,rgba(255,255,255,.4),rgba(255,255,255,0) 64%),linear-gradient(180deg,rgba(255,96,86,.94),rgba(230,52,42,.9))!important;
   box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 0 0 0 rgba(255,69,58,.4)!important}
+
+/* an installed iPhone app: iOS lays the page out a status bar shorter than the screen and paints nothing below the page, so the
+   page itself is made as tall as the whole screen — then the Earth and the stars reach the bottom edge, and the stars still show
+   behind the clock at the top */
+@media all and (display-mode: standalone){html,body{height:max(100%,100lvh)}}
+html.fullh,html.fullh body{height:var(--fullh)!important}

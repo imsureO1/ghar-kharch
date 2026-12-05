@@ -13,6 +13,8 @@ function drawSet(){const es=$('eStat');if(es)es.textContent=Earth.status();
   $('sCount').textContent=rows.length.toLocaleString('en-IN');const f=rows.reduce((a,r)=>r.d&&(!a||r.d<a)?r.d:a,'');$('sSince').textContent=f?nice(f):'—';
   drawSync();
   ACCT_FLOW.drawAcctSet();ACCT_FLOW.drawFam();
+  try{$('sScr').textContent=VH.probe()}catch(_){}
+  tgl('sSpin',TURN.on);tgl('sTilt',TURN.tilt);$('sTilt').closest('.fl').style.opacity=TURN.on?'':'.45';
   tgl('sIntro',ls.get('gk_intro',true));tgl('sLive',LIVE.st.on);tgl('sLiveHd',LIVE.st.hd);tgl('sSun',ls.get('gk_sun',true));tgl('sHi',!ls.get('hx_no8k',false));
   $('sLiveHd').closest('.fl').style.opacity=LIVE.st.on?'':'.45';
   $('sLiveSt').textContent=LIVE.label();
@@ -41,6 +43,8 @@ $('sCsv').onclick=e=>download(`home-expenses_all_${iso(T0)}.csv`,csv(rows),e.cur
 $('sLang').onchange=()=>{ls.set('gk_lang',$('sLang').value);toast('Voice typing: '+($('sLang').value==='hi-IN'?'हिंदी':'English (India)'),'Tap the mic and speak',false)};
 $('sIntro').onclick=()=>{const v=!ls.get('gk_intro',true);ls.set('gk_intro',v);tgl('sIntro',v)};
 $('sLive').onclick=()=>{LIVE.set(!LIVE.st.on);drawSet()};
+$('sSpin').onclick=()=>{TURN.setOn(!TURN.on);drawSet()};
+$('sTilt').onclick=()=>{if(!TURN.on)return;TURN.setTilt(!TURN.tilt);drawSet()};
 $('sLiveHd').onclick=()=>{if(!LIVE.st.on)return;LIVE.setHD(!LIVE.st.hd);drawSet()};
 $('sSun').onclick=()=>{const v=!ls.get('gk_sun',true);ls.set('gk_sun',v);Earth.sunMode(v);tgl('sSun',v);toast(v?'Real sunlight':'Always daytime over India',v?'Day and night follow this phone’s clock':'The planet stays lit, whatever the time',false)};
 $('sHi').onclick=()=>{const off=!ls.get('hx_no8k',false);ls.set('hx_no8k',off);tgl('sHi',!off);toast(off?'8K detail off':'8K detail on','Takes effect the next time you open the app',false)};

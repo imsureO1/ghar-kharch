@@ -29,7 +29,14 @@ const VH=(()=>{const phone=/iPhone/.test(navigator.userAgent)&&(navigator.standa
   document.addEventListener('focusout',()=>setTimeout(heal,160),true);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(heal,300)});
   setTimeout(heal,1200);
-  return{heal,get gap(){return Math.max(0,want()-innerHeight)}}
+  /* the page as tall as the screen, whatever height iOS gave it */
+  function full(){if(!phone||!portrait())return;const H=screen.height;
+    if(H>innerHeight+4){document.documentElement.style.setProperty('--fullh',H+'px');document.documentElement.classList.add('fullh')}}
+  full();addEventListener('resize',full);addEventListener('orientationchange',()=>setTimeout(full,700));
+  /* for Settings › App: what this phone reports (page height · screen height · the large viewport unit) */
+  function probe(){const d=document.createElement('div');d.style.cssText='position:fixed;top:0;height:100lvh;width:1px;visibility:hidden;pointer-events:none';
+    document.body.appendChild(d);const l=d.offsetHeight;d.remove();return innerHeight+' · '+screen.height+' · '+l+(phone?' · app':'')}
+  return{heal,probe,get gap(){return Math.max(0,want()-innerHeight)}}
 })();
 /* offline: the app (and its Earth pictures) are kept on the phone by a service worker after the first visit */
 let hiddenAt=0;
@@ -86,4 +93,4 @@ addEventListener('offline',()=>toast('You’re offline','Keep adding — everyth
 addEventListener('online',()=>{if(ACCT.ok()&&SYNC.pending())toast('Back online','Sending this phone’s new entries',false)});
 /* test hook (only with ?test in the address) */
 if(/[?&]test\b/.test(location.search))window.__t={parse,classify,cubeSet,cubeLand,get intro(){return introOn},sunNow:Earth.sunNow,get cube(){return cube},get cubeRaf(){return cubeRaf},get cubeP(){return cubeP},get openS(){return openS&&openS.id},get menuOpen(){return menuOpen},turn,get pos(){return pos},get level(){return level},get drag(){return drag},get filt(){return filt},setPos,snap,render,drawArc,Earth,AU,
-  API,ACCT,ACCT_FLOW,SYNC,LIVE,ALL,OUT,importCsv,parseCsv,put,drop,get rows(){return rows},get cfg(){return cfg},get me(){return me},get stars(){return STARS.length},SKY,closeSheet,openSheet,UPD,APPV,VH,get updReady(){return updReady}};
+  API,ACCT,ACCT_FLOW,SYNC,LIVE,ALL,OUT,importCsv,parseCsv,put,drop,get rows(){return rows},get cfg(){return cfg},get me(){return me},get stars(){return STARS.length},SKY,closeSheet,openSheet,UPD,APPV,VH,TURN,get updReady(){return updReady}};

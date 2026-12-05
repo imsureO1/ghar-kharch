@@ -690,6 +690,12 @@ body.live .well::before{display:block;opacity:.8}
   transition:background .1s,box-shadow .1s}
 .go.rec{background:radial-gradient(64% 50% at 34% 22%,rgba(255,255,255,.4),rgba(255,255,255,0) 64%),linear-gradient(180deg,rgba(255,96,86,.94),rgba(230,52,42,.9))!important;
   box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 0 0 0 rgba(255,69,58,.4)!important}
+
+/* an installed iPhone app: iOS lays the page out a status bar shorter than the screen and paints nothing below the page, so the
+   page itself is made as tall as the whole screen — then the Earth and the stars reach the bottom edge, and the stars still show
+   behind the clock at the top */
+@media all and (display-mode: standalone){html,body{height:max(100%,100lvh)}}
+html.fullh,html.fullh body{height:var(--fullh)!important}
 </style>
 </head>
 <body>
@@ -796,6 +802,8 @@ body.live .well::before{display:block;opacity:.8}
   <p class="foot" style="margin-top:8px">The app already knows about 2,400 everyday words — doodh, sabzi, petrol dalwaya, bijli ka bill, kiraya, Zomato, Jio and more, in English, Hinglish and हिंदी. When you move an entry to another category, it remembers that entry’s new words for the whole family.</p>
   <div class="cap">Earth</div>
   <div class="box">
+    <div class="fl"><span>Earth turns<small>Always turning, slowly; off to keep it still</small></span><button class="tg" id="sSpin" role="switch"></button></div>
+    <div class="fl"><span>Turns with tilt<small>Lean the phone and the Earth turns that way</small></span><button class="tg" id="sTilt" role="switch"></button></div>
     <div class="fl"><span>Real clouds<small>Today’s weather from the satellites, when online</small></span><button class="tg" id="sLive" role="switch"></button></div>
     <div class="fl"><span>Sharp clouds<small>About 2 MB every 3 hours instead of 0.6 MB</small></span><button class="tg" id="sLiveHd" role="switch"></button></div>
     <div class="fl"><span>Real sunlight<small>Day and night as they are right now, by this phone’s clock</small></span><button class="tg" id="sSun" role="switch"></button></div>
@@ -815,6 +823,7 @@ body.live .well::before{display:block;opacity:.8}
   <div class="box">
     <div class="fl"><span>Version</span><span id="sVer" class="val">—</span></div>
     <div class="fl"><span>Works offline</span><span id="sOff" class="val">—</span></div>
+    <div class="fl"><span>Screen</span><span id="sScr" class="val">—</span></div>
     <div class="fl"><span>Space used</span><span id="sSpace" class="val">—</span></div>
     <div class="fl"><span>Updates</span><button class="lnk" id="sChk">Check now</button></div>
     <div class="fl" id="sUpdRow" hidden><span>New version ready</span><button class="lnk" id="sUpd">Reload ›</button></div>
@@ -850,7 +859,7 @@ body.live .well::before{display:block;opacity:.8}
 <script>
 {
 /* Ghar Kharcha · Home Expenses — family expense recorder (offline-first PWA) */
-const APPV='1.0 · 2026.12.05-0814';
+const APPV='1.0 · 2026.12.05-0831';
 /* ================= constants ================= */
 const PAL=['#0a84ff','#ff375f','#30d158','#bf5af2','#ff9f0a','#64d2ff','#5e5ce6','#ffd60a','#ac8e68','#ff6b22'];
 const ALIAS={papa:['papa','dad','father','pitaji','पापा'],mummy:['mummy','mumma','mom','mother','maa','मम्मी'],me:['myself','i paid','maine','mene','मैंने'],didi:['didi','sister','दीदी']};
@@ -1811,6 +1820,37 @@ const EV=(()=>{
   document.addEventListener('gesturestart',e=>e.preventDefault());
   return{busy:()=>on&&(moving||P.size>0),get on(){return on},exit,enter,rise}
 })();
+/* ================= the planet turns =================
+   The Earth keeps turning — calm, but fast enough to see. Tilt the phone and it rolls the way the phone leans, like a ball
+   on a tray: lean right and it turns right, faster the more you lean; lean left and it turns back the other way. Lying on
+   your side with the phone, it turns towards that side. Settings › Earth: "Earth turns" stops it, "Turns with tilt" makes it
+   ignore the tilt. (An iPhone asks once to allow Motion & Orientation; until then — or if not allowed — it turns slowly.) */
+const TURN=(()=>{
+  const S=Earth.S,BASE=1.6*DEG,FAST=8*DEG;               // radians a second: the slow turn, and full lean
+  let on=ls.get('hx_spin',true),tilt=ls.get('hx_tilt',true),gam=0,has=false,asked=false,w=-BASE,q=0,lt=0;
+  function listen(){if(listen.done)return;listen.done=1;
+    addEventListener('deviceorientation',e=>{if(e.gamma==null)return;has=true;gam=e.gamma})}
+  /* the permission has to come from a tap (an iPhone only asks then) */
+  async function ask(){if(asked||!tilt||!on)return;asked=true;const D=window.DeviceOrientationEvent;
+    if(D&&typeof D.requestPermission==='function'){try{if(await D.requestPermission()==='granted')listen()}catch(e){asked=false}}
+    else listen()}
+  const tap=()=>{if(!introOn)ask()};
+  document.addEventListener('click',tap,true);document.addEventListener('touchend',tap,{capture:true,passive:true});
+  listen();   // already allowed (or no permission needed): the tilt comes in straight away; otherwise the first tap asks
+  function loop(ts){requestAnimationFrame(loop);const now=ts/1000,dt=Math.min(.1,lt?now-lt:.016);lt=now;
+    /* which way, how fast: a slight lean changes nothing; 6°–40° of lean takes it from the slow turn to full speed that way */
+    const k=tilt&&has?Math.max(0,Math.min(1,(Math.abs(gam)-6)/34)):0,dir=gam>0?1:-1;
+    const target=-(BASE*(1-k)+FAST*k*dir);               // surface moving right = longitude under the camera going down
+    w+=(target-w)*Math.min(1,dt*1.5);                     // a heavy ball: it gathers speed and slows down smoothly
+    /* hold still while a finger (or the opening shot, or a turn of the dial) is moving it */
+    const hold=!on||introOn||!!drag||!!cube||!!cubeRaf||!!S.hm||(typeof EV!=='undefined'&&EV.busy())||document.hidden;
+    q+=((hold?1:0)-q)*Math.min(1,dt*(hold?8:1.2));
+    S.idle=w;S.quiet=q;
+    if(Math.abs(w)*(1-q)>3*DEG)S.boost=Math.max(S.boost,.12)}   // turning fast: every frame drawn, so it stays smooth
+  requestAnimationFrame(loop);
+  return{get on(){return on},get tilt(){return tilt},get sensing(){return has},get dbg(){return{w:+(w/DEG).toFixed(2),gam,has,q:+q.toFixed(2)}},
+    setOn(v){on=!!v;ls.set('hx_spin',on);if(on)ask()},setTilt(v){tilt=!!v;ls.set('hx_tilt',tilt);if(tilt){asked=false;ask()}}}
+})();
 /* ================= render: one template for the live page and for the face turning in ================= */
 const screens=()=>[null,...M().map(m=>m.id)];
 const scrIdx=id=>Math.max(0,screens().indexOf(id||null));
@@ -2422,6 +2462,8 @@ function drawSet(){const es=$('eStat');if(es)es.textContent=Earth.status();
   $('sCount').textContent=rows.length.toLocaleString('en-IN');const f=rows.reduce((a,r)=>r.d&&(!a||r.d<a)?r.d:a,'');$('sSince').textContent=f?nice(f):'—';
   drawSync();
   ACCT_FLOW.drawAcctSet();ACCT_FLOW.drawFam();
+  try{$('sScr').textContent=VH.probe()}catch(_){}
+  tgl('sSpin',TURN.on);tgl('sTilt',TURN.tilt);$('sTilt').closest('.fl').style.opacity=TURN.on?'':'.45';
   tgl('sIntro',ls.get('gk_intro',true));tgl('sLive',LIVE.st.on);tgl('sLiveHd',LIVE.st.hd);tgl('sSun',ls.get('gk_sun',true));tgl('sHi',!ls.get('hx_no8k',false));
   $('sLiveHd').closest('.fl').style.opacity=LIVE.st.on?'':'.45';
   $('sLiveSt').textContent=LIVE.label();
@@ -2450,6 +2492,8 @@ $('sCsv').onclick=e=>download(`home-expenses_all_${iso(T0)}.csv`,csv(rows),e.cur
 $('sLang').onchange=()=>{ls.set('gk_lang',$('sLang').value);toast('Voice typing: '+($('sLang').value==='hi-IN'?'हिंदी':'English (India)'),'Tap the mic and speak',false)};
 $('sIntro').onclick=()=>{const v=!ls.get('gk_intro',true);ls.set('gk_intro',v);tgl('sIntro',v)};
 $('sLive').onclick=()=>{LIVE.set(!LIVE.st.on);drawSet()};
+$('sSpin').onclick=()=>{TURN.setOn(!TURN.on);drawSet()};
+$('sTilt').onclick=()=>{if(!TURN.on)return;TURN.setTilt(!TURN.tilt);drawSet()};
 $('sLiveHd').onclick=()=>{if(!LIVE.st.on)return;LIVE.setHD(!LIVE.st.hd);drawSet()};
 $('sSun').onclick=()=>{const v=!ls.get('gk_sun',true);ls.set('gk_sun',v);Earth.sunMode(v);tgl('sSun',v);toast(v?'Real sunlight':'Always daytime over India',v?'Day and night follow this phone’s clock':'The planet stays lit, whatever the time',false)};
 $('sHi').onclick=()=>{const off=!ls.get('hx_no8k',false);ls.set('hx_no8k',off);tgl('sHi',!off);toast(off?'8K detail off':'8K detail on','Takes effect the next time you open the app',false)};
@@ -2945,7 +2989,14 @@ const VH=(()=>{const phone=/iPhone/.test(navigator.userAgent)&&(navigator.standa
   document.addEventListener('focusout',()=>setTimeout(heal,160),true);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(heal,300)});
   setTimeout(heal,1200);
-  return{heal,get gap(){return Math.max(0,want()-innerHeight)}}
+  /* the page as tall as the screen, whatever height iOS gave it */
+  function full(){if(!phone||!portrait())return;const H=screen.height;
+    if(H>innerHeight+4){document.documentElement.style.setProperty('--fullh',H+'px');document.documentElement.classList.add('fullh')}}
+  full();addEventListener('resize',full);addEventListener('orientationchange',()=>setTimeout(full,700));
+  /* for Settings › App: what this phone reports (page height · screen height · the large viewport unit) */
+  function probe(){const d=document.createElement('div');d.style.cssText='position:fixed;top:0;height:100lvh;width:1px;visibility:hidden;pointer-events:none';
+    document.body.appendChild(d);const l=d.offsetHeight;d.remove();return innerHeight+' · '+screen.height+' · '+l+(phone?' · app':'')}
+  return{heal,probe,get gap(){return Math.max(0,want()-innerHeight)}}
 })();
 /* offline: the app (and its Earth pictures) are kept on the phone by a service worker after the first visit */
 let hiddenAt=0;
@@ -3002,7 +3053,7 @@ addEventListener('offline',()=>toast('You’re offline','Keep adding — everyth
 addEventListener('online',()=>{if(ACCT.ok()&&SYNC.pending())toast('Back online','Sending this phone’s new entries',false)});
 /* test hook (only with ?test in the address) */
 if(/[?&]test\b/.test(location.search))window.__t={parse,classify,cubeSet,cubeLand,get intro(){return introOn},sunNow:Earth.sunNow,get cube(){return cube},get cubeRaf(){return cubeRaf},get cubeP(){return cubeP},get openS(){return openS&&openS.id},get menuOpen(){return menuOpen},turn,get pos(){return pos},get level(){return level},get drag(){return drag},get filt(){return filt},setPos,snap,render,drawArc,Earth,AU,
-  API,ACCT,ACCT_FLOW,SYNC,LIVE,ALL,OUT,importCsv,parseCsv,put,drop,get rows(){return rows},get cfg(){return cfg},get me(){return me},get stars(){return STARS.length},SKY,closeSheet,openSheet,UPD,APPV,VH,get updReady(){return updReady}};
+  API,ACCT,ACCT_FLOW,SYNC,LIVE,ALL,OUT,importCsv,parseCsv,put,drop,get rows(){return rows},get cfg(){return cfg},get me(){return me},get stars(){return STARS.length},SKY,closeSheet,openSheet,UPD,APPV,VH,TURN,get updReady(){return updReady}};
 }
 </script>
 </body>
