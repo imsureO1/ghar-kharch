@@ -38,6 +38,27 @@ const VH=(()=>{const phone=/iPhone/.test(navigator.userAgent)&&(navigator.standa
     document.body.appendChild(d);const l=d.offsetHeight;d.remove();return innerHeight+' · '+screen.height+' · '+l+(phone?' · app':'')}
   return{heal,probe,get gap(){return Math.max(0,want()-innerHeight)}}
 })();
+/* ================= the watchdog =================
+   Once a second (and the moment the screen changes) the app checks itself and puts right whatever has gone out of step:
+   · the page's size or the iPhone's safe areas changed without a resize event (iPhones do that) → everything re-measures:
+     the dial, the sky, the deck — so nothing is drawn for a screen that is no longer there;
+   · the planet view was left half-open (its classes, a frozen camera, a sideways offset) → it is closed properly. */
+const WATCH=(()=>{const deck=$('deck');let lw=0,lh=0,ins='',n=0;
+  const insets=()=>{const cs=getComputedStyle(document.documentElement);return cs.getPropertyValue('--sat')+'|'+cs.getPropertyValue('--sab')};
+  function sizeCheck(){const w=deck.clientWidth,h=deck.clientHeight,i=insets();
+    const changed=lw&&(w!==lw||h!==lh||i!==ins);lw=w;lh=h;ins=i;if(changed){n++;dispatchEvent(new Event('resize'))}return changed}
+  try{new ResizeObserver(()=>sizeCheck()).observe(deck)}catch(e){}
+  if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(sizeCheck,60));
+  function heal(){const b=document.body,S=Earth.S;let k=0;
+    if(!EV.on&&!introOn){
+      if(b.classList.contains('eon')||b.classList.contains('ezoom')||b.classList.contains('emode')){b.classList.remove('eon','ezoom','emode');k++}
+      if(S.evOn){S.evOn=false;k++}
+      if(S.fixed){S.ox=0;earthGeom(true);Earth.release();k++}else if(S.ox){S.ox=0;k++}}
+    n+=k;return k}
+  setInterval(()=>{if(document.hidden)return;sizeCheck();heal()},1000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>{sizeCheck();heal()},250)});
+  return{sizeCheck,heal,get repairs(){return n}}
+})();
 /* offline: the app (and its Earth pictures) are kept on the phone by a service worker after the first visit */
 let hiddenAt=0;
 /* ================= updates =================
@@ -93,4 +114,6 @@ addEventListener('offline',()=>toast('You’re offline','Keep adding — everyth
 addEventListener('online',()=>{if(ACCT.ok()&&SYNC.pending())toast('Back online','Sending this phone’s new entries',false)});
 /* test hook (only with ?test in the address) */
 if(/[?&]test\b/.test(location.search))window.__t={parse,classify,cubeSet,cubeLand,get intro(){return introOn},sunNow:Earth.sunNow,get cube(){return cube},get cubeRaf(){return cubeRaf},get cubeP(){return cubeP},get openS(){return openS&&openS.id},get menuOpen(){return menuOpen},turn,get pos(){return pos},get level(){return level},get drag(){return drag},get filt(){return filt},setPos,snap,render,drawArc,Earth,AU,
-  API,ACCT,ACCT_FLOW,SYNC,LIVE,ALL,OUT,importCsv,parseCsv,put,drop,get rows(){return rows},get cfg(){return cfg},get me(){return me},get stars(){return STARS.length},SKY,closeSheet,openSheet,UPD,APPV,VH,TURN,get updReady(){return updReady}};
+  API,ACCT,ACCT_FLOW,SYNC,LIVE,ALL,OUT,importCsv,parseCsv,put,drop,get rows(){return rows},get cfg(){return cfg},get me(){return me},get stars(){return STARS.length},SKY,closeSheet,openSheet,UPD,APPV,VH,TURN,WATCH,get updReady(){return updReady}};
+/* once the page's own content is in place, the dial measures again (on a short screen it gives way to the typing box) */
+setTimeout(layout,350);

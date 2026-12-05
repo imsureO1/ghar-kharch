@@ -670,7 +670,7 @@ body.live .well::before{display:block;opacity:.8}
 #earth{bottom:auto;height:calc(100% + env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px) + 2px)}
 #stars{top:0;bottom:auto;height:calc(100% + env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px) + 2px)}
 #eg{bottom:calc(-1*(env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px)))}
-:root{--sat:env(safe-area-inset-top,0px)}
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 
 /* =====================================================================================================================
    v15 · THE MIC. Clear liquid glass, black and white — a drop of glass with the light caught at its top and gathered at its
@@ -696,6 +696,8 @@ body.live .well::before{display:block;opacity:.8}
    behind the clock at the top */
 @media all and (display-mode: standalone){html,body{height:max(100%,100lvh)}}
 html.fullh,html.fullh body{height:var(--fullh)!important}
+.fl .lnk,.fl .val{flex:none}
+.ct b{font-size:clamp(16px,5.6vw,21px)}
 </style>
 </head>
 <body>
@@ -859,7 +861,7 @@ html.fullh,html.fullh body{height:var(--fullh)!important}
 <script>
 {
 /* Ghar Kharcha · Home Expenses — family expense recorder (offline-first PWA) */
-const APPV='1.0 · 2026.12.05-0831';
+const APPV='1.0 · 2026.12.05-2302';
 /* ================= constants ================= */
 const PAL=['#0a84ff','#ff375f','#30d158','#bf5af2','#ff9f0a','#64d2ff','#5e5ce6','#ffd60a','#ac8e68','#ff6b22'];
 const ALIAS={papa:['papa','dad','father','pitaji','पापा'],mummy:['mummy','mumma','mom','mother','maa','मम्मी'],me:['myself','i paid','maine','mene','मैंने'],didi:['didi','sister','दीदी']};
@@ -1560,7 +1562,11 @@ const SPIN=[8*DEG,12*DEG,12*DEG,12*DEG];          // how far the Earth turns per
 const RSK=[.80,.64,.5,.38];                       // planet radius as a share of the screen width, per level
 let G={W:0,SH:0};
 function layout(){const W=document.documentElement.clientWidth||innerWidth;
-  const SH=Math.round(Math.max(300,Math.min(400,innerHeight*.43)));
+  let SH=Math.round(Math.max(300,Math.min(400,innerHeight*.43)));
+  /* on a short screen the dial gives way, so it never covers the box where you type an expense */
+  const wl=document.querySelector('.face.cur .well')||document.querySelector('.well');
+  if(wl&&wl.offsetHeight){let bot=wl.offsetHeight;for(let e=wl;e&&e!==document.body;e=e.offsetParent){bot+=e.offsetTop;if(e.id==='deck')break}   // where it sits in the page, whatever is moving it
+    const room=Math.floor(innerHeight-bot-12);if(room<SH)SH=Math.max(216,room)}
   G={W,SH};document.documentElement.style.setProperty('--eh',SH+'px');
   $('dots').style.top=(LIMB+14)+'px';
   stageTop=innerHeight-SH;Earth.S.oy=stageTop;requestAnimationFrame(()=>{const r=$('earthWrap').getBoundingClientRect();if(r.height)stageTop=r.top;Earth.S.oy=stageTop;drawArc()});
@@ -1666,8 +1672,14 @@ function tween(to,ms,ease,done){cancelAnimationFrame(anim);const from=pos,t0=per
 const easeIO=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
 function goToday(){userMoved=false;AU.tick();haptic();Earth.pulse();
   const dist=Math.abs(pos);tween(0,Math.min(1400,480+dist*6),easeIO,()=>{clearTimeout(setPos.h);Earth.home(1200)})}
+/* zooming out remembers the day you were on; zooming back in returns to it (else to today, if it is in view, else to the start)
+   — out to the year and back no longer lands on the 1st of January */
+let zAnchor=null;
 function zoom(nl){if(nl<0||nl>3||nl===level)return;AU.tick();haptic();
-  const d=period(level,Math.round(pos)).s,out=nl>level;level=nl;SP=SPS[nl];pos=idxOf(level,d);lastI=Math.round(pos);TOT=null;earthGeom(false);
+  const P=period(level,Math.round(pos)),out=nl>level;let d=P.s;
+  if(out){if(!zAnchor)zAnchor=P.s}
+  else{const T=new Date();T.setHours(0,0,0,0);if(zAnchor&&zAnchor>=P.s&&zAnchor<P.e)d=zAnchor;else if(T>=P.s&&T<P.e)d=T}
+  level=nl;SP=SPS[nl];pos=idxOf(level,d);lastI=Math.round(pos);TOT=null;earthGeom(false);if(nl===0)zAnchor=null;
   if(!RM&&svg.animate)svg.animate([{opacity:.25,filter:'blur(3px)'},{opacity:1,filter:'blur(0)'}],{duration:420,easing:'ease-out'});
   drawArc();render()}
 function tapRipple(x,y,big){const d=document.createElement('div');d.className='tapr';d.style.left=x+'px';d.style.top=y+'px';document.body.appendChild(d);
@@ -2671,7 +2683,8 @@ Earth.S.canWork=()=>!drag&&!cube&&!cubeRaf&&!sw&&!introMoving&&!EV.busy()&&perfo
    41,000 real stars (every star brighter than magnitude 8, from the Hipparcos catalogue via d3-celestial) and the Milky Way,
    each exactly where it is right now. The sky turns around the planet once a sidereal day by the phone's clock, and every
    turn of the camera — moving through days, zooming, the opening shot — carries it along, as a real camera in orbit would.
-   Stars behind the planet are hidden by it. */
+   The planet hides what is behind it simply by being drawn over the sky (it is opaque), so the sky never cuts a hole of its
+   own — a hole computed for a slightly different screen size is what once showed as a black disc under the Earth. */
 const SKY=(()=>{
   const cv=$('stars'),x=cv.getContext('2d'),mwc=document.createElement('canvas'),mx=mwc.getContext('2d');
   let cat=null,n=0,mw=null,MW=0,MH=0,img=null,key='',drawn=0,dpr=1,W=0,H=0;
@@ -2689,13 +2702,12 @@ const SKY=(()=>{
   const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=MW=im.width;c.height=MH=im.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);
     const d=g.getImageData(0,0,MW,MH).data;mw=new Uint8Array(MW*MH);for(let i=0;i<mw.length;i++)mw[i]=d[i*4];key=''};im.src='tex/mw.jpg';
   /* the canvas takes its size from the page (it runs a little past the bottom of the screen, under the home bar) */
-  function size(){dpr=Math.min(2,devicePixelRatio||1);cv.style.width='';cv.style.height='';const r=cv.getBoundingClientRect();W=Math.round(r.width)||innerWidth;H=Math.round(r.height)||innerHeight;
+  function size(){dpr=Math.min(2,devicePixelRatio||1);cv.style.width='';cv.style.height='';W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;
     cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);key=''}
   /* the Milky Way: worked out on a coarse grid (one sample per 6 px) and drawn smoothed — it is a soft glow anyway */
   function milkyWay(c,ct,st){const cs=6,gw=Math.ceil(W/cs)+1,gh=Math.ceil(H/cs)+1;if(mwc.width!==gw||mwc.height!==gh||!img){mwc.width=gw;mwc.height=gh;img=mx.createImageData(gw,gh)}
     const d=img.data,m=c.m,f=c.f,D=c.D;
     for(let j=0;j<gh;j++){const vy=(c.cy-j*cs)/f;for(let i=0;i<gw;i++){const vx=(i*cs-c.cx)/f,L=1/Math.sqrt(vx*vx+vy*vy+1),ux=vx*L,uy=vy*L,uz=-L,k=(i+j*gw)*4;
-      const b=D*uz;if(b<0&&b*b-(D*D-1)>0){d[k+3]=0;continue}                       // behind the planet
       const bx=m[0][0]*ux+m[0][1]*uy+m[0][2]*uz,by=m[1][0]*ux+m[1][1]*uy+m[1][2]*uz,bz=m[2][0]*ux+m[2][1]*uy+m[2][2]*uz;
       const ix=bx*ct+bz*st,iz=bz*ct-bx*st;
       let u=Math.atan2(ix,iz)/(2*Math.PI);if(u<0)u+=1;const v=(.5-Math.asin(Math.max(-1,Math.min(1,by)))/Math.PI);
@@ -2709,7 +2721,6 @@ const SKY=(()=>{
     for(let i=0;i<n;i++){const o=i*6,ix=cat[o],iy=cat[o+1],iz=cat[o+2];
       const bx=ix*ct-iz*st,bz=iz*ct+ix*st;                                         // the sky as the turning Earth sees it now
       const vz=m[0][2]*bx+m[1][2]*iy+m[2][2]*bz;if(vz>-1e-3)continue;              // behind the camera
-      const b=D*vz;if(b*b-(D*D-1)>0)continue;                                       // behind the planet
       const vx=m[0][0]*bx+m[1][0]*iy+m[2][0]*bz,vy=m[0][1]*bx+m[1][1]*iy+m[2][1]*bz;
       const sx=c.cx+f*vx/-vz,sy=c.cy-f*vy/-vz;if(sx<-8||sx>W+8||sy<-8||sy>H+8)continue;
       const a=cat[o+3],r=cat[o+4];x.fillStyle=cs[i];
@@ -2719,10 +2730,13 @@ const SKY=(()=>{
     x.globalAlpha=1;
     drawn=performance.now()}
   /* redraw only when the camera moved (or every 20 s, as the sky turns) */
-  function loop(){requestAnimationFrame(loop);if(document.hidden)return;const k=Earth.camKey()+(cat?1:0)+(mw?1:0);
-    if(k===key&&performance.now()-drawn<2e4)return;key=k;draw(Earth.cam())}
+  let last=null;
+  function loop(){requestAnimationFrame(loop);if(document.hidden)return;
+    if(cv.clientWidth!==W||cv.clientHeight!==H||Math.min(2,devicePixelRatio||1)!==dpr)size();   // re-measured every frame: never stretched
+    const k=Earth.camKey()+(cat?1:0)+(mw?1:0)+W+'x'+H;
+    if(k===key&&performance.now()-drawn<2e4)return;key=k;last=Earth.cam();draw(last)}
   size();addEventListener('resize',()=>{clearTimeout(size._t);size._t=setTimeout(size,200)});requestAnimationFrame(loop);
-  return{redraw(){key=''}}
+  return{redraw(){key=''},check(){return{W,H,dpr,bw:cv.width,bh:cv.height,cw:cv.clientWidth,ch:cv.clientHeight,cx:last&&last.cx,cy:last&&last.cy,f:last&&last.f}}}
 })();
 /* ================= opening shot: the whole Earth, then it rolls down into the dial =================
    Like waking an iPhone with the Earth wallpaper and swiping up: first the full globe mid-screen with today's date and today's
@@ -2998,6 +3012,27 @@ const VH=(()=>{const phone=/iPhone/.test(navigator.userAgent)&&(navigator.standa
     document.body.appendChild(d);const l=d.offsetHeight;d.remove();return innerHeight+' · '+screen.height+' · '+l+(phone?' · app':'')}
   return{heal,probe,get gap(){return Math.max(0,want()-innerHeight)}}
 })();
+/* ================= the watchdog =================
+   Once a second (and the moment the screen changes) the app checks itself and puts right whatever has gone out of step:
+   · the page's size or the iPhone's safe areas changed without a resize event (iPhones do that) → everything re-measures:
+     the dial, the sky, the deck — so nothing is drawn for a screen that is no longer there;
+   · the planet view was left half-open (its classes, a frozen camera, a sideways offset) → it is closed properly. */
+const WATCH=(()=>{const deck=$('deck');let lw=0,lh=0,ins='',n=0;
+  const insets=()=>{const cs=getComputedStyle(document.documentElement);return cs.getPropertyValue('--sat')+'|'+cs.getPropertyValue('--sab')};
+  function sizeCheck(){const w=deck.clientWidth,h=deck.clientHeight,i=insets();
+    const changed=lw&&(w!==lw||h!==lh||i!==ins);lw=w;lh=h;ins=i;if(changed){n++;dispatchEvent(new Event('resize'))}return changed}
+  try{new ResizeObserver(()=>sizeCheck()).observe(deck)}catch(e){}
+  if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(sizeCheck,60));
+  function heal(){const b=document.body,S=Earth.S;let k=0;
+    if(!EV.on&&!introOn){
+      if(b.classList.contains('eon')||b.classList.contains('ezoom')||b.classList.contains('emode')){b.classList.remove('eon','ezoom','emode');k++}
+      if(S.evOn){S.evOn=false;k++}
+      if(S.fixed){S.ox=0;earthGeom(true);Earth.release();k++}else if(S.ox){S.ox=0;k++}}
+    n+=k;return k}
+  setInterval(()=>{if(document.hidden)return;sizeCheck();heal()},1000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>{sizeCheck();heal()},250)});
+  return{sizeCheck,heal,get repairs(){return n}}
+})();
 /* offline: the app (and its Earth pictures) are kept on the phone by a service worker after the first visit */
 let hiddenAt=0;
 /* ================= updates =================
@@ -3053,7 +3088,9 @@ addEventListener('offline',()=>toast('You’re offline','Keep adding — everyth
 addEventListener('online',()=>{if(ACCT.ok()&&SYNC.pending())toast('Back online','Sending this phone’s new entries',false)});
 /* test hook (only with ?test in the address) */
 if(/[?&]test\b/.test(location.search))window.__t={parse,classify,cubeSet,cubeLand,get intro(){return introOn},sunNow:Earth.sunNow,get cube(){return cube},get cubeRaf(){return cubeRaf},get cubeP(){return cubeP},get openS(){return openS&&openS.id},get menuOpen(){return menuOpen},turn,get pos(){return pos},get level(){return level},get drag(){return drag},get filt(){return filt},setPos,snap,render,drawArc,Earth,AU,
-  API,ACCT,ACCT_FLOW,SYNC,LIVE,ALL,OUT,importCsv,parseCsv,put,drop,get rows(){return rows},get cfg(){return cfg},get me(){return me},get stars(){return STARS.length},SKY,closeSheet,openSheet,UPD,APPV,VH,TURN,get updReady(){return updReady}};
+  API,ACCT,ACCT_FLOW,SYNC,LIVE,ALL,OUT,importCsv,parseCsv,put,drop,get rows(){return rows},get cfg(){return cfg},get me(){return me},get stars(){return STARS.length},SKY,closeSheet,openSheet,UPD,APPV,VH,TURN,WATCH,get updReady(){return updReady}};
+/* once the page's own content is in place, the dial measures again (on a short screen it gives way to the typing box) */
+setTimeout(layout,350);
 }
 </script>
 </body>

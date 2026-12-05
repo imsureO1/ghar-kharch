@@ -6,7 +6,11 @@ const SPIN=[8*DEG,12*DEG,12*DEG,12*DEG];          // how far the Earth turns per
 const RSK=[.80,.64,.5,.38];                       // planet radius as a share of the screen width, per level
 let G={W:0,SH:0};
 function layout(){const W=document.documentElement.clientWidth||innerWidth;
-  const SH=Math.round(Math.max(300,Math.min(400,innerHeight*.43)));
+  let SH=Math.round(Math.max(300,Math.min(400,innerHeight*.43)));
+  /* on a short screen the dial gives way, so it never covers the box where you type an expense */
+  const wl=document.querySelector('.face.cur .well')||document.querySelector('.well');
+  if(wl&&wl.offsetHeight){let bot=wl.offsetHeight;for(let e=wl;e&&e!==document.body;e=e.offsetParent){bot+=e.offsetTop;if(e.id==='deck')break}   // where it sits in the page, whatever is moving it
+    const room=Math.floor(innerHeight-bot-12);if(room<SH)SH=Math.max(216,room)}
   G={W,SH};document.documentElement.style.setProperty('--eh',SH+'px');
   $('dots').style.top=(LIMB+14)+'px';
   stageTop=innerHeight-SH;Earth.S.oy=stageTop;requestAnimationFrame(()=>{const r=$('earthWrap').getBoundingClientRect();if(r.height)stageTop=r.top;Earth.S.oy=stageTop;drawArc()});
@@ -112,8 +116,14 @@ function tween(to,ms,ease,done){cancelAnimationFrame(anim);const from=pos,t0=per
 const easeIO=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
 function goToday(){userMoved=false;AU.tick();haptic();Earth.pulse();
   const dist=Math.abs(pos);tween(0,Math.min(1400,480+dist*6),easeIO,()=>{clearTimeout(setPos.h);Earth.home(1200)})}
+/* zooming out remembers the day you were on; zooming back in returns to it (else to today, if it is in view, else to the start)
+   — out to the year and back no longer lands on the 1st of January */
+let zAnchor=null;
 function zoom(nl){if(nl<0||nl>3||nl===level)return;AU.tick();haptic();
-  const d=period(level,Math.round(pos)).s,out=nl>level;level=nl;SP=SPS[nl];pos=idxOf(level,d);lastI=Math.round(pos);TOT=null;earthGeom(false);
+  const P=period(level,Math.round(pos)),out=nl>level;let d=P.s;
+  if(out){if(!zAnchor)zAnchor=P.s}
+  else{const T=new Date();T.setHours(0,0,0,0);if(zAnchor&&zAnchor>=P.s&&zAnchor<P.e)d=zAnchor;else if(T>=P.s&&T<P.e)d=T}
+  level=nl;SP=SPS[nl];pos=idxOf(level,d);lastI=Math.round(pos);TOT=null;earthGeom(false);if(nl===0)zAnchor=null;
   if(!RM&&svg.animate)svg.animate([{opacity:.25,filter:'blur(3px)'},{opacity:1,filter:'blur(0)'}],{duration:420,easing:'ease-out'});
   drawArc();render()}
 function tapRipple(x,y,big){const d=document.createElement('div');d.className='tapr';d.style.left=x+'px';d.style.top=y+'px';document.body.appendChild(d);

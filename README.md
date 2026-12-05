@@ -28,3 +28,10 @@ On iPhone: open in Safari → Share → **Add to Home Screen**.
 * `supabase/setup.sql` — tables, rules and triggers
 
 Credits: NASA Blue Marble Next Generation & Black Marble; Solar System Scope textures (CC BY 4.0); Live Cloud Maps by Matt Eason (CC0) — contains modified EUMETSAT data; Lucide icons (ISC); stars and the Milky Way from the Hipparcos catalogue via d3-celestial © Olaf Frohn (BSD 3-Clause), rebuilt with `tools/sky.py`.
+
+## Checking the app (the bug hunt)
+
+`tools/hunt.py` opens the app at eight phone sizes and puts it through the awkward things an iPhone does (safe areas
+arriving late, the page changing height without a resize event, the keyboard, turning the phone) and through every screen
+(the dial's levels, the planet view in and out, Settings, Reports, editing), then checks that nothing is out of step.
+Run it after a change: `python3 build.py`, serve `site/` on port 8766, then `python3 tools/hunt.py`.

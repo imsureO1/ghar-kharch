@@ -638,7 +638,7 @@ body.live .well::before{display:block;opacity:.8}
 #earth{bottom:auto;height:calc(100% + env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px) + 2px)}
 #stars{top:0;bottom:auto;height:calc(100% + env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px) + 2px)}
 #eg{bottom:calc(-1*(env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px)))}
-:root{--sat:env(safe-area-inset-top,0px)}
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 
 /* =====================================================================================================================
    v15 · THE MIC. Clear liquid glass, black and white — a drop of glass with the light caught at its top and gathered at its
@@ -664,3 +664,5 @@ body.live .well::before{display:block;opacity:.8}
    behind the clock at the top */
 @media all and (display-mode: standalone){html,body{height:max(100%,100lvh)}}
 html.fullh,html.fullh body{height:var(--fullh)!important}
+.fl .lnk,.fl .val{flex:none}
+.ct b{font-size:clamp(16px,5.6vw,21px)}
