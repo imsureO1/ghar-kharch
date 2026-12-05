@@ -632,3 +632,9 @@ body.live .well::before{display:block;opacity:.8}
 /* the Earth hint follows the same glass */
 #eHint{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
 .lnk{white-space:nowrap}
+
+/* the planet and the sky run on past the bottom of the page, under the home bar and beyond: an iPhone home-screen app can
+   lay the page out a status bar's height shorter than the screen, and the Earth must not stop at that line */
+#earth{bottom:auto;height:calc(100% + env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px) + 2px)}
+#stars{top:0;bottom:auto;height:calc(100% + env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px) + 2px)}
+#eg{bottom:calc(-1*(env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px)))}

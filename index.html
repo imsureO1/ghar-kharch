@@ -664,6 +664,12 @@ body.live .well::before{display:block;opacity:.8}
 /* the Earth hint follows the same glass */
 #eHint{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
 .lnk{white-space:nowrap}
+
+/* the planet and the sky run on past the bottom of the page, under the home bar and beyond: an iPhone home-screen app can
+   lay the page out a status bar's height shorter than the screen, and the Earth must not stop at that line */
+#earth{bottom:auto;height:calc(100% + env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px) + 2px)}
+#stars{top:0;bottom:auto;height:calc(100% + env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px) + 2px)}
+#eg{bottom:calc(-1*(env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px)))}
 </style>
 </head>
 <body>
@@ -824,7 +830,7 @@ body.live .well::before{display:block;opacity:.8}
 <script>
 {
 /* Ghar Kharcha · Home Expenses — family expense recorder (offline-first PWA) */
-const APPV='1.0 · 2026.12.04-2304';
+const APPV='1.0 · 2026.12.05-0756';
 /* ================= constants ================= */
 const PAL=['#0a84ff','#ff375f','#30d158','#bf5af2','#ff9f0a','#64d2ff','#5e5ce6','#ffd60a','#ac8e68','#ff6b22'];
 const ALIAS={papa:['papa','dad','father','pitaji','पापा'],mummy:['mummy','mumma','mom','mother','maa','मम्मी'],me:['myself','i paid','maine','mene','मैंने'],didi:['didi','sister','दीदी']};
@@ -2609,7 +2615,9 @@ const SKY=(()=>{
     cat=c;cs=k;key=''}).catch(()=>{});
   const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=MW=im.width;c.height=MH=im.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);
     const d=g.getImageData(0,0,MW,MH).data;mw=new Uint8Array(MW*MH);for(let i=0;i<mw.length;i++)mw[i]=d[i*4];key=''};im.src='tex/mw.jpg';
-  function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+'px';cv.style.height=H+'px';key=''}
+  /* the canvas takes its size from the page (it runs a little past the bottom of the screen, under the home bar) */
+  function size(){dpr=Math.min(2,devicePixelRatio||1);cv.style.width='';cv.style.height='';const r=cv.getBoundingClientRect();W=Math.round(r.width)||innerWidth;H=Math.round(r.height)||innerHeight;
+    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);key=''}
   /* the Milky Way: worked out on a coarse grid (one sample per 6 px) and drawn smoothed — it is a soft glow anyway */
   function milkyWay(c,ct,st){const cs=6,gw=Math.ceil(W/cs)+1,gh=Math.ceil(H/cs)+1;if(mwc.width!==gw||mwc.height!==gh||!img){mwc.width=gw;mwc.height=gh;img=mx.createImageData(gw,gh)}
     const d=img.data,m=c.m,f=c.f,D=c.D;

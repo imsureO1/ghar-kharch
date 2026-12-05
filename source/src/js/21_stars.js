@@ -19,7 +19,9 @@ const SKY=(()=>{
     cat=c;cs=k;key=''}).catch(()=>{});
   const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=MW=im.width;c.height=MH=im.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);
     const d=g.getImageData(0,0,MW,MH).data;mw=new Uint8Array(MW*MH);for(let i=0;i<mw.length;i++)mw[i]=d[i*4];key=''};im.src='tex/mw.jpg';
-  function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+'px';cv.style.height=H+'px';key=''}
+  /* the canvas takes its size from the page (it runs a little past the bottom of the screen, under the home bar) */
+  function size(){dpr=Math.min(2,devicePixelRatio||1);cv.style.width='';cv.style.height='';const r=cv.getBoundingClientRect();W=Math.round(r.width)||innerWidth;H=Math.round(r.height)||innerHeight;
+    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);key=''}
   /* the Milky Way: worked out on a coarse grid (one sample per 6 px) and drawn smoothed — it is a soft glow anyway */
   function milkyWay(c,ct,st){const cs=6,gw=Math.ceil(W/cs)+1,gh=Math.ceil(H/cs)+1;if(mwc.width!==gw||mwc.height!==gh||!img){mwc.width=gw;mwc.height=gh;img=mx.createImageData(gw,gh)}
     const d=img.data,m=c.m,f=c.f,D=c.D;
