@@ -23,13 +23,16 @@ if(!RM){document.body.classList.add('live');
     s.down=true;s.K=2*Math.PI/.2;s.Z=.8;s.r=r;s.x0=e.clientX;s.y0=e.clientY;s.big=big;s.fx=fx;s.fy=fy;
     /* pressed: it dips in, a touch more on the side the finger is on, and drifts a pixel or two toward it */
     s.T={sx:1-d,sy:1-d,tx:0,ty:0};
+    /* the mic presses like a switch's knob: it swells into a clear lens, with the switch's tick */
+    if(el.matches('.go')){s.knob=true;s.K=2*Math.PI/.16;s.Z=.78;s.T={sx:1.16,sy:1.16,tx:0,ty:0};el.classList.add('lens');try{haptic()}catch(_){}}
     liveKick()},{passive:true,capture:true});
   document.addEventListener('pointermove',e=>{live.forEach(s=>{if(!s.down)return;const dx=e.clientX-s.x0,dy=e.clientY-s.y0,m=s.big?.008:.02;
       /* held: it leans after the finger like a drop of water clinging to it */
       s.T.tx=Math.max(-2,Math.min(2,dx*m));s.T.ty=Math.max(-2,Math.min(2,dy*m));liveKick()})},{passive:true});
   const up=()=>{live.forEach(s=>{if(!s.down)return;s.down=false;
       /* let go: back to rest through a soft wobble — wider than tall, then taller than wide, then still */
-      s.K=2*Math.PI/(s.big?.42:.34);s.Z=.72;s.T={sx:1,sy:1,tx:0,ty:0}});liveKick()};   // let go: it settles back, no jelly
+      s.K=2*Math.PI/(s.big?.42:.34);s.Z=.72;s.T={sx:1,sy:1,tx:0,ty:0};
+      if(s.knob){s.knob=false;s.K=2*Math.PI/.36;s.Z=.42;document.querySelectorAll('.go.lens').forEach(g=>g.classList.remove('lens'))}});liveKick()};   // let go: it settles back (the mic with a little bounce)
   document.addEventListener('pointerup',up,{passive:true,capture:true});document.addEventListener('pointercancel',up,{passive:true,capture:true})}
 /* a gentle nudge for things that change without a finger on them (a saved row, a total that jumps) */
 function wobble(el,amt){if(RM||!el)return;const s=liveOf(el);s.K=2*Math.PI/.4;s.Z=.7;s.v.sx+=.22*(amt||1);s.v.sy+=.22*(amt||1);liveKick()}   // a soft settle

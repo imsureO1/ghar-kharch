@@ -638,3 +638,23 @@ body.live .well::before{display:block;opacity:.8}
 #earth{bottom:auto;height:calc(100% + env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px) + 2px)}
 #stars{top:0;bottom:auto;height:calc(100% + env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px) + 2px)}
 #eg{bottom:calc(-1*(env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px)))}
+:root{--sat:env(safe-area-inset-top,0px)}
+
+/* =====================================================================================================================
+   v15 · THE MIC. Clear liquid glass, black and white — a drop of glass with the light caught at its top and gathered at its
+   foot. Under the finger it presses like the knob of an iPhone switch: it swells into a clear lens with a bright rim (and the
+   switch's tick), and when you let go it springs back with a small bounce. Red only while it is listening.
+   ===================================================================================================================== */
+.go{background:radial-gradient(64% 50% at 34% 22%,rgba(255,255,255,.6),rgba(255,255,255,0) 64%),
+    radial-gradient(90% 60% at 50% 112%,rgba(255,255,255,.24),rgba(255,255,255,0) 62%),rgba(255,255,255,.09)!important;
+  color:#fff!important;-webkit-backdrop-filter:blur(10px) saturate(190%) brightness(1.12);backdrop-filter:blur(10px) saturate(190%) brightness(1.12);
+  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.72),inset 0 -1px 1px rgba(255,255,255,.22),inset 0 0 0 .75px rgba(255,255,255,.38),
+    inset 0 -12px 18px -8px rgba(255,255,255,.16),0 12px 28px -12px rgba(0,0,0,.85)!important;transition:background .3s,box-shadow .3s}
+.go svg{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.4))}
+.go:active{filter:none}
+.go.lens{background:radial-gradient(60% 46% at 34% 22%,rgba(255,255,255,.42),rgba(255,255,255,0) 62%),rgba(255,255,255,.035)!important;
+  -webkit-backdrop-filter:blur(1.5px) saturate(230%) brightness(1.32);backdrop-filter:blur(1.5px) saturate(230%) brightness(1.32);
+  box-shadow:inset 0 0 0 1.25px rgba(255,255,255,.95),inset 0 -9px 13px rgba(255,255,255,.26),inset 0 5px 9px rgba(255,255,255,.3),0 8px 22px -6px rgba(0,0,0,.55)!important;
+  transition:background .1s,box-shadow .1s}
+.go.rec{background:radial-gradient(64% 50% at 34% 22%,rgba(255,255,255,.4),rgba(255,255,255,0) 64%),linear-gradient(180deg,rgba(255,96,86,.94),rgba(230,52,42,.9))!important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 0 0 0 rgba(255,69,58,.4)!important}

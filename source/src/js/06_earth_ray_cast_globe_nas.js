@@ -16,7 +16,7 @@ function sunNow(t){const d=t?new Date(t):new Date(),y0=Date.UTC(d.getUTCFullYear
 const Earth=(()=>{
   const cv=$('earth');
   let lastKey='',gl=null,gl2=false,P=null,U={},tDay=null,tData=null,tNrm=null,tLum=null,tCl8=null,tL8=null,tLive=null,liveAB=[1,0],dpr=1,W=0,CH=0,raf=0,last=0,frameN=0,hidden=false,failed=false,aniso=null,hiState=0;
-  const S={lam:HOME.lon*DEG,sw:0,ox:0,phi:-6*DEG,cloud:.938,Rs:300,cy:400,oy:0,tRs:300,tcy:400,vR:0,vC:0,
+  const S={lam:HOME.lon*DEG,sw:0,ox:0,flow:0,phi:-6*DEG,cloud:.938,Rs:300,cy:400,oy:0,tRs:300,tcy:400,vR:0,vC:0,
     tint:[.32,.6,1.0],tTint:[.32,.6,1.0],pulse:0,lights:0,boost:0,expo:1,tExpo:1,hi:0,hiOn:0,relief:0,reliefK:9,
     idle:0,quiet:0,onGeom:null,canWork:null,hm:null,sunT:0,sunB:sunNow(),dayOK:0,fixed:0,D:3.6,texLog:{},errs:[],live:0,liveK:0,onLost:null};
   /* the 8K detail band covers rows 256…2560 of an 8192×4096 map: latitude +78.75° … −22.5°, everything the dial ever shows up close */
@@ -25,7 +25,7 @@ const Earth=(()=>{
   const VS2='#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   function fs(v2){return (v2?'#version 300 es\n#define GL2\n':'#extension GL_OES_standard_derivatives : enable\n')+`
 precision highp float;
-uniform sampler2D uDay,uData,uNrm,uLive;uniform vec2 uC,uB,uLiveAB;uniform float uF,uD,uCloud,uTime,uLights,uPulse,uExpo,uAA,uSharp,uHi,uRelief,uLiveK,uPinK;
+uniform sampler2D uDay,uData,uNrm,uLive;uniform vec2 uC,uB,uLiveAB;uniform float uF,uD,uCloud,uTime,uLights,uPulse,uExpo,uAA,uSharp,uHi,uRelief,uLiveK,uPinK,uFlow;
 uniform mat3 uM;uniform vec3 uSun,uSunB,uAtm,uHome;
 #ifdef GL2
 uniform sampler2D uLum,uCl8,uL8;
@@ -86,7 +86,13 @@ void main(){
     vec3 ncl=normalize(ro+rd*(hc>0.?(-b-sqrt(hc)):t)),nbc=uM*ncl;
     vec2 uvc=vec2(atan(nbc.x,nbc.z)/(2.*PI)+.5,.5-asin(clamp(nbc.y,-1.,1.))/PI);
     if(abs(uvc.x-uv.x)>.5)uvc.x+=uv.x>uvc.x?1.:-1.;
-    vec2 uc=uvc+vec2(uCloud,0.)+vec2(sin(uvc.y*61.+uTime*.045),cos(uvc.x*33.+uTime*.037))*.0011;
+    /* the clouds move, gently but so you can see it: the trade winds carry the tropics' clouds west, the westerlies carry the
+       middle latitudes' east (faster), the polar easterlies west again — and every cloud slowly churns as it goes. The real
+       weather is where it is when the app opens; from then on it is shown on the move. */
+    float alc=abs((.5-uvc.y)*PI);
+    float wind=-.22+.64*smoothstep(.42,.63,alc)-.54*smoothstep(1.01,1.22,alc);          /* degrees a second */
+    vec2 fl=vec2(-wind*uFlow/360.,0.)+vec2(sin(uvc.y*61.+uvc.x*9.+uTime*.09),cos(uvc.x*33.-uvc.y*7.+uTime*.07))*.0017;
+    vec2 uc=uvc+vec2(uCloud,0.)+fl;
     vec2 us=uc+hu*.0011;                            /* toward the light: the cloud that throws its shadow here */
     float c4=0.,s4=0.,L4=da.r;
 #ifdef GL2
@@ -109,7 +115,7 @@ void main(){
 #endif
     /* live clouds: today's real weather (a world cloud map from the satellites, a few hours old) — they sit where they really
        are, so they don't drift; levelled on arrival to match the look of the built-in clouds */
-    vec2 ucl=uvc+vec2(sin(uvc.y*61.+uTime*.045),cos(uvc.x*33.+uTime*.037))*.0011,usl=ucl+hu*.0011;
+    vec2 ucl=uvc+fl,usl=ucl+hu*.0011;
     if(uLiveK>0.){
       float lc=mix(clamp(TG(uLive,ucl).r*uLiveAB.x+uLiveAB.y,0.,1.),clamp(TGB(uLive,ucl,4.).r*uLiveAB.x+uLiveAB.y,0.,1.),.55);
       lc=clamp(lc+(c4-TGB(uData,uc,6.).g)*.5*smoothstep(.04,.35,lc),0.,1.);   /* the satellites see ~10 km; fine billows borrowed from the built-in clouds give the real ones a crisp edge */
@@ -247,7 +253,7 @@ void main(){
       if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(P));gl.useProgram(P);
       const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
       const loc=gl.getAttribLocation(P,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-      ['uDay','uData','uNrm','uRelief','uLum','uCl8','uL8','uLive','uLiveK','uLiveAB','uC','uB','uF','uD','uCloud','uTime','uLights','uPulse','uExpo','uAA','uSharp','uHi','uM','uSun','uSunB','uAtm','uHome','uPinK'].forEach(k=>U[k]=gl.getUniformLocation(P,k));
+      ['uDay','uData','uNrm','uRelief','uLum','uCl8','uL8','uLive','uLiveK','uLiveAB','uC','uB','uF','uD','uCloud','uTime','uLights','uPulse','uExpo','uAA','uSharp','uHi','uM','uSun','uSunB','uAtm','uHome','uPinK','uFlow'].forEach(k=>U[k]=gl.getUniformLocation(P,k));
       tDay=mkTex(0);tData=mkTex(1);tNrm=mkTex(4);gl.uniform1i(U.uDay,0);gl.uniform1i(U.uData,1);gl.uniform1i(U.uNrm,4);
       gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,tNrm);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([128,128,255,255]));
       if(gl2){tLum=mkTex(2,1);tCl8=mkTex(3,1);tL8=mkTex(5,1);gl.uniform1i(U.uLum,2);gl.uniform1i(U.uCl8,3);gl.uniform1i(U.uL8,5)}
@@ -284,7 +290,7 @@ void main(){
     S.expo+=(S.tExpo-S.expo)*Math.min(1,dt*2.2);
     if(S.hm){const k=Math.min(1,(performance.now()-S.hm.t0)/S.hm.ms);S.lam=S.hm.L0+S.hm.d*eIO(k);if(k>=1)S.hm=null}
     S.lam+=S.idle*dt*(1-S.quiet);
-    S.cloud-=dt*.0006;            // the weather drifts east — slowly, but you can see it move
+    if(!S.flowT0)S.flowT0=now;S.flow=now-S.flowT0;   // the clouds' own time: how long they have been seen moving (from the real map at the start)
     S.pulse*=Math.pow(.25,dt);
     if(S.dataOK&&S.lights<1)S.lights=Math.min(1,S.lights+dt*.9);
     if(S.hiOn&&S.hi<1)S.hi=Math.min(1,S.hi+dt*1.25);
@@ -307,13 +313,13 @@ void main(){
     const m=rot();
     gl.uniformMatrix3fv(U.uM,false,new Float32Array([m[0][0],m[1][0],m[2][0],m[0][1],m[1][1],m[2][1],m[0][2],m[1][2],m[2][2]]));
     const sB=S.sunB,sV=[0,1,2].map(i=>m[0][i]*sB[0]+m[1][i]*sB[1]+m[2][i]*sB[2]);   // the same sun, seen from the camera (for the rim)
-    gl.uniform1f(U.uCloud,S.cloud);gl.uniform1f(U.uTime,now);gl.uniform1f(U.uSharp,.8);
+    gl.uniform1f(U.uCloud,S.cloud);gl.uniform1f(U.uFlow,S.flow);gl.uniform1f(U.uTime,now);gl.uniform1f(U.uSharp,.8);
     const e=S.hi*S.hi*(3-2*S.hi);gl.uniform1f(U.uHi,e);gl.uniform1f(U.uRelief,S.relief*S.reliefK);
     gl.uniform1f(U.uLiveK,S.liveK*S.lights);gl.uniform2f(U.uLiveAB,liveAB[0],liveAB[1]);
     gl.uniform1f(U.uPinK,Math.max(.25,Math.min(1.7,.8*W/S.Rs)));gl.uniform1f(U.uLights,S.lights);gl.uniform1f(U.uPulse,S.pulse);gl.uniform1f(U.uExpo,S.expo);gl.uniform1f(U.uAA,1.1*dpr*D/f);
     gl.uniform3fv(U.uSun,sV);gl.uniform3fv(U.uSunB,sB);gl.uniform3fv(U.uAtm,S.tint);gl.uniform3fv(U.uHome,homeV);
     gl.drawArrays(gl.TRIANGLES,0,3)}
-  document.addEventListener('visibilitychange',()=>{hidden=document.hidden;last=0;if(!hidden){S.sunT=0;S.boost=.3}});
+  document.addEventListener('visibilitychange',()=>{hidden=document.hidden;last=0;if(hidden)S.flowT0=0;else{S.sunT=0;S.boost=.3}});   // away and back: the clouds start again from where they really are
   init();if(gl){resize();raf=requestAnimationFrame(frame)}
   const DEF=[.32,.6,1.0];
   function tintOf(hex){if(!hex)return DEF.slice();const c=parseInt(hex.slice(1),16);const lin=v=>Math.pow(v/255,2.2);const r=lin(c>>16&255),g=lin(c>>8&255),b=lin(c&255);const m=Math.max(r,g,b)||1;

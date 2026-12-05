@@ -12,7 +12,9 @@ afterIntro(async()=>{let shown=false;try{shown=await ACCT_FLOW.boot()}catch(e){}
    When that happens the page is made to measure the screen again — the full-screen layer is taken out and put back within
    one frame, so nothing flickers. (A known iOS 17/18 behaviour of installed web apps.) */
 const VH=(()=>{const phone=/iPhone/.test(navigator.userAgent)&&(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches);
-  let maxVH=innerHeight,useScreen=phone,tries=0;
+  /* only when the page sits under the status bar (the translucent style) is the screen's full height the right target */
+  const topInset=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0;
+  let maxVH=innerHeight,useScreen=phone&&topInset()>0,tries=0;
   const portrait=()=>matchMedia('(orientation: portrait)').matches;
   const want=()=>useScreen&&portrait()?Math.max(maxVH,screen.height):maxVH;
   addEventListener('resize',()=>{if(portrait())maxVH=Math.max(maxVH,innerHeight)});
