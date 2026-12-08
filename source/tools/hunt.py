@@ -108,8 +108,23 @@ async def main():
             await pg.goto(B+'?test&nosw');await no_intro(pg,90000);await pg.evaluate(HELP)
             for t in ['doodh 60 cash','petrol 500 upi','papa ne bijli ka bill 1450 diya']:
                 await pg.fill('#q',t);await pg.press('#q','Enter');await pg.wait_for_timeout(250)
+            # the note after a save (with Undo) must not cover the typing box — a tap on the mic would undo what was just saved
+            await pg.wait_for_timeout(600)
+            ov=await pg.evaluate("""(()=>{const t=document.querySelector('.toast.on');if(!t)return '';const r=t.getBoundingClientRect(),hit=b=>r.left<b.right&&b.left<r.right&&r.top<b.bottom&&b.top<r.bottom;
+              return [document.querySelector('.go'),document.getElementById('q')].some(e=>hit(e.getBoundingClientRect()))?`the note after a save covers the typing box: ${Math.round(r.top)}-${Math.round(r.bottom)}`:''})()""")
+            if ov:fails.append('[save] '+ov)
             await pg.evaluate("document.activeElement.blur()");await pg.wait_for_timeout(1200)
             await chk('start','dial');await shot('dial')
+            # the mic, pressed: it swells where it is (it once borrowed the dial's .lens class and jumped to the middle), and settles when let go
+            F=await pg.evaluate("""(async()=>{const F=[],g=document.querySelector('.go'),r0=g.getBoundingClientRect(),x=r0.x+r0.width/2,y=r0.y+r0.height/2;
+              __pt('pointerdown',81,x,y,'.go');await new Promise(r=>setTimeout(r,320));const r1=g.getBoundingClientRect(),cs=getComputedStyle(g);
+              if(Math.abs(r1.x+r1.width/2-x)>2||Math.abs(r1.y+r1.height/2-y)>2)F.push(`moves when pressed: ${Math.round(x)},${Math.round(y)} -> ${Math.round(r1.x+r1.width/2)},${Math.round(r1.y+r1.height/2)}`);
+              if(cs.position==='absolute'||cs.position==='fixed')F.push('pressed, it is '+cs.position);
+              if(!g.classList.contains('knob'))F.push('no lens when pressed');
+              __pt('pointerup',81,x,y,'.go');   // (the springs step at most 32 ms a frame, so on this slow test machine they take longer: wait up to 6 s)
+              for(let i=0;i<30&&(g.classList.contains('knob')||g.style.scale);i++)await new Promise(r=>setTimeout(r,200));
+              if(g.classList.contains('knob')||g.style.scale)F.push('still pressed after letting go: '+g.className+' '+g.style.scale);return F})()""")
+            fails.extend('[mic press] '+x for x in F)
             # late safe areas (an iPhone reports them after the page is up) — no resize event
             try:
                 await cdp.send('Emulation.setSafeAreaInsetsOverride',{'insets':{'top':44,'topMax':44,'left':0,'leftMax':0,'bottom':34,'bottomMax':34,'right':0,'rightMax':0}})

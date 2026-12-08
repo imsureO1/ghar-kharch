@@ -33,5 +33,6 @@ Credits: NASA Blue Marble Next Generation & Black Marble; Solar System Scope tex
 
 `tools/hunt.py` opens the app at eight phone sizes and puts it through the awkward things an iPhone does (safe areas
 arriving late, the page changing height without a resize event, the keyboard, turning the phone) and through every screen
-(the dial's levels, the planet view in and out, Settings, Reports, editing), then checks that nothing is out of step.
+(the dial's levels, the planet view in and out, Settings, Reports, editing), then checks that nothing is out of step —
+including that the mic stays where it is when pressed, and that the note after a save (with Undo) never covers the typing box.
 Run it after a change: `python3 build.py`, serve `site/` on port 8766, then `python3 tools/hunt.py`.

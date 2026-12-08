@@ -8,10 +8,15 @@ let G={W:0,SH:0};
 function layout(){const W=document.documentElement.clientWidth||innerWidth;
   let SH=Math.round(Math.max(300,Math.min(400,innerHeight*.43)));
   /* on a short screen the dial gives way, so it never covers the box where you type an expense */
-  const wl=document.querySelector('.face.cur .well')||document.querySelector('.well');
-  if(wl&&wl.offsetHeight){let bot=wl.offsetHeight;for(let e=wl;e&&e!==document.body;e=e.offsetParent){bot+=e.offsetTop;if(e.id==='deck')break}   // where it sits in the page, whatever is moving it
-    const room=Math.floor(innerHeight-bot-12);if(room<SH)SH=Math.max(216,room)}
+  /* where a thing's bottom edge sits in the page, whatever is moving it (the offsets, not the drawn box, which may be mid-slide) */
+  const pageBot=el=>{if(!el||!el.offsetHeight)return 0;let b=el.offsetHeight;for(let e=el;e&&e!==document.body;e=e.offsetParent){b+=e.offsetTop;if(e.id==='deck')break}return b};
+  const wl=document.querySelector('.face.cur .well')||document.querySelector('.well');let bot=pageBot(wl);
+  if(bot){const room=Math.floor(innerHeight-bot-12);if(room<SH)SH=Math.max(216,room)
+    bot=Math.max(bot,pageBot($('go')))}   // the mic is a little taller than the box
   G={W,SH};document.documentElement.style.setProperty('--eh',SH+'px');
+  /* the note that comes up after a save (with Undo) sits just above the Earth — but on a short phone that is right on top of the
+     typing box and the mic, and the next tap on the mic would undo the expense just saved. There it comes up just below the box. */
+  const de=document.documentElement,low=bot>0&&innerHeight-(SH+10)-72<bot+12;de.classList.toggle('tlow',low);if(low)de.style.setProperty('--tt',(bot+12)+'px');
   $('dots').style.top=(LIMB+14)+'px';
   stageTop=innerHeight-SH;Earth.S.oy=stageTop;requestAnimationFrame(()=>{const r=$('earthWrap').getBoundingClientRect();if(r.height)stageTop=r.top;Earth.S.oy=stageTop;drawArc()});
   earthGeom(!layout.done);layout.done=1;drawArc()}

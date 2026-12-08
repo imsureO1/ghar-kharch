@@ -49,7 +49,7 @@ const WATCH=(()=>{const deck=$('deck');let lw=0,lh=0,ins='',n=0;
     const changed=lw&&(w!==lw||h!==lh||i!==ins);lw=w;lh=h;ins=i;if(changed){n++;dispatchEvent(new Event('resize'))}return changed}
   try{new ResizeObserver(()=>sizeCheck()).observe(deck)}catch(e){}
   if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(sizeCheck,60));
-  function heal(){const b=document.body,S=Earth.S;let k=0;
+  function heal(){const b=document.body,S=Earth.S;let k=0;try{liveHeal()}catch(_){}
     if(!EV.on&&!introOn){
       if(b.classList.contains('eon')||b.classList.contains('ezoom')||b.classList.contains('emode')){b.classList.remove('eon','ezoom','emode');k++}
       if(S.evOn){S.evOn=false;k++}
@@ -114,6 +114,6 @@ addEventListener('offline',()=>toast('You’re offline','Keep adding — everyth
 addEventListener('online',()=>{if(ACCT.ok()&&SYNC.pending())toast('Back online','Sending this phone’s new entries',false)});
 /* test hook (only with ?test in the address) */
 if(/[?&]test\b/.test(location.search))window.__t={parse,classify,cubeSet,cubeLand,get intro(){return introOn},sunNow:Earth.sunNow,get cube(){return cube},get cubeRaf(){return cubeRaf},get cubeP(){return cubeP},get openS(){return openS&&openS.id},get menuOpen(){return menuOpen},turn,get pos(){return pos},get level(){return level},get drag(){return drag},get filt(){return filt},setPos,snap,render,drawArc,Earth,AU,
-  API,ACCT,ACCT_FLOW,SYNC,LIVE,ALL,OUT,importCsv,parseCsv,put,drop,get rows(){return rows},get cfg(){return cfg},get me(){return me},get stars(){return STARS.length},SKY,closeSheet,openSheet,UPD,APPV,VH,TURN,WATCH,get updReady(){return updReady}};
+  API,ACCT,ACCT_FLOW,SYNC,LIVE,ALL,OUT,importCsv,parseCsv,put,drop,get rows(){return rows},get cfg(){return cfg},get me(){return me},get stars(){return STARS.length},SKY,closeSheet,openSheet,UPD,APPV,VH,TURN,WATCH,get updReady(){return updReady},get dict(){return dict},set dict(v){dict=v},syncBtn};
 /* once the page's own content is in place, the dial measures again (on a short screen it gives way to the typing box) */
 setTimeout(layout,350);

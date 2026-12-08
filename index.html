@@ -684,10 +684,7 @@ body.live .well::before{display:block;opacity:.8}
     inset 0 -12px 18px -8px rgba(255,255,255,.16),0 12px 28px -12px rgba(0,0,0,.85)!important;transition:background .3s,box-shadow .3s}
 .go svg{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.4))}
 .go:active{filter:none}
-.go.lens{background:radial-gradient(60% 46% at 34% 22%,rgba(255,255,255,.42),rgba(255,255,255,0) 62%),rgba(255,255,255,.035)!important;
-  -webkit-backdrop-filter:blur(1.5px) saturate(230%) brightness(1.32);backdrop-filter:blur(1.5px) saturate(230%) brightness(1.32);
-  box-shadow:inset 0 0 0 1.25px rgba(255,255,255,.95),inset 0 -9px 13px rgba(255,255,255,.26),inset 0 5px 9px rgba(255,255,255,.3),0 8px 22px -6px rgba(0,0,0,.55)!important;
-  transition:background .1s,box-shadow .1s}
+
 .go.rec{background:radial-gradient(64% 50% at 34% 22%,rgba(255,255,255,.4),rgba(255,255,255,0) 64%),linear-gradient(180deg,rgba(255,96,86,.94),rgba(230,52,42,.9))!important;
   box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 0 0 0 rgba(255,69,58,.4)!important}
 
@@ -698,6 +695,27 @@ body.live .well::before{display:block;opacity:.8}
 html.fullh,html.fullh body{height:var(--fullh)!important}
 .fl .lnk,.fl .val{flex:none}
 .ct b{font-size:clamp(16px,5.6vw,21px)}
+
+/* v16 · the mic, pressed: a bead of glass turning into a clear lens under the finger — it swells, the rim lights up and a bright
+   crescent slides across, it clings to the finger and stretches after it like a drop of water, and when you let go it settles
+   back with a small, soft, liquid bounce. (Its own class, .knob: the dial's magnifier is .lens, and borrowing that name pulled the
+   button into the middle of the screen.) */
+.go{position:relative;overflow:hidden;will-change:scale,translate;
+  transition:box-shadow .34s cubic-bezier(.2,.8,.2,1),-webkit-backdrop-filter .34s ease,backdrop-filter .34s ease}
+.go::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;
+  background:linear-gradient(115deg,rgba(255,255,255,0) 32%,rgba(255,255,255,.6) 47%,rgba(255,255,255,0) 62%);background-size:260% 100%;background-position:120% 0;
+  transition:opacity .4s ease,background-position .7s cubic-bezier(.2,.8,.2,1)}
+.go.knob::after{opacity:.85;background-position:-20% 0;transition:opacity .06s ease,background-position .45s cubic-bezier(.2,.8,.2,1)}
+.go.knob{background:radial-gradient(60% 46% at 34% 22%,rgba(255,255,255,.42),rgba(255,255,255,0) 62%),
+    radial-gradient(90% 60% at 50% 112%,rgba(255,255,255,.3),rgba(255,255,255,0) 62%),rgba(255,255,255,.03)!important;
+  -webkit-backdrop-filter:blur(1.5px) saturate(230%) brightness(1.3);backdrop-filter:blur(1.5px) saturate(230%) brightness(1.3);
+  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.55),inset 0 0 0 1.25px rgba(255,255,255,.92),
+    inset 0 -12px 18px -8px rgba(255,255,255,.34),0 16px 30px -10px rgba(0,0,0,.7)!important;
+  transition:box-shadow .1s ease-out,-webkit-backdrop-filter .1s ease-out,backdrop-filter .1s ease-out}
+.go svg{transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.go.knob svg{transform:scale(.9);transition:transform .14s ease-out}
+/* the note after a save never covers the typing box (a short phone: it comes up just below it) */
+html.tlow .toast{top:var(--tt);bottom:auto}
 </style>
 </head>
 <body>
@@ -861,7 +879,7 @@ html.fullh,html.fullh body{height:var(--fullh)!important}
 <script>
 {
 /* Ghar Kharcha · Home Expenses — family expense recorder (offline-first PWA) */
-const APPV='1.0 · 2026.12.05-2302';
+const APPV='1.0 · 2026.12.08-0841';
 /* ================= constants ================= */
 const PAL=['#0a84ff','#ff375f','#30d158','#bf5af2','#ff9f0a','#64d2ff','#5e5ce6','#ffd60a','#ac8e68','#ff6b22'];
 const ALIAS={papa:['papa','dad','father','pitaji','पापा'],mummy:['mummy','mumma','mom','mother','maa','मम्मी'],me:['myself','i paid','maine','mene','मैंने'],didi:['didi','sister','दीदी']};
@@ -1045,7 +1063,7 @@ function jelly(el,amt=1){if(RM||!el.animate)return;el.animate([{transform:'scale
    like a bead of water as they slide. When the page is thrown, the cards trail a moment behind each other and close up again.
    All of it moves only `scale` and `translate`, so it never fights the layout or the other animations. */
 const LIVE_SEL='.go,.btn,.cb,.ch button,.pre button,.pp button,.pk,.del,#undo,.sb button,.ct,.ich,.well,.mi,.tg';
-const live=new Map();let liveRaf=0;
+const live=new Map();let liveRaf=0,liveHeal=()=>{};
 const LK=['sx','sy','tx','ty'];
 function liveOf(el){let s=live.get(el);if(!s){s={sx:1,sy:1,tx:0,ty:0,v:{sx:0,sy:0,tx:0,ty:0},T:{sx:1,sy:1,tx:0,ty:0},K:30,Z:.7,t:performance.now(),down:false};live.set(el,s)}return s}
 function liveStep(now){liveRaf=0;let any=false;
@@ -1065,16 +1083,26 @@ if(!RM){document.body.classList.add('live');
     /* pressed: it dips in, a touch more on the side the finger is on, and drifts a pixel or two toward it */
     s.T={sx:1-d,sy:1-d,tx:0,ty:0};
     /* the mic presses like a switch's knob: it swells into a clear lens, with the switch's tick */
-    if(el.matches('.go')){s.knob=true;s.K=2*Math.PI/.16;s.Z=.78;s.T={sx:1.16,sy:1.16,tx:0,ty:0};el.classList.add('lens');try{haptic()}catch(_){}}
+    if(el.matches('.go')){s.knob=true;s.K=2*Math.PI/.16;s.Z=.7;s.T={sx:1.14,sy:1.14,tx:0,ty:0};el.classList.add('knob');
+      /* and the switch's tick. An iPhone only lets it play while a tap counts as a real touch — the finger lifting does, the finger
+         landing may not — so it plays now if it can, else the moment the finger lifts */
+      const ua=navigator.userActivation;if(!ua||ua.isActive){try{haptic()}catch(_){}}else s.tickUp=true}
     liveKick()},{passive:true,capture:true});
   document.addEventListener('pointermove',e=>{live.forEach(s=>{if(!s.down)return;const dx=e.clientX-s.x0,dy=e.clientY-s.y0,m=s.big?.008:.02;
+      if(s.knob){/* the mic's lens clings to the finger like a drop of water: it follows a little and stretches toward it */
+        const d=Math.hypot(dx,dy)||1,k=Math.min(1,d/70),ax=Math.abs(dx)/d,ay=Math.abs(dy)/d;
+        s.T.tx=Math.max(-6,Math.min(6,dx*.1));s.T.ty=Math.max(-6,Math.min(6,dy*.1));
+        s.T.sx=1.14*(1+.09*k*ax-.04*k*ay);s.T.sy=1.14*(1+.09*k*ay-.04*k*ax);liveKick();return}
       /* held: it leans after the finger like a drop of water clinging to it */
       s.T.tx=Math.max(-2,Math.min(2,dx*m));s.T.ty=Math.max(-2,Math.min(2,dy*m));liveKick()})},{passive:true});
-  const up=()=>{live.forEach(s=>{if(!s.down)return;s.down=false;
+  const up=e=>{live.forEach(s=>{if(!s.down)return;s.down=false;if(s.tickUp){s.tickUp=false;if(e&&e.type==='pointerup')try{haptic()}catch(_){}}
       /* let go: back to rest through a soft wobble — wider than tall, then taller than wide, then still */
       s.K=2*Math.PI/(s.big?.42:.34);s.Z=.72;s.T={sx:1,sy:1,tx:0,ty:0};
-      if(s.knob){s.knob=false;s.K=2*Math.PI/.36;s.Z=.42;document.querySelectorAll('.go.lens').forEach(g=>g.classList.remove('lens'))}});liveKick()};   // let go: it settles back (the mic with a little bounce)
-  document.addEventListener('pointerup',up,{passive:true,capture:true});document.addEventListener('pointercancel',up,{passive:true,capture:true})}
+      if(s.knob){s.knob=false;s.K=2*Math.PI/.4;s.Z=.48;s.v.sx+=.7;s.v.sy-=.7;document.querySelectorAll('.go.knob').forEach(g=>g.classList.remove('knob'))}});liveKick()};   // let go: it settles back (the mic with a little bounce)
+  document.addEventListener('pointerup',up,{passive:true,capture:true});document.addEventListener('pointercancel',up,{passive:true,capture:true});
+  /* the app sent to the background mid-press (or a lost finger): let go, so nothing stays pressed */
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)up()});addEventListener('blur',up);
+  liveHeal=()=>{let d=false;live.forEach(s=>{if(s.down)d=true});if(!d)document.querySelectorAll('.go.knob').forEach(g=>g.classList.remove('knob'))}}
 /* a gentle nudge for things that change without a finger on them (a saved row, a total that jumps) */
 function wobble(el,amt){if(RM||!el)return;const s=liveOf(el);s.K=2*Math.PI/.4;s.Z=.7;s.v.sx+=.22*(amt||1);s.v.sy+=.22*(amt||1);liveKick()}   // a soft settle
 /* switches: a real knob that stretches like a bead of water while it slides, and turns to clear glass under the finger */
@@ -1564,10 +1592,15 @@ let G={W:0,SH:0};
 function layout(){const W=document.documentElement.clientWidth||innerWidth;
   let SH=Math.round(Math.max(300,Math.min(400,innerHeight*.43)));
   /* on a short screen the dial gives way, so it never covers the box where you type an expense */
-  const wl=document.querySelector('.face.cur .well')||document.querySelector('.well');
-  if(wl&&wl.offsetHeight){let bot=wl.offsetHeight;for(let e=wl;e&&e!==document.body;e=e.offsetParent){bot+=e.offsetTop;if(e.id==='deck')break}   // where it sits in the page, whatever is moving it
-    const room=Math.floor(innerHeight-bot-12);if(room<SH)SH=Math.max(216,room)}
+  /* where a thing's bottom edge sits in the page, whatever is moving it (the offsets, not the drawn box, which may be mid-slide) */
+  const pageBot=el=>{if(!el||!el.offsetHeight)return 0;let b=el.offsetHeight;for(let e=el;e&&e!==document.body;e=e.offsetParent){b+=e.offsetTop;if(e.id==='deck')break}return b};
+  const wl=document.querySelector('.face.cur .well')||document.querySelector('.well');let bot=pageBot(wl);
+  if(bot){const room=Math.floor(innerHeight-bot-12);if(room<SH)SH=Math.max(216,room)
+    bot=Math.max(bot,pageBot($('go')))}   // the mic is a little taller than the box
   G={W,SH};document.documentElement.style.setProperty('--eh',SH+'px');
+  /* the note that comes up after a save (with Undo) sits just above the Earth — but on a short phone that is right on top of the
+     typing box and the mic, and the next tap on the mic would undo the expense just saved. There it comes up just below the box. */
+  const de=document.documentElement,low=bot>0&&innerHeight-(SH+10)-72<bot+12;de.classList.toggle('tlow',low);if(low)de.style.setProperty('--tt',(bot+12)+'px');
   $('dots').style.top=(LIMB+14)+'px';
   stageTop=innerHeight-SH;Earth.S.oy=stageTop;requestAnimationFrame(()=>{const r=$('earthWrap').getBoundingClientRect();if(r.height)stageTop=r.top;Earth.S.oy=stageTop;drawArc()});
   earthGeom(!layout.done);layout.done=1;drawArc()}
@@ -2231,8 +2264,10 @@ const MIC='<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><
 const UP='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
 let listening=false,base='',tgtWho=null;
 function syncBtn(){const b=$('go');const typed=$('q').value.trim();b.classList.toggle('rec',listening);
-  b.innerHTML=listening?'<svg width="16" height="16" viewBox="0 0 16 16"><rect width="16" height="16" rx="3" fill="currentColor"/></svg>':(!typed&&dict?MIC:UP);
-  b.setAttribute('aria-label',listening?'Stop':(!typed&&dict?'Speak':'Save'))}
+  b.innerHTML=listening?'<svg width="16" height="16" viewBox="0 0 16 16"><rect width="16" height="16" rx="3" fill="currentColor"/></svg>':(typed?UP:dict?MIC:KBD);
+  b.setAttribute('aria-label',listening?'Stop':(typed?'Save':dict?'Speak':'Type'))}
+/* no microphone here: the button shows a keyboard and opens it */
+const KBD='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></svg>';
 /* the live read-out under the text box: as you type or speak, it shows — big — what the app understood */
 const dayWord=iso_=>{const t=iso(T0);return iso_===t?'Today':iso_===iso(addD(T0,-1))?'Yesterday':nice(iso_)};
 function pvHTML(pid){const v=$('q').value.trim();if(!v)return '';const f0=filt;filt=pid;const p=parse(v);filt=f0;const c=cat(p.cat);
@@ -2248,6 +2283,7 @@ $('q').addEventListener('blur',()=>{if(!$('q').value.trim()){tgtWho=null;$('pgd'
 $('form').addEventListener('submit',e=>{e.preventDefault();
   if(listening){dict.stop().then(()=>submit($('q').value)).catch(()=>{});return}
   if(!$('q').value.trim()&&dict){base='';dict.start().catch(er=>{if(er&&er.code==='not_granted'){dict=null;syncBtn()}toast('Microphone not available','Type instead, or use the mic on your keyboard')});return}
+  if(!$('q').value.trim()){$('q').focus();return}   // nothing typed and no microphone: open the keyboard (its own mic works)
   submit($('q').value);$('q').blur()});
 
 /* voice typing: the phone's own speech recognition (Safari and Chrome have it built in). Hindi or English (India) — set in
@@ -3023,7 +3059,7 @@ const WATCH=(()=>{const deck=$('deck');let lw=0,lh=0,ins='',n=0;
     const changed=lw&&(w!==lw||h!==lh||i!==ins);lw=w;lh=h;ins=i;if(changed){n++;dispatchEvent(new Event('resize'))}return changed}
   try{new ResizeObserver(()=>sizeCheck()).observe(deck)}catch(e){}
   if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(sizeCheck,60));
-  function heal(){const b=document.body,S=Earth.S;let k=0;
+  function heal(){const b=document.body,S=Earth.S;let k=0;try{liveHeal()}catch(_){}
     if(!EV.on&&!introOn){
       if(b.classList.contains('eon')||b.classList.contains('ezoom')||b.classList.contains('emode')){b.classList.remove('eon','ezoom','emode');k++}
       if(S.evOn){S.evOn=false;k++}
@@ -3088,7 +3124,7 @@ addEventListener('offline',()=>toast('You’re offline','Keep adding — everyth
 addEventListener('online',()=>{if(ACCT.ok()&&SYNC.pending())toast('Back online','Sending this phone’s new entries',false)});
 /* test hook (only with ?test in the address) */
 if(/[?&]test\b/.test(location.search))window.__t={parse,classify,cubeSet,cubeLand,get intro(){return introOn},sunNow:Earth.sunNow,get cube(){return cube},get cubeRaf(){return cubeRaf},get cubeP(){return cubeP},get openS(){return openS&&openS.id},get menuOpen(){return menuOpen},turn,get pos(){return pos},get level(){return level},get drag(){return drag},get filt(){return filt},setPos,snap,render,drawArc,Earth,AU,
-  API,ACCT,ACCT_FLOW,SYNC,LIVE,ALL,OUT,importCsv,parseCsv,put,drop,get rows(){return rows},get cfg(){return cfg},get me(){return me},get stars(){return STARS.length},SKY,closeSheet,openSheet,UPD,APPV,VH,TURN,WATCH,get updReady(){return updReady}};
+  API,ACCT,ACCT_FLOW,SYNC,LIVE,ALL,OUT,importCsv,parseCsv,put,drop,get rows(){return rows},get cfg(){return cfg},get me(){return me},get stars(){return STARS.length},SKY,closeSheet,openSheet,UPD,APPV,VH,TURN,WATCH,get updReady(){return updReady},get dict(){return dict},set dict(v){dict=v},syncBtn};
 /* once the page's own content is in place, the dial measures again (on a short screen it gives way to the typing box) */
 setTimeout(layout,350);
 }

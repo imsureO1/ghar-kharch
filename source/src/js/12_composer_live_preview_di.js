@@ -3,8 +3,10 @@ const MIC='<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><
 const UP='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
 let listening=false,base='',tgtWho=null;
 function syncBtn(){const b=$('go');const typed=$('q').value.trim();b.classList.toggle('rec',listening);
-  b.innerHTML=listening?'<svg width="16" height="16" viewBox="0 0 16 16"><rect width="16" height="16" rx="3" fill="currentColor"/></svg>':(!typed&&dict?MIC:UP);
-  b.setAttribute('aria-label',listening?'Stop':(!typed&&dict?'Speak':'Save'))}
+  b.innerHTML=listening?'<svg width="16" height="16" viewBox="0 0 16 16"><rect width="16" height="16" rx="3" fill="currentColor"/></svg>':(typed?UP:dict?MIC:KBD);
+  b.setAttribute('aria-label',listening?'Stop':(typed?'Save':dict?'Speak':'Type'))}
+/* no microphone here: the button shows a keyboard and opens it */
+const KBD='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></svg>';
 /* the live read-out under the text box: as you type or speak, it shows — big — what the app understood */
 const dayWord=iso_=>{const t=iso(T0);return iso_===t?'Today':iso_===iso(addD(T0,-1))?'Yesterday':nice(iso_)};
 function pvHTML(pid){const v=$('q').value.trim();if(!v)return '';const f0=filt;filt=pid;const p=parse(v);filt=f0;const c=cat(p.cat);
@@ -20,6 +22,7 @@ $('q').addEventListener('blur',()=>{if(!$('q').value.trim()){tgtWho=null;$('pgd'
 $('form').addEventListener('submit',e=>{e.preventDefault();
   if(listening){dict.stop().then(()=>submit($('q').value)).catch(()=>{});return}
   if(!$('q').value.trim()&&dict){base='';dict.start().catch(er=>{if(er&&er.code==='not_granted'){dict=null;syncBtn()}toast('Microphone not available','Type instead, or use the mic on your keyboard')});return}
+  if(!$('q').value.trim()){$('q').focus();return}   // nothing typed and no microphone: open the keyboard (its own mic works)
   submit($('q').value);$('q').blur()});
 
 /* voice typing: the phone's own speech recognition (Safari and Chrome have it built in). Hindi or English (India) — set in

@@ -4,7 +4,7 @@
    like a bead of water as they slide. When the page is thrown, the cards trail a moment behind each other and close up again.
    All of it moves only `scale` and `translate`, so it never fights the layout or the other animations. */
 const LIVE_SEL='.go,.btn,.cb,.ch button,.pre button,.pp button,.pk,.del,#undo,.sb button,.ct,.ich,.well,.mi,.tg';
-const live=new Map();let liveRaf=0;
+const live=new Map();let liveRaf=0,liveHeal=()=>{};
 const LK=['sx','sy','tx','ty'];
 function liveOf(el){let s=live.get(el);if(!s){s={sx:1,sy:1,tx:0,ty:0,v:{sx:0,sy:0,tx:0,ty:0},T:{sx:1,sy:1,tx:0,ty:0},K:30,Z:.7,t:performance.now(),down:false};live.set(el,s)}return s}
 function liveStep(now){liveRaf=0;let any=false;
@@ -24,16 +24,26 @@ if(!RM){document.body.classList.add('live');
     /* pressed: it dips in, a touch more on the side the finger is on, and drifts a pixel or two toward it */
     s.T={sx:1-d,sy:1-d,tx:0,ty:0};
     /* the mic presses like a switch's knob: it swells into a clear lens, with the switch's tick */
-    if(el.matches('.go')){s.knob=true;s.K=2*Math.PI/.16;s.Z=.78;s.T={sx:1.16,sy:1.16,tx:0,ty:0};el.classList.add('lens');try{haptic()}catch(_){}}
+    if(el.matches('.go')){s.knob=true;s.K=2*Math.PI/.16;s.Z=.7;s.T={sx:1.14,sy:1.14,tx:0,ty:0};el.classList.add('knob');
+      /* and the switch's tick. An iPhone only lets it play while a tap counts as a real touch — the finger lifting does, the finger
+         landing may not — so it plays now if it can, else the moment the finger lifts */
+      const ua=navigator.userActivation;if(!ua||ua.isActive){try{haptic()}catch(_){}}else s.tickUp=true}
     liveKick()},{passive:true,capture:true});
   document.addEventListener('pointermove',e=>{live.forEach(s=>{if(!s.down)return;const dx=e.clientX-s.x0,dy=e.clientY-s.y0,m=s.big?.008:.02;
+      if(s.knob){/* the mic's lens clings to the finger like a drop of water: it follows a little and stretches toward it */
+        const d=Math.hypot(dx,dy)||1,k=Math.min(1,d/70),ax=Math.abs(dx)/d,ay=Math.abs(dy)/d;
+        s.T.tx=Math.max(-6,Math.min(6,dx*.1));s.T.ty=Math.max(-6,Math.min(6,dy*.1));
+        s.T.sx=1.14*(1+.09*k*ax-.04*k*ay);s.T.sy=1.14*(1+.09*k*ay-.04*k*ax);liveKick();return}
       /* held: it leans after the finger like a drop of water clinging to it */
       s.T.tx=Math.max(-2,Math.min(2,dx*m));s.T.ty=Math.max(-2,Math.min(2,dy*m));liveKick()})},{passive:true});
-  const up=()=>{live.forEach(s=>{if(!s.down)return;s.down=false;
+  const up=e=>{live.forEach(s=>{if(!s.down)return;s.down=false;if(s.tickUp){s.tickUp=false;if(e&&e.type==='pointerup')try{haptic()}catch(_){}}
       /* let go: back to rest through a soft wobble — wider than tall, then taller than wide, then still */
       s.K=2*Math.PI/(s.big?.42:.34);s.Z=.72;s.T={sx:1,sy:1,tx:0,ty:0};
-      if(s.knob){s.knob=false;s.K=2*Math.PI/.36;s.Z=.42;document.querySelectorAll('.go.lens').forEach(g=>g.classList.remove('lens'))}});liveKick()};   // let go: it settles back (the mic with a little bounce)
-  document.addEventListener('pointerup',up,{passive:true,capture:true});document.addEventListener('pointercancel',up,{passive:true,capture:true})}
+      if(s.knob){s.knob=false;s.K=2*Math.PI/.4;s.Z=.48;s.v.sx+=.7;s.v.sy-=.7;document.querySelectorAll('.go.knob').forEach(g=>g.classList.remove('knob'))}});liveKick()};   // let go: it settles back (the mic with a little bounce)
+  document.addEventListener('pointerup',up,{passive:true,capture:true});document.addEventListener('pointercancel',up,{passive:true,capture:true});
+  /* the app sent to the background mid-press (or a lost finger): let go, so nothing stays pressed */
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)up()});addEventListener('blur',up);
+  liveHeal=()=>{let d=false;live.forEach(s=>{if(s.down)d=true});if(!d)document.querySelectorAll('.go.knob').forEach(g=>g.classList.remove('knob'))}}
 /* a gentle nudge for things that change without a finger on them (a saved row, a total that jumps) */
 function wobble(el,amt){if(RM||!el)return;const s=liveOf(el);s.K=2*Math.PI/.4;s.Z=.7;s.v.sx+=.22*(amt||1);s.v.sy+=.22*(amt||1);liveKick()}   // a soft settle
 /* switches: a real knob that stretches like a bead of water while it slides, and turns to clear glass under the finger */

@@ -652,10 +652,7 @@ body.live .well::before{display:block;opacity:.8}
     inset 0 -12px 18px -8px rgba(255,255,255,.16),0 12px 28px -12px rgba(0,0,0,.85)!important;transition:background .3s,box-shadow .3s}
 .go svg{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.4))}
 .go:active{filter:none}
-.go.lens{background:radial-gradient(60% 46% at 34% 22%,rgba(255,255,255,.42),rgba(255,255,255,0) 62%),rgba(255,255,255,.035)!important;
-  -webkit-backdrop-filter:blur(1.5px) saturate(230%) brightness(1.32);backdrop-filter:blur(1.5px) saturate(230%) brightness(1.32);
-  box-shadow:inset 0 0 0 1.25px rgba(255,255,255,.95),inset 0 -9px 13px rgba(255,255,255,.26),inset 0 5px 9px rgba(255,255,255,.3),0 8px 22px -6px rgba(0,0,0,.55)!important;
-  transition:background .1s,box-shadow .1s}
+
 .go.rec{background:radial-gradient(64% 50% at 34% 22%,rgba(255,255,255,.4),rgba(255,255,255,0) 64%),linear-gradient(180deg,rgba(255,96,86,.94),rgba(230,52,42,.9))!important;
   box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 0 0 0 rgba(255,69,58,.4)!important}
 
@@ -666,3 +663,24 @@ body.live .well::before{display:block;opacity:.8}
 html.fullh,html.fullh body{height:var(--fullh)!important}
 .fl .lnk,.fl .val{flex:none}
 .ct b{font-size:clamp(16px,5.6vw,21px)}
+
+/* v16 · the mic, pressed: a bead of glass turning into a clear lens under the finger — it swells, the rim lights up and a bright
+   crescent slides across, it clings to the finger and stretches after it like a drop of water, and when you let go it settles
+   back with a small, soft, liquid bounce. (Its own class, .knob: the dial's magnifier is .lens, and borrowing that name pulled the
+   button into the middle of the screen.) */
+.go{position:relative;overflow:hidden;will-change:scale,translate;
+  transition:box-shadow .34s cubic-bezier(.2,.8,.2,1),-webkit-backdrop-filter .34s ease,backdrop-filter .34s ease}
+.go::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;
+  background:linear-gradient(115deg,rgba(255,255,255,0) 32%,rgba(255,255,255,.6) 47%,rgba(255,255,255,0) 62%);background-size:260% 100%;background-position:120% 0;
+  transition:opacity .4s ease,background-position .7s cubic-bezier(.2,.8,.2,1)}
+.go.knob::after{opacity:.85;background-position:-20% 0;transition:opacity .06s ease,background-position .45s cubic-bezier(.2,.8,.2,1)}
+.go.knob{background:radial-gradient(60% 46% at 34% 22%,rgba(255,255,255,.42),rgba(255,255,255,0) 62%),
+    radial-gradient(90% 60% at 50% 112%,rgba(255,255,255,.3),rgba(255,255,255,0) 62%),rgba(255,255,255,.03)!important;
+  -webkit-backdrop-filter:blur(1.5px) saturate(230%) brightness(1.3);backdrop-filter:blur(1.5px) saturate(230%) brightness(1.3);
+  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.55),inset 0 0 0 1.25px rgba(255,255,255,.92),
+    inset 0 -12px 18px -8px rgba(255,255,255,.34),0 16px 30px -10px rgba(0,0,0,.7)!important;
+  transition:box-shadow .1s ease-out,-webkit-backdrop-filter .1s ease-out,backdrop-filter .1s ease-out}
+.go svg{transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.go.knob svg{transform:scale(.9);transition:transform .14s ease-out}
+/* the note after a save never covers the typing box (a short phone: it comes up just below it) */
+html.tlow .toast{top:var(--tt);bottom:auto}
