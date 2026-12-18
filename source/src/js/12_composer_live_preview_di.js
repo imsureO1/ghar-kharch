@@ -11,7 +11,8 @@ const KBD='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="c
 const dayWord=iso_=>{const t=iso(T0);return iso_===t?'Today':iso_===iso(addD(T0,-1))?'Yesterday':nice(iso_)};
 function pvHTML(pid){const v=$('q').value.trim();if(!v)return '';const f0=filt;filt=pid;const p=parse(v);filt=f0;const c=cat(p.cat);
   const who=c.t?mName(p.who)+' → '+mName(c.t):mName(p.who),sub=[who,p.mode,dayWord(p.d)].join(' · ');
-  return `<div class="pvi" style="background:${c.c}">${svgI(c.i||'tag',22)}</div><div class="pvm"><b>${esc(p.guessed?'Other':c.n)}</b><span>${esc(p.guessed?sub+' · set it later by tapping the entry':sub)}</span></div><div class="pva${p.amt>0?'':' no'}">${p.amt>0?inr(p.amt):'₹ ?'}</div>`}
+  const it=!c.t&&!p.guessed?itemOf(v,p.cat):null;   // and what inside it: Eating Out › Pepsi
+  return `<div class="pvi" style="background:${c.c}">${svgI(c.i||'tag',22)}</div><div class="pvm"><b>${esc(p.guessed?'Other':c.n+(it?' › '+(it.kind||it.item):''))}</b><span>${esc(p.guessed?sub+' · set it later by tapping the entry':sub)}</span></div><div class="pva${p.amt>0?'':' no'}">${p.amt>0?inr(p.amt):'₹ ?'}</div>`}
 function preview(){const v=$('q').value.trim(),pv=$('pv');let who=null;
   if(v){const p=parse(v);const c=cat(p.cat);pv.innerHTML=pvHTML(filt);pv.classList.add('on');who=c.t||p.who}
   else pv.classList.remove('on');

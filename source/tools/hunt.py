@@ -157,11 +157,33 @@ async def main():
             # sheets and the menu
             for m in ['set','rep']:
                 await pg.evaluate(f"document.querySelector('#menu [data-m={m}]').click()");await pg.wait_for_timeout(1100);await chk('sheet '+m,'sheet');await shot('sheet_'+m)
+                if m=='rep':
+                    # Reports' categories: a row grows into a page that exactly covers the sheet; ‹ shrinks it back; the sheet scrolls again
+                    F=await pg.evaluate("""(async()=>{const F=[],rep=document.getElementById('rep'),G=__t.GROW,w=ms=>new Promise(r=>setTimeout(r,ms));
+                      const g=document.querySelector('#rCat .gr');if(!g)return F;g.click();await w(900);
+                      const p=G.top(rep);if(!p){F.push('no page after tapping '+g.innerText.split('\\n')[0]);return F}
+                      const a=p.getBoundingClientRect(),b=rep.getBoundingClientRect();
+                      if(Math.abs(a.top-b.top)>3||Math.abs(a.height-rep.clientHeight)>3||Math.abs(a.width-rep.clientWidth)>3)F.push(`page ${a.top|0}/${a.height|0}x${a.width|0} vs sheet ${b.top|0}/${rep.clientHeight}x${rep.clientWidth}`);
+                      const n=p.querySelector('.gr');if(n){n.click();await w(900);if(G.depth(rep)!==2)F.push('second level did not open')}
+                      for(let i=0;i<3&&G.depth(rep);i++){G.top(rep).querySelector('.gpb').click();await w(900)}
+                      if(G.depth(rep))F.push('pages left open: '+G.depth(rep));if(rep.classList.contains('grown')||getComputedStyle(rep).overflowY==='hidden')F.push('sheet left unable to scroll');
+                      return F})()""")
+                    fails.extend('[report pages] '+x for x in F)
                 await pg.evaluate("__t.closeSheet(true)");await pg.wait_for_timeout(800);await chk('closed '+m,'dial')
             await pg.evaluate(f"(()=>{{__pt('pointerdown',71,{w/2},{gy},'#gest');__pt('pointerup',71,{w/2},{gy},'#gest');__pt('pointerdown',72,{w/2},{gy},'#gest');__pt('pointerup',72,{w/2},{gy},'#gest')}})()");await pg.wait_for_timeout(1200)
             ok=await pg.evaluate("(()=>{const r=[...document.querySelectorAll('.row')].find(e=>e.getBoundingClientRect().height>0);if(!r)return false;r.click();return true})()")
             if ok:
-                await pg.wait_for_timeout(1100);await chk('edit','sheet');await shot('edit');await pg.evaluate("__t.closeSheet(true)");await pg.wait_for_timeout(800);await chk('closed edit','dial')
+                await pg.wait_for_timeout(1100);await chk('edit','sheet');await shot('edit')
+                # choosing a category by going inside: Category › a group › a category; the pages close into the row
+                F=await pg.evaluate("""(async()=>{const F=[],sh=document.getElementById('sheet'),G=__t.GROW,w=ms=>new Promise(r=>setTimeout(r,ms));
+                  const row=document.querySelector('#eC .cpk');if(!row){F.push('no category row');return F}row.click();await w(900);
+                  if(G.depth(sh)!==1){F.push('chooser did not open');return F}
+                  const grp=[...G.top(sh).querySelectorAll('.pr')].find(b=>b.querySelector('u')&&b.dataset.gk!=='pg:give');grp.click();await w(900);
+                  if(G.depth(sh)!==2)F.push('group did not open');const pick=G.top(sh).querySelector('.pr');const want=pick.dataset.gk.slice(3);pick.click();await w(1200);
+                  if(G.depth(sh))F.push('chooser left open');if(sh.classList.contains('grown'))F.push('edit sheet left unable to scroll');
+                  if(__t.ed&&__t.ed.cat!==want)F.push('chose '+want+' but the entry has '+(__t.ed&&__t.ed.cat));return F})()""")
+                fails.extend('[edit chooser] '+x for x in F)
+                await pg.evaluate("__t.closeSheet(true)");await pg.wait_for_timeout(800);await chk('closed edit','dial')
             else:fails.append('[edit] no visible entry row to tap — '+str(await pg.evaluate("({pos:__t.pos,level:__t.level,rows:document.querySelectorAll('.row').length,data:__t.rows.length,today:__t.rows.filter(r=>r.d===new Date().toISOString().slice(0,10)).length,face:__t.filt})")))
             # turned sideways and back
             await pg.set_viewport_size({'width':h,'height':w});await pg.wait_for_timeout(1300);await shot('landscape')

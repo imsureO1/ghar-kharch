@@ -9,7 +9,13 @@ function saveNow(){const a=ls.set('gk_rows',[...ALL.values()]),b=ls.set('gk_out'
 function saveSoon(){clearTimeout(mergeT);mergeT=setTimeout(saveNow,250)}
 const norm=(id,o)=>{let c=String(o.cat||'other');if(c==='tMummy')c='t:mummy';if(c==='tDidi')c='t:didi';
   return{id,amt:+o.amt||0,cat:c,who:memId(o.who),by:memId(o.by),mode:String(o.mode||''),d:String(o.d||''),note:String(o.note||''),text:String(o.text||''),ts:+o.ts||0}};
-function refreshRows(){rows=[...ALL.values()].filter(r=>!r.del).map(r=>norm(r.id,r));TOT=null}
+function refreshRows(){rows=[...ALL.values()].filter(r=>!r.del).map(r=>norm(r.id,r));TOT=null;tollFix()}
+/* FASTag, toll and parking now have their own category (Travel › Toll & FASTag): entries the app had put under Vehicle move
+   there by themselves — unless someone moved them back by hand (then the learned words keep them in Vehicle) */
+let tollT=0;
+function tollFix(){clearTimeout(tollT);tollT=setTimeout(()=>{try{
+  const L=[...ALL.values()].filter(r=>!r.del&&r.cat==='vehicle'&&classify([r.text,r.note].filter(Boolean).join(' ')).cat==='toll');if(!L.length)return;
+  L.forEach(r=>{ALL.set(r.id,{...r,cat:'toll',v:(r.v||0)+1});OUT.add(r.id)});saveNow();loadLocal();SYNC.soon()}catch(e){}},1500)}
 function loadLocal(){refreshRows();render();drawArc();drawSet()}
 function redraw(){refreshRows();render();drawArc();drawSet();if(openS&&openS.id==='rep')calcRep(false)}
 async function put(id,o){const prev=ALL.get(id);

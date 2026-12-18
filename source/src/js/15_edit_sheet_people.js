@@ -3,8 +3,8 @@ let ed=null,edCat0=null;
 function chips(el,list,val,key,ico){el.innerHTML=list.map(x=>`<button type="button" class="${x[key]===val?'on':''}${ico?' ich':''}" data-v="${esc(x[key])}"${ico?` style="--c:${x.c}"`:''}>${ico?`<i>${svgI(x.i||'tag',15)}</i>`:''}${esc(x.n)}</button>`).join('')}
 function openEd(r,el){ed={...r};edCat0=r.cat;$('eA').value=r.amt;$('eD').value=r.d;$('eN').value=r.note||'';
   $('eBy').textContent=(r.by?'Written by '+mName(r.by):'')+(r.text?' · said “'+r.text+'”':'');drawEd();openSheet('sheet',el)}
-function drawEd(){const all=[...cats(),...M().map(m=>({k:'t:'+m.id,n:'Given to '+m.n,c:m.c,i:'give'}))];chips($('eC'),all,ed.cat,'k',1);chips($('eW'),M().map(m=>({k:m.id,n:m.n})),ed.who,'k');chips($('eM'),MODES,ed.mode,'n')}
-$('eC').onclick=e=>{const b=e.target.closest('[data-v]');if(b){ed.cat=b.dataset.v;drawEd()}};
+function drawEd(){$('eC').innerHTML=pickRow(ed.cat);chips($('eW'),M().map(m=>({k:m.id,n:m.n})),ed.who,'k');chips($('eM'),MODES,ed.mode,'n')}
+$('eC').onclick=e=>{const b=e.target.closest('.cpk');if(b&&ed)GROW.open($('sheet'),b,pickPage(''))};   // the category: tap and go inside (Group › Category)
 $('eW').onclick=e=>{const b=e.target.closest('[data-v]');if(b){ed.who=b.dataset.v;drawEd()}};
 $('eM').onclick=e=>{const b=e.target.closest('[data-v]');if(b){ed.mode=b.dataset.v;drawEd()}};
 $('ok').onclick=async()=>{if(!ed)return;const a=parseFloat($('eA').value);if(!(a>0)){$('eA').focus();return}

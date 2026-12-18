@@ -29,7 +29,8 @@ async function submit(raw){
   $('q').value='';syncBtn();preview();lastId=id;undoFn=null;mode=p.mode;ls.set('hx_mode',mode);jelly($('go'),1.4);haptic();
   fly(inr(o.amt),c.c,fromEl,toEl,pan=>{AU.soft();haptic();Earth.pulse();jelly($('total'),1)});
   newId=id;
-  try{await put(id,o);toast(inr(o.amt)+' · '+c.n,[mName(o.who)+(tr?' → '+mName(tr):''),o.mode].join(' · '),true)}
+  const it=tr?null:itemOf(raw,o.cat);
+  try{await put(id,o);toast(inr(o.amt)+' · '+c.n,[it?it.kind||it.item:'',mName(o.who)+(tr?' → '+mName(tr):''),o.mode].filter(Boolean).join(' · '),true)}
   catch(e){toast('Could not save',e&&e.code==='quota_exceeded'?'Storage is full':'Please try again');return}
 }
 $('undo').onclick=async()=>{if(actFn){const f=actFn;actFn=null;$('toast').classList.remove('on');try{await f()}catch(e){}return}if(undoFn){const f=undoFn;undoFn=null;$('toast').classList.remove('on');try{await f()}catch(e){}return}if(lastId){const id=lastId;lastId=null;$('toast').classList.remove('on');try{await drop(id);AU.low()}catch(e){}}};

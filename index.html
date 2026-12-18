@@ -716,6 +716,47 @@ html.fullh,html.fullh body{height:var(--fullh)!important}
 .go.knob svg{transform:scale(.9);transition:transform .14s ease-out}
 /* the note after a save never covers the typing box (a short phone: it comes up just below it) */
 html.tlow .toast{top:var(--tt);bottom:auto}
+/* v17 · drill-down: a tapped row grows into its own page over the sheet (Reports' categories; choosing a category in Edit).
+   The page is opaque glass with the sheet's own corners; its title sits where the row's name was and rises to the top. */
+.sheet.grown{overflow:hidden!important}
+.sheet>.gp{position:absolute;left:0;right:0;z-index:30;display:flex;flex-direction:column;border-radius:38px;overflow:hidden;
+  background:linear-gradient(180deg,#323236,#18181b);box-shadow:inset 0 .5px 0 rgba(255,255,255,.18);
+  will-change:clip-path,transform;transform-origin:50% 0;touch-action:pan-y}
+.gph{display:flex;align-items:center;gap:10px;padding:14px 20px 12px 12px;flex:none;position:relative;z-index:1}
+.gpb{width:38px;height:38px;border-radius:19px;border:0;display:grid;place-items:center;color:var(--ink);background:rgba(255,255,255,.09);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.14);flex:none;cursor:pointer;padding:0 2px 0 0}
+.gpb:active{background:rgba(255,255,255,.18)}
+.gpt{flex:1;min-width:0}
+.gpt small{display:block;font-size:12px;color:var(--mute);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:1px}
+.gpt b{display:block;font-size:21px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gpa{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gpl{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 8px 28px}
+.gps{font-size:13px;color:var(--mute);margin:2px 12px 10px}
+.gpe .row+.row::before{left:62px}
+/* rows that open a page: the same row, a chevron at the end */
+.rl .r1.gr{grid-template-columns:minmax(0,1fr) auto 2.5em 9px;grid-template-areas:"n a p c" "m m m c";row-gap:8px;column-gap:8px;padding:12px 14px 13px 16px;
+  width:100%;border:0;background:none;color:inherit;font:inherit;font-size:15.5px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rl .r1.gr>span{grid-area:n;font-weight:550}.rl .r1.gr>b{grid-area:a}.rl .r1.gr>em{grid-area:p}.rl .r1.gr>u{grid-area:c}
+.rl .r1.gr>.mb{grid-area:m;height:5px}
+.rl .r1.gr:active{background:rgba(255,255,255,.06)}
+.r1.gr u,.cpk u,.pr u{text-decoration:none;color:rgba(235,235,245,.35);display:grid;place-items:center}
+/* Edit: the category as one row; and the rows of the chooser */
+#eC{padding:0}
+.cpk,.pr{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:11px 16px;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}
+.cpk:active,.pr:active{background:rgba(255,255,255,.06)}
+.cpi{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none;background:rgba(255,255,255,.1)!important}
+.cpt,.prt{flex:1;min-width:0}
+.cpt small,.prt small{display:block;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpt b,.prt b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpt small{margin-bottom:1px}
+.pr+.pr::before{content:"";position:absolute;top:0;left:60px;right:16px;height:1px;background:var(--sep)}
+.pr.on .prt b{color:#fff}
+.prk{font-style:normal;font-weight:700;color:#fff;font-size:16px}
+.prl{margin-top:2px}
+/* a sheet scrolls, and its glass rim (drawn by ::after / ::before, sized to the box) scrolled away with the content and hung
+   across the list as a stray outline. Sheets draw their rim with shadows, which stay on the box. */
+.sheet.glass::after,.sheet.glass::before{display:none!important}
+.sheet.glass{box-shadow:inset 0 0 0 .5px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.22),0 30px 70px -20px rgba(0,0,0,.85)}
 </style>
 </head>
 <body>
@@ -770,7 +811,7 @@ html.tlow .toast{top:var(--tt);bottom:auto}
     <div class="fl"><label for="eD">Date</label><input id="eD" type="date"></div>
     <div class="fl"><label for="eN">Note</label><input id="eN" placeholder="Optional" maxlength="80"></div>
   </div>
-  <div class="cap">Category</div><div class="box ch" id="eC"></div>
+  <div class="cap">Category</div><div class="box" id="eC"></div>
   <div class="cap">Paid by</div><div class="box ch" id="eW"></div>
   <div class="cap">Paid with</div><div class="box ch" id="eM"></div>
   <p class="foot" id="eBy"></p>
@@ -879,7 +920,7 @@ html.tlow .toast{top:var(--tt);bottom:auto}
 <script>
 {
 /* Ghar Kharcha · Home Expenses — family expense recorder (offline-first PWA) */
-const APPV='1.0 · 2026.12.08-0841';
+const APPV='1.0 · 2026.12.18-1203';
 /* ================= constants ================= */
 const PAL=['#0a84ff','#ff375f','#30d158','#bf5af2','#ff9f0a','#64d2ff','#5e5ce6','#ffd60a','#ac8e68','#ff6b22'];
 const ALIAS={papa:['papa','dad','father','pitaji','पापा'],mummy:['mummy','mumma','mom','mother','maa','मम्मी'],me:['myself','i paid','maine','mene','मैंने'],didi:['didi','sister','दीदी']};
@@ -909,7 +950,7 @@ const SPRING='cubic-bezier(.34,1.45,.55,1)';
 /* Category icons: Lucide (https://lucide.dev), ISC License, Copyright (c) 2026 Lucide Icons and Contributors.
    Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted,
    provided that the above copyright notice and this permission notice appear in all copies. */
-const ICON={"milk":"<path d=\"M8 2h8\"/><path d=\"M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2\"/><path d=\"M7 15a6.472 6.472 0 0 1 5 0 6.47 6.47 0 0 0 5 0\"/>","grocery":"<path d=\"m15 11-1 9\"/><path d=\"m19 11-4-7\"/><path d=\"M2 11h20\"/><path d=\"m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4\"/><path d=\"M4.5 15.5h15\"/><path d=\"m5 11 4-7\"/><path d=\"m9 11 1 9\"/>","veg":"<path d=\"M15 16a1 1 0 0 0-7-7q-4 4-5.987 12.385a.5.5 0 0 0 .602.602Q11 20 15 16l-3-3\"/><path d=\"M15 9q4 4 7 0-3-4-7 0 4-4 0-7-4 3 0 7\"/><path d=\"m8 15-2.58-2.58\"/>","food":"<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\"/><path d=\"M7 2v20\"/><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\"/>","power":"<path d=\"M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z\"/>","gas":"<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\"/>","fuel":"<path d=\"M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0v-6.998a2 2 0 0 0-.59-1.42L18 5\"/><path d=\"M14 21V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v16\"/><path d=\"M2 21h13\"/><path d=\"M3 9h11\"/>","water":"<path d=\"M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z\"/><path d=\"M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97\"/>","mobile":"<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>","med":"<path d=\"m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z\"/><path d=\"m8.5 8.5 7 7\"/>","edu":"<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>","clothes":"<path d=\"M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z\"/>","home":"<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z\"/>","rent":"<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\"/><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","maid":"<path d=\"M11 12h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 14\"/><path d=\"m7 18 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9\"/><path d=\"m2 13 6 6\"/>","travel":"<path d=\"M8 6v6\"/><path d=\"M15 6v6\"/><path d=\"M2 12h19.6\"/><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><path d=\"M9 18h5\"/><circle cx=\"16\" cy=\"18\" r=\"2\"/>","vehicle":"<path d=\"m18 14-1-3\"/><path d=\"m3 9 6 2a2 2 0 0 1 2-2h2a2 2 0 0 1 1.99 1.81\"/><path d=\"M8 17h3a1 1 0 0 0 1-1 6 6 0 0 1 6-6 1 1 0 0 0 1-1v-.75A5 5 0 0 0 17 5\"/><circle cx=\"19\" cy=\"17\" r=\"3\"/><circle cx=\"5\" cy=\"17\" r=\"3\"/>","emi":"<path d=\"M10 18v-7\"/><path d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\"/><path d=\"M14 18v-7\"/><path d=\"M18 18v-7\"/><path d=\"M3 22h18\"/><path d=\"M6 18v-7\"/>","save":"<path d=\"M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z\"/><path d=\"M16 10h.01\"/><path d=\"M2 8v1a2 2 0 0 0 2 2h1\"/>","insure":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>","fun":"<path d=\"m12.296 3.464 3.02 3.956\"/><path d=\"M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z\"/><path d=\"M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/><path d=\"m6.18 5.276 3.1 3.899\"/>","gift":"<path d=\"M12 7v14\"/><path d=\"M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\"/><path d=\"M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5\"/><rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\"/>","puja":"<path d=\"M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16\"/><path d=\"m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95\"/><path d=\"m2 15 6 6\"/><path d=\"m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91\"/>","care":"<circle cx=\"6\" cy=\"6\" r=\"3\"/><path d=\"M8.12 8.12 12 12\"/><path d=\"M20 4 8.12 15.88\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><path d=\"M14.8 14.8 20 20\"/>","shop":"<path d=\"M16 10a4 4 0 0 1-8 0\"/><path d=\"M3.103 6.034h17.794\"/><path d=\"M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z\"/>","other":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M17 12h.01\"/><path d=\"M12 12h.01\"/><path d=\"M7 12h.01\"/>","give":"<path d=\"M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17\"/><path d=\"m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9\"/><path d=\"m2 16 6 6\"/><circle cx=\"16\" cy=\"9\" r=\"2.9\"/><circle cx=\"6\" cy=\"5\" r=\"3\"/>","tag":"<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>"};
+const ICON={"toll":"<path d=\"M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z\"/><path d=\"M13 5v2\"/><path d=\"M13 17v2\"/><path d=\"M13 11v2\"/>","milk":"<path d=\"M8 2h8\"/><path d=\"M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2\"/><path d=\"M7 15a6.472 6.472 0 0 1 5 0 6.47 6.47 0 0 0 5 0\"/>","grocery":"<path d=\"m15 11-1 9\"/><path d=\"m19 11-4-7\"/><path d=\"M2 11h20\"/><path d=\"m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4\"/><path d=\"M4.5 15.5h15\"/><path d=\"m5 11 4-7\"/><path d=\"m9 11 1 9\"/>","veg":"<path d=\"M15 16a1 1 0 0 0-7-7q-4 4-5.987 12.385a.5.5 0 0 0 .602.602Q11 20 15 16l-3-3\"/><path d=\"M15 9q4 4 7 0-3-4-7 0 4-4 0-7-4 3 0 7\"/><path d=\"m8 15-2.58-2.58\"/>","food":"<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\"/><path d=\"M7 2v20\"/><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\"/>","power":"<path d=\"M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z\"/>","gas":"<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\"/>","fuel":"<path d=\"M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0v-6.998a2 2 0 0 0-.59-1.42L18 5\"/><path d=\"M14 21V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v16\"/><path d=\"M2 21h13\"/><path d=\"M3 9h11\"/>","water":"<path d=\"M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z\"/><path d=\"M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97\"/>","mobile":"<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>","med":"<path d=\"m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z\"/><path d=\"m8.5 8.5 7 7\"/>","edu":"<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>","clothes":"<path d=\"M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z\"/>","home":"<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z\"/>","rent":"<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\"/><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","maid":"<path d=\"M11 12h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 14\"/><path d=\"m7 18 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9\"/><path d=\"m2 13 6 6\"/>","travel":"<path d=\"M8 6v6\"/><path d=\"M15 6v6\"/><path d=\"M2 12h19.6\"/><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><path d=\"M9 18h5\"/><circle cx=\"16\" cy=\"18\" r=\"2\"/>","vehicle":"<path d=\"m18 14-1-3\"/><path d=\"m3 9 6 2a2 2 0 0 1 2-2h2a2 2 0 0 1 1.99 1.81\"/><path d=\"M8 17h3a1 1 0 0 0 1-1 6 6 0 0 1 6-6 1 1 0 0 0 1-1v-.75A5 5 0 0 0 17 5\"/><circle cx=\"19\" cy=\"17\" r=\"3\"/><circle cx=\"5\" cy=\"17\" r=\"3\"/>","emi":"<path d=\"M10 18v-7\"/><path d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\"/><path d=\"M14 18v-7\"/><path d=\"M18 18v-7\"/><path d=\"M3 22h18\"/><path d=\"M6 18v-7\"/>","save":"<path d=\"M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z\"/><path d=\"M16 10h.01\"/><path d=\"M2 8v1a2 2 0 0 0 2 2h1\"/>","insure":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>","fun":"<path d=\"m12.296 3.464 3.02 3.956\"/><path d=\"M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z\"/><path d=\"M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/><path d=\"m6.18 5.276 3.1 3.899\"/>","gift":"<path d=\"M12 7v14\"/><path d=\"M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\"/><path d=\"M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5\"/><rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\"/>","puja":"<path d=\"M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16\"/><path d=\"m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95\"/><path d=\"m2 15 6 6\"/><path d=\"m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91\"/>","care":"<circle cx=\"6\" cy=\"6\" r=\"3\"/><path d=\"M8.12 8.12 12 12\"/><path d=\"M20 4 8.12 15.88\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><path d=\"M14.8 14.8 20 20\"/>","shop":"<path d=\"M16 10a4 4 0 0 1-8 0\"/><path d=\"M3.103 6.034h17.794\"/><path d=\"M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z\"/>","other":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M17 12h.01\"/><path d=\"M12 12h.01\"/><path d=\"M7 12h.01\"/>","give":"<path d=\"M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17\"/><path d=\"m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9\"/><path d=\"m2 16 6 6\"/><circle cx=\"16\" cy=\"9\" r=\"2.9\"/><circle cx=\"6\" cy=\"5\" r=\"3\"/>","tag":"<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>"};
 /* each category: key · name · colour · icon · words ('|' separated; '~' = a weak, generic word; spaces = a phrase).
    Hindi in Devanagari is folded to Roman sounds before matching, so "दूध", "doodh" and "dudh" are the same word. */
 const LIB=[
@@ -926,10 +967,11 @@ const LIB=[
 ['edu','Education','#5e5ce6','edu','school|school fees|school fee|schools|~fees|~fee|~fess|tuition|tution|tuition fees|tution fees|coaching|coaching fees|~class|classes|college|college fees|university|admission|admission fees|exam|exam fees|exam form|~form|form fees|books|book|kitaab|kitab|kitabe|kitaben|notebook|notebooks|copy|copies|~register|stationery|stationary|pen|pens|pencil|eraser|sharpener|geometry box|school bag|uniform|school uniform|school dress|school van|van fees|van wala|bus fees|school bus|~project|project file|practical file|chart paper|library|course|online course|byjus|unacademy|physics wallah|udemy|vedantu|hostel fees|~hostel|board exam|cbse|mp board|jiwaji|mlb college|neet|jee|upsc|fees bhari|स्कूल|फीस|किताब|किताबें|कॉपी|ट्यूशन|कोचिंग|कॉलेज|परीक्षा|यूनिफॉर्म'],
 ['clothes','Clothes & Shoes','#bf5af2','clothes','clothes|cloth|clothing|kapde|kapda|kapra|kapre|kapdey|dress|dresses|shirt|shirts|tshirt|t shirt|jeans|pant|pants|trouser|trousers|kurta|kurti|kurtis|saree|sari|sarees|suit|salwar|salwar suit|lehenga|lehnga|dupatta|chunni|jacket|sweater|swetar|sweatshirt|hoodie|coat|blazer|shawl|innerwear|baniyan|banyan|vest|undergarments|underwear|socks|moje|moze|jurabe|shoes|shoe|joote|joota|juta|jootey|chappal|chappals|sandal|sandals|slipper|slippers|heels|sneakers|boots|myntra|ajio|max fashion|pantaloons|westside|zudio|reliance trends|v mart|vmart|bata|relaxo|khadims|liberty shoes|puma|nike|adidas|woodland|campus shoes|darzi|darji|tailor|silai|stitching|alteration|raymond|siyaram|kapde ki dukan|कपड़े|कपडे|कपड़ा|जूते|जूता|चप्पल|साड़ी|कुर्ता|शर्ट|जींस|दर्जी|सिलाई'],
 ['rent','Rent','#ac8e68','rent','rent|kiraya|kiraaya|kiraye|kiraya diya|house rent|room rent|room ka kiraya|makan kiraya|makaan kiraya|ghar ka kiraya|flat rent|pg|pg rent|paying guest|hostel rent|landlord|makan malik|makaan maalik|rent advance|advance rent|security deposit|maintenance|society maintenance|maintenance charge|~society|lease|shop rent|dukan ka kiraya|godown rent|किराया|मकान किराया|घर का किराया'],
-['home','Home & Repairs','#98989d','home','repair|repairing|~mistri|mistry|plumber|plumbar|nal wala|electrician|electrishian|bijli mistri|carpenter|badhai|barhai|painter|paint|painting|putty|cement|sand|bricks|eent|construction|renovation|furniture|sofa|bed|mattress|gadda|almari|almirah|wardrobe|table|chair|kursi|stool|curtain|curtains|parda|parde|bedsheet|chadar|chaddar|blanket|kambal|razai|rajai|pillow|takiya|cushion|carpet|dari|utensils|bartan|bartan set|~steel|cooker|pressure cooker|kadai|kadhai|tawa|mixer|mixie|grinder|juicer|gas stove|chulha|induction|fridge|refrigerator|washing machine|tv|television|led tv|ac|cooler|fan|pankha|ceiling fan|geyser|heater|room heater|~iron|bulb|led bulb|tubelight|tube light|~light|wire|wiring|switch|socket|extension board|inverter|inverter battery|ups|~ro|ro service|water purifier|aquaguard|kent ro|ac service|cooler repair|fan repair|~motor|water motor|motor pump|pump repair|water tank|tank saaf|pest control|termite|deemak|lock|tala|taala|~key|chabi|chaabi|duplicate key|hardware|tools|nails|screw|pipe|tap|nal|tonti|sink|tiles|marble|~glass|kaanch|shisha|gas pipe|chimney|home decor|decor|plants|gamla|gamle|~pot|vase|deewar ghadi|wall clock|photo frame|mosquito net|machhardani|bucket|balti|appliances|घर|मरम्मत|रिपेयर|प्लंबर|बिजली मिस्त्री|मिस्त्री|फर्नीचर|पलंग|गद्दा|बर्तन|कूलर|पंखा|फ्रिज|बल्ब|पेंट|ताला'],
+['home','Repairs & Home Goods','#98989d','home','repair|repairing|~mistri|mistry|plumber|plumbar|nal wala|electrician|electrishian|bijli mistri|carpenter|badhai|barhai|painter|paint|painting|putty|cement|sand|bricks|eent|construction|renovation|furniture|sofa|bed|mattress|gadda|almari|almirah|wardrobe|table|chair|kursi|stool|curtain|curtains|parda|parde|bedsheet|chadar|chaddar|blanket|kambal|razai|rajai|pillow|takiya|cushion|carpet|dari|utensils|bartan|bartan set|~steel|cooker|pressure cooker|kadai|kadhai|tawa|mixer|mixie|grinder|juicer|gas stove|chulha|induction|fridge|refrigerator|washing machine|tv|television|led tv|ac|cooler|fan|pankha|ceiling fan|geyser|heater|room heater|~iron|bulb|led bulb|tubelight|tube light|~light|wire|wiring|switch|socket|extension board|inverter|inverter battery|ups|~ro|ro service|water purifier|aquaguard|kent ro|ac service|cooler repair|fan repair|~motor|water motor|motor pump|pump repair|water tank|tank saaf|pest control|termite|deemak|lock|tala|taala|~key|chabi|chaabi|duplicate key|hardware|tools|nails|screw|pipe|tap|nal|tonti|sink|tiles|marble|~glass|kaanch|shisha|gas pipe|chimney|home decor|decor|plants|gamla|gamle|~pot|vase|deewar ghadi|wall clock|photo frame|mosquito net|machhardani|bucket|balti|appliances|घर|मरम्मत|रिपेयर|प्लंबर|बिजली मिस्त्री|मिस्त्री|फर्नीचर|पलंग|गद्दा|बर्तन|कूलर|पंखा|फ्रिज|बल्ब|पेंट|ताला'],
 ['maid','Household Help','#c69c6d','maid','maid|bai|baai|bai ji|kaamwali|kaam wali|kamwali|kaamwali bai|kaam wali bai|bartan wali|bartanwali|jhadu pocha|jhaadu pocha|safai wali|safaiwali|~safai|cleaning|cleaner|house help|househelp|~helper|~salary|~tankhwah|~tankhah|~pagar|cook|khana banane wali|khana wali|rasoiya|maharaj|dhobi|dhobi wala|laundry|dry clean|dryclean|dry cleaning|istri|istri wala|press wala|presswala|ironing|kapde press|~press|driver|driver salary|driver ki salary|mali|maali|gardener|chowkidar|chaukidar|watchman|~guard|security guard|kachra|kachre wala|kachra gadi|garbage|garbage collection|sweeper|jamadar|nanny|aaya|ayah|servant|naukar|naukrani|caretaker|बाई|कामवाली|काम वाली|बर्तन वाली|धोबी|प्रेस|इस्त्री|ड्राइवर|माली|चौकीदार|कचरा|सफाई'],
-['travel','Travel & Transport','#00c7be','travel','auto|auto wala|autowala|auto rickshaw|autorickshaw|rickshaw|riksha|rikshaw|e rickshaw|erickshaw|tempo|vikram|tuktuk|cab|taxi|ola|uber|rapido|bus|bus ticket|bus ka kiraya|bus fare|volvo|train|train ticket|railway|rail|irctc|tatkal|~ticket|~tikat|flight|flight ticket|air ticket|airport|indigo|air india|spicejet|akasa|vistara|metro|metro card|travel|travelling|yatra|safar|trip|tour|tour package|hotel booking|hotel room|hotel stay|room booking|oyo|makemytrip|make my trip|mmt|goibibo|cleartrip|ixigo|redbus|red bus|abhibus|confirmtkt|airbnb|holiday|vacation|luggage|coolie|kuli|fare|~bhada|~bhaada|यात्रा|टिकट|ऑटो|रिक्शा|बस|ट्रेन|रेल|किराया बस|ओला|उबर|फ्लाइट|होटल बुकिंग'],
-['vehicle','Vehicle','#7c8aa5','vehicle','~bike|~car|~scooty|~scooter|~activa|~gaadi|~gadi|~motorcycle|bike service|car service|gaadi service|gadi service|scooty service|servicing|~service|puncture|panchar|punchar|puncher|tyre|tyres|tire|tube|battery|bike battery|car battery|engine oil|mobil oil|mobil|gear oil|servo|castrol|chain set|chain sprocket|brake|brake shoe|clutch|clutch plate|mechanic|mekanik|garage|workshop|car wash|bike wash|gaadi dhulai|denting|denting painting|spare part|spare parts|~parts|helmet|seat cover|mudguard|indicator|headlight|silencer|number plate|parking|parking fees|toll|toll tax|fastag|fastag recharge|challan|traffic challan|~fine|rto|driving licence|driving license|dl|rc|pollution|puc|pollution check|गाड़ी|गाडी|बाइक|स्कूटी|सर्विस|सर्विसिंग|पंचर|टायर|बैटरी|इंजन ऑयल|मैकेनिक|पार्किंग|टोल|चालान'],
+['travel','Transport & Trips','#00c7be','travel','auto|auto wala|autowala|auto rickshaw|autorickshaw|rickshaw|riksha|rikshaw|e rickshaw|erickshaw|tempo|vikram|tuktuk|cab|taxi|ola|uber|rapido|bus|bus ticket|bus ka kiraya|bus fare|volvo|train|train ticket|railway|rail|irctc|tatkal|~ticket|~tikat|flight|flight ticket|air ticket|airport|indigo|air india|spicejet|akasa|vistara|metro|metro card|travel|travelling|yatra|safar|trip|tour|tour package|hotel booking|hotel room|hotel stay|room booking|oyo|makemytrip|make my trip|mmt|goibibo|cleartrip|ixigo|redbus|red bus|abhibus|confirmtkt|airbnb|holiday|vacation|luggage|coolie|kuli|fare|~bhada|~bhaada|यात्रा|टिकट|ऑटो|रिक्शा|बस|ट्रेन|रेल|किराया बस|ओला|उबर|फ्लाइट|होटल बुकिंग'],
+['vehicle','Vehicle','#7c8aa5','vehicle','~bike|~car|~scooty|~scooter|~activa|~gaadi|~gadi|~motorcycle|bike service|car service|gaadi service|gadi service|scooty service|servicing|~service|puncture|panchar|punchar|puncher|tyre|tyres|tire|tube|battery|bike battery|car battery|engine oil|mobil oil|mobil|gear oil|servo|castrol|chain set|chain sprocket|brake|brake shoe|clutch|clutch plate|mechanic|mekanik|garage|workshop|car wash|bike wash|gaadi dhulai|denting|denting painting|spare part|spare parts|~parts|helmet|seat cover|mudguard|indicator|headlight|silencer|number plate|challan|traffic challan|~fine|rto|driving licence|driving license|dl|rc|pollution|puc|pollution check|गाड़ी|गाडी|बाइक|स्कूटी|सर्विस|सर्विसिंग|पंचर|टायर|बैटरी|इंजन ऑयल|मैकेनिक|चालान'],
+['toll','Toll & FASTag','#34c3a0','toll','fastag|fast tag|fastag recharge|fast tag recharge|tag recharge|fastag balance|fastag annual pass|annual pass|toll|toll tax|tolltax|toll plaza|toll naka|~naka|toll charge|toll fees|parking|parking fees|parking fee|parking charge|parking charges|parking ticket|pay and park|valet|फास्टैग|फास्ट टैग|टोल|टोल टैक्स|टोल प्लाजा|पार्किंग'],
 ['emi','Loans & EMI','#5b6ee1','emi','emi|emis|kist|kisht|kishat|qist|installment|instalment|loan|loan emi|home loan|car loan|bike loan|personal loan|education loan|gold loan|loan ki kist|credit card|credit card bill|card bill|cc bill|bajaj finance|bajaj finserv|bajaj emi|hdfc emi|sbi card|icici card|axis card|~interest|byaj|byaaj|sood|karza|karz|karja|~udhar|~udhaar|udhar chukaya|udhar wapas|repayment|mortgage|muthoot|manappuram|home credit|zestmoney|simpl|lazypay|किस्त|क़िस्त|लोन|ईएमआई|ब्याज|उधार|कर्ज़|कर्ज'],
 ['save','Savings','#e5b53b','save','sip|mutual fund|mutual funds|mf|fd|fixed deposit|rd|recurring deposit|ppf|nps|sukanya|sukanya samriddhi|post office|investment|invest|savings|saving|bachat|gold coin|sone ka sikka|digital gold|silver coin|chandi ka sikka|~shares|stock|stocks|zerodha|groww|upstox|angel one|kitty|kitty party|committee|commity|kameti|bc|bisi|gullak|piggy bank|बचत|एसआईपी|कमेटी|किटी|गुल्लक|निवेश'],
 ['insure','Insurance','#4a90e2','insure','insurance|insurence|bima|beema|lic|lic premium|lic ki kist|policy|~premium|health insurance|mediclaim|term plan|term insurance|life insurance|car insurance|bike insurance|vehicle insurance|gaadi ka insurance|star health|hdfc ergo|icici lombard|max life|sbi life|tata aia|bajaj allianz|niva bupa|care health|policybazaar|policy bazaar|acko|digit insurance|go digit|बीमा|एलआईसी|पॉलिसी|इंश्योरेंस'],
@@ -937,7 +979,7 @@ const LIB=[
 ['gift','Gifts & Festivals','#ff2d55','gift','gift|gifts|gifting|tohfa|tohfe|shagun|shagan|sagun|lifafa|lifaafa|envelope|neg|nek|neota|nyota|nyauta|shaadi|shadi|wedding|marriage|vivah|byah|byaah|sagai|engagement|roka|tilak|haldi function|mehndi function|reception|birthday|bday|happy birthday|anniversary|return gift|function|~program|~programme|mundan|griha pravesh|grah pravesh|grih pravesh|naamkaran|namkaran|chhathi|barsi|terahvi|tehravi|terahi|bhoj|dawat|daawat|flower|flowers|phool|bouquet|buke|guldasta|greeting card|rakhi|raksha bandhan|bhai dooj|karwa chauth|diwali|deepawali|holi|eid|christmas|navratri|durga puja|ganesh chaturthi|festival|tyohar|tyohaar|crackers|patakhe|pataka|fataka|rangoli|decoration|sajavat|sajawat|jhalar|तोहफा|तोहफ़ा|गिफ्ट|शगुन|शादी|सगाई|जन्मदिन|बर्थडे|त्योहार|दिवाली|होली|राखी|पटाखे|फूल|लिफाफा|न्योता'],
 ['puja','Puja & Donation','#f5a623','puja','puja|pooja|poojan|pujan|puja samagri|samagri|mandir|temple|prasad|prashad|prasadam|bhog|chadhava|chadava|chadhawa|daan|dan|donation|donate|chanda|chandaa|dakshina|pandit|pandit ji|panditji|purohit|guruji|havan|hawan|yagya|yagna|katha|satyanarayan|satyanarayan katha|~path|sundarkand|akhand path|jagran|jagrata|bhandara|langar|gurudwara|gurdwara|masjid|mosque|dargah|church|zakat|sadqa|gau seva|gaushala|goshala|agarbatti|dhoop|dhoopbatti|deepak|kapoor|camphor|roli|moli|mauli|kalava|janeu|kalash|murti|idol|ganga jal|gangajal|tirth|teerth|darshan|ujjain|mahakal|vrindavan|mathura|vaishno devi|tirupati|shirdi|kedarnath|badrinath|haridwar|rishikesh|kashi|varanasi|ayodhya|omkareshwar|datia|pitambara|achaleshwar|पूजा|मंदिर|प्रसाद|दान|चंदा|पंडित|हवन|कथा|अगरबत्ती|धूप|भंडारा|दक्षिणा'],
 ['care','Personal Care','#63e6be','care','salon|saloon|parlour|parlor|beauty parlour|beauty parlor|beauty|haircut|hair cut|hair cutting|~cutting|baal|baal katwaye|baal kataye|baal katwaye|shaving|shave|dadhi|beard|trimmer|naai|nai ki dukan|barber|facial|waxing|threading|eyebrow|eyebrows|bleach|makeup|make up|cosmetics|cosmetic|lipstick|kajal|eyeliner|nail polish|nailpaint|mehndi|mehendi|spa|massage|malish|maalish|cream|face cream|fair and lovely|glow and lovely|ponds|nivea|vaseline|face wash|facewash|lotion|body lotion|sunscreen|perfume|deo|deodorant|body spray|fogg|axe|hair oil|parachute|navratna|bajaj almond|hair colour|hair color|hair dye|~dye|shampoo|conditioner|head and shoulders|clinic plus|sunsilk|pantene|razor|gillette|blade|comb|kanghi|gym|gym fees|gym membership|yoga|yoga class|zumba|fitness|protein|whey|supplement|supplements|lakme|nykaa|mamaearth|plum|~himalaya|biotique|purplle|सैलून|पार्लर|ब्यूटी पार्लर|बाल|बाल कटवाए|शेविंग|क्रीम|शैम्पू|मेहंदी|जिम|योग'],
-['shop','Shopping','#ff6ec7','shop','shopping|shoping|amazon|amazon order|flipkart|meesho|snapdeal|tata cliq|croma|reliance digital|vijay sales|online order|online shopping|order kiya|~order|parcel|courier|delivery charge|delivery charges|~cod|electronics|gadget|gadgets|new phone|new mobile|mobile phone|mobile kharida|phone kharida|iphone|samsung|oneplus|redmi|xiaomi|vivo|oppo|realme|poco|nokia|motorola|laptop|computer|ipad|earphones|earphone|earbuds|headphones|headphone|airpods|~boat|neckband|charger|charging cable|data cable|power bank|powerbank|speaker|smartwatch|smart watch|watch|ghadi|wrist watch|bag|bags|handbag|purse|wallet|belt|sunglasses|goggles|jewellery|jewelry|jewellry|gehne|gahne|zevar|~ring|anguthi|earrings|jhumke|payal|bichhiya|mangalsutra|necklace|bracelet|bangles|choodi|chudi|toys|toy|khilona|khilone|cycle|bicycle|gift card|keychain|umbrella|chhata|chhatri|suitcase|trolley bag|खरीदारी|शॉपिंग|अमेज़न|अमेजन|फ्लिपकार्ट|घड़ी|बैग|गहने|खिलौना|खिलौने|चार्जर|लैपटॉप|छाता'],
+['shop','General Shopping','#ff6ec7','shop','shopping|shoping|amazon|amazon order|flipkart|meesho|snapdeal|tata cliq|croma|reliance digital|vijay sales|online order|online shopping|order kiya|~order|parcel|courier|delivery charge|delivery charges|~cod|electronics|gadget|gadgets|new phone|new mobile|mobile phone|mobile kharida|phone kharida|iphone|samsung|oneplus|redmi|xiaomi|vivo|oppo|realme|poco|nokia|motorola|laptop|computer|ipad|earphones|earphone|earbuds|headphones|headphone|airpods|~boat|neckband|charger|charging cable|data cable|power bank|powerbank|speaker|smartwatch|smart watch|watch|ghadi|wrist watch|bag|bags|handbag|purse|wallet|belt|sunglasses|goggles|jewellery|jewelry|jewellry|gehne|gahne|zevar|~ring|anguthi|earrings|jhumke|payal|bichhiya|mangalsutra|necklace|bracelet|bangles|choodi|chudi|toys|toy|khilona|khilone|cycle|bicycle|gift card|keychain|umbrella|chhata|chhatri|suitcase|trolley bag|खरीदारी|शॉपिंग|अमेज़न|अमेजन|फ्लिपकार्ट|घड़ी|बैग|गहने|खिलौना|खिलौने|चार्जर|लैपटॉप|छाता'],
 ['other','Other','#636366','other','']];
 const BASE=LIB.map(([k,n,c,i])=>({k,n,c,i}));
 const svgI=(name,sz)=>`<svg width="${sz||20}" height="${sz||20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name]||ICON.tag}</svg>`;
@@ -980,12 +1022,13 @@ const STOP=new Set('ka ki ke ko ne se me mein main par pe aur and the for to of 
 let LEARN=new Map();
 function learnIdx(){LEARN=new Map();const L=(cfg&&cfg.learn)||{};Object.keys(L).forEach(k=>{const v=L[k];if(v&&v.c)LEARN.set(k,v.c)})}
 /* which category does this text belong to? scores every word and phrase; the user's own learned words count most */
-function classify(text,skip){const T=toks(text),P=T.map(phon),used=T.map(t=>/^\d/.test(t)||STOP.has(t)||(skip&&skip.has(t))),S={},hit={};
+function classify(text,skip){const T=toks(text),P=T.map(phon),used=T.map(t=>/^\d/.test(t)||STOP.has(t)||(skip&&skip.has(t))),taken=T.map(()=>false),S={},hit={};
   const add=(c,w,word)=>{S[c]=(S[c]||0)+w;(hit[c]=hit[c]||[]).push(word)};
-  T.forEach((t,i)=>{if(used[i])return;const c=LEARN.get(P[i])||LEARN.get(t);if(c){add(c,3,t);used[i]=true}});
+  T.forEach((t,i)=>{if(used[i])return;const c=LEARN.get(P[i])||LEARN.get(t);if(c){add(c,3,t);used[i]=taken[i]=true}});
+  /* phrases, longest first; a word already taken by a learned word or a longer phrase isn't counted again */
   for(const ph of PHR){const n=ph.t.length;for(let i=0;i+n<=T.length;i++){let ok=true;
-      for(let j=0;j<n;j++){const t=T[i+j];if(!(t===ph.t[j]||sing(t)===ph.t[j]||(ph.p[j].length>=3&&P[i+j]===ph.p[j]))){ok=false;break}}
-      if(ok){add(ph.c,ph.w,T.slice(i,i+n).join(' '));for(let j=0;j<n;j++)used[i+j]=true}}}
+      for(let j=0;j<n;j++){const t=T[i+j];if(taken[i+j]||!(t===ph.t[j]||sing(t)===ph.t[j]||(ph.p[j].length>=3&&P[i+j]===ph.p[j]))){ok=false;break}}
+      if(ok){add(ph.c,ph.w,T.slice(i,i+n).join(' '));for(let j=0;j<n;j++)used[i+j]=taken[i+j]=true}}}
   T.forEach((t,i)=>{if(used[i])return;const e=WX.get(t)||WX.get(sing(t))||(t.length>=4&&P[i].length>=4?WP.get(P[i]):null);
     if(e){e.forEach(x=>add(x.c,x.w,t));return}
     if(P[i].length>=5){const f=WF.find(([p])=>lev1(P[i],p));if(f)add(f[1],.6,t)}});
@@ -1004,6 +1047,857 @@ function wordAmount(T){let tot=0,cur=0,half=0,any=false,last=0;
     if(NUMM[t]&&any){const m=NUMM[t];if(m>last&&tot){tot=(tot+(cur||1))*m}else tot+=(cur||1)*m;last=m;cur=0;continue}
     if(any&&cur&&!/^(rs|rupees|rupaye|rupay|rupee|ka|ki|ke)$/.test(t)){break}}
   tot+=cur;return any&&tot>=10?tot:0}
+/* ================= items: what inside each category (level 3) and which kind of it (level 4) =================
+   One line per item, its kinds indented under it:   Item = word, word, phrase …   ·   "  Kind = word, …"
+   "#key" starts a category · an item written "~Name" is only used when nothing more exact is said (shops, apps)
+   · a word written "~word" is a weak hint for finding the category. An item's words include all its kinds' words.
+   Hindi in Devanagari folds to the same sounds as the Roman spelling, and spellings that sound alike match. */
+const ITEM_SRC=[];
+ITEM_SRC.push(`
+#milk
+Milk = milk, doodh, dudh, dhoodh, doodh wala, doodhwala, dudh wala, milkman, gwala, gawala, packet milk, milk packet, thaili, doodh ki thaili, monthly milk, doodh ka hisab, doodh ka bill, milk bill, दूध, दूधवाला, ग्वाला
+  Sanchi = sanchi, sanchi milk, sanchi doodh, सांची
+  Amul = amul, amul milk, amul taaza, amul gold, amul shakti, अमूल
+  Mother Dairy = mother dairy
+  Saras = saras, saras milk
+  Sudha = sudha, sudha milk
+  Parag = parag, parag milk
+  Nandini = nandini
+  Gyan = gyan, gyan dairy
+  Cow milk = cow milk, gaay ka doodh, gai ka doodh, gaye ka doodh, desi gaay, a2 milk, गाय का दूध
+  Buffalo milk = buffalo milk, bhains ka doodh, bhains ka dudh, bhens ka doodh, भैंस का दूध
+  Toned milk = toned, toned milk, double toned, slim milk, skimmed milk
+  Full cream = full cream, full cream milk, fcm
+Curd = dahi, curd, yogurt, yoghurt, yogourt, mishti doi, meetha dahi, dahi ka packet, दही
+  Amul = amul dahi, amul masti, masti dahi
+  Mother Dairy = mother dairy dahi
+  Greek yogurt = greek yogurt, epigamia, flavoured yogurt
+Paneer = paneer, panir, pneer, cottage cheese, malai paneer, पनीर
+  Amul = amul paneer
+  Mother Dairy = mother dairy paneer
+  Fresh = fresh paneer, khula paneer, dairy paneer
+Ghee = ghee, ghi, desi ghee, cow ghee, gaay ka ghee, buffalo ghee, ghee ka dibba, घी, देसी घी
+  Amul = amul ghee
+  Patanjali = patanjali ghee
+  Sanchi = sanchi ghee
+  Gowardhan = gowardhan, gowardhan ghee
+  Ananda = ananda ghee
+  Home made = ghar ka ghee, homemade ghee
+Butter = butter, makhan, makkhan, maakhan, white butter, safed makhan, मक्खन
+  Amul = amul butter
+  Britannia = britannia butter
+  Mother Dairy = mother dairy butter
+Cheese = cheese, cheese slice, cheese slices, cheese cube, cheese cubes, mozzarella, pizza cheese, cheese spread, चीज़
+  Amul = amul cheese
+  Britannia = britannia cheese
+  Go = go cheese
+Buttermilk = chhach, chhaach, chaach, chach, chaas, mattha, matha, buttermilk, butter milk, masala chaas, छाछ, मट्ठा
+Cream = malai, cream, fresh cream, amul cream, मलाई
+Khoya = khoya, khowa, mawa, maawa, khoa, खोया, मावा
+Flavoured milk = flavoured milk, flavored milk, badam milk, kesar milk, rose milk, cold milk, amul kool, kool, milk bottle
+Milk powder = milk powder, dairy whitener, nestle everyday, amulya, amul spray
+`);
+ITEM_SRC.push(`
+#grocery
+Atta & Flour = atta, aata, flour, chakki, chakki atta, chakki ka atta, gehu ka atta, makka atta, bajra atta, jowar atta, multigrain atta, आटा
+  Atta = atta, aata, chakki atta, gehu ka atta, chakki ka atta, आटा
+  Aashirvaad = aashirvaad, ashirwad, aashirwad, ashirvad
+  Pillsbury = pillsbury
+  Fortune atta = fortune atta, fortune chakki
+  Patanjali atta = patanjali atta
+  Maida = maida, मैदा
+  Besan = besan, बेसन
+  Suji = suji, sooji, rava, rawa, semolina, सूजी
+  Wheat = gehu, gehun, gaihu, gehoon, wheat, गेहूं, गेहूँ
+  Other flour = makka, makke ka atta, bajra, jowar, ragi, singhade ka atta, kuttu ka atta, rajgira
+Rice = rice, chawal, chaval, chaawal, चावल
+  Basmati = basmati, basmati rice, बासमती
+  India Gate = india gate
+  Daawat = daawat rice, daawat basmati
+  Kohinoor = kohinoor
+  Everyday rice = sela, parmal, mansoori, sona masoori, kolam, broken rice, kanki, khanda chawal
+  Brown rice = brown rice
+Dal & Pulses = dal, daal, dali, pulses, lentils, दाल
+  Arhar = arhar, arhar dal, toor, toor dal, tuvar, tur dal, अरहर
+  Moong = moong, mung, moong dal, mung dal, moong chilka, मूंग
+  Masoor = masoor, masur, masoor dal, malka masoor, मसूर
+  Chana dal = chana dal, chane ki dal, chana daal
+  Urad = urad, urad dal, urad chilka, उड़द
+  Rajma = rajma, kidney beans, राजमा
+  Kabuli chana = kabuli chana, kabuli chane, safed chana, chickpeas, chhole chana, काबुली चना
+  Kala chana = kala chana, kale chane, black chana, काला चना
+  Lobia = lobia, lobhia, rongi, chawli
+  Soya = soya, soyabean, soya chunks, nutrela, soya badi, badi
+Oil = cooking oil, khane ka tel, edible oil, ~oil, ~tel, तेल
+  Mustard oil = sarson tel, sarson ka tel, sarso ka tel, sarso tel, mustard oil, kachi ghani, kacchi ghani, सरसों का तेल, सरसों तेल
+  Refined = refined, refined oil, soyabean oil, soybean oil, sunflower oil, groundnut oil, mungfali tel, rice bran oil, palm oil
+  Fortune = fortune, fortune oil, fortune refined
+  Saffola = saffola, saffola gold
+  Dhara = dhara
+  Patanjali = patanjali tel, patanjali oil
+  Olive oil = olive oil
+  Vanaspati = dalda, vanaspati, rath vanaspati
+Sugar, Salt & Jaggery = sugar, cheeni, chini, shakkar, salt, namak, gud, gur, jaggery, mishri, चीनी, नमक, गुड़
+  Sugar = sugar, cheeni, chini, shakkar, shakar, sugar packet, चीनी, शक्कर
+  Salt = salt, namak, tata salt, sendha namak, kala namak, rock salt, black salt, नमक
+  Jaggery = gud, gur, jaggery, गुड़
+  Mishri = mishri, misri, khand
+Spices = masala, masale, spices, garam masala, sabzi masala, मसाला, मसाले
+  Haldi = haldi, haldi powder, turmeric, हल्दी
+  Red chilli = lal mirch, mirch powder, red chilli, chilli powder, kashmiri mirch, deggi mirch, लाल मिर्च
+  Dhaniya = dhaniya powder, coriander powder, sabut dhaniya, धनिया पाउडर
+  Jeera = jeera, zeera, cumin, jeera powder, जीरा
+  Garam masala = garam masala, गरम मसाला
+  MDH = mdh, mdh masala
+  Everest = everest, everest masala
+  Catch = catch, catch masala
+  Whole spices = kali mirch, elaichi, ilaichi, laung, long, dalchini, tej patta, jaiphal, javitri, saunf, ajwain, rai, sarson dana, methi dana, hing, heeng, kalonji, amchur, kasuri methi, chaat masala, कालीमिर्च, इलायची, लौंग, हींग, अजवाइन, सौंफ
+Tea & Coffee = chai patti, chaipatti, chai ki patti, tea leaves, tea packet, chai ka packet, coffee powder, instant coffee, ~tea, ~coffee, चायपत्ती
+  Tata Tea = tata tea, tata agni, tata premium, tata gold, tata tea gold
+  Red Label = red label, brooke bond, taaza
+  Taj Mahal = taj mahal tea, taj mahal
+  Wagh Bakri = wagh bakri, waghbakri
+  Society = society tea
+  Lipton = lipton
+  Green tea = green tea, green tea bags, tea bags
+  Nescafe = nescafe, nescafe classic, sunrise
+  Bru = bru, bru coffee
+Biscuits & Namkeen = biscuit, biscuits, namkeen, chips, wafers, cookies packet, बिस्कुट, नमकीन
+  Parle-G = parle g, parle-g, parleg, parle, krackjack, monaco, hide and seek, hide & seek
+  Britannia = britannia, good day, goodday, marie gold, marie, bourbon, nutrichoice, little hearts, milk bikis, tiger, treat biscuit
+  Sunfeast = sunfeast, dark fantasy, moms magic, mom's magic, bounce
+  Oreo = oreo
+  Haldiram's = haldiram namkeen, aloo bhujia, bhujia, moong dal namkeen, navratan mixture, khatta meetha, haldiram bhujia
+  Bikaji = bikaji, bikaji bhujia
+  Lay's = lays, lay's, lays chips
+  Kurkure = kurkure
+  Bingo = bingo, mad angles
+  Local namkeen = mixture, sev, chiwda namkeen, mungfali, peanuts, chana jor garam, ratlami sev
+Instant food = maggi, yippee, noodles packet, pasta, macaroni, vermicelli, sevai, seviyan, soup packet, ready to eat, cup noodles, top ramen, knorr, chings, ching's, मैगी
+  Maggi = maggi, maggie, मैगी
+  Yippee = yippee
+  Pasta = pasta, macaroni, penne
+  Vermicelli = vermicelli, sevai, seviyan, semiya
+  Soup = soup, knorr soup, chings soup, tomato soup packet
+  Ready to eat = ready to eat, mtr, gits, ready meal
+Breakfast = cornflakes, corn flakes, oats, muesli, chocos, kelloggs, kellogg's, quaker, poha, chiwda, murmura, dalia, daliya, upma, peanut butter
+  Cornflakes = cornflakes, corn flakes, kelloggs, kellogg's, chocos
+  Oats = oats, quaker, quaker oats, saffola oats, muesli
+  Poha = poha, chiwda, pohe, पोहा
+  Dalia = dalia, daliya, दलिया
+  Murmura = murmura, kurmura, lai, laiya, मुरमुरे
+  Peanut butter = peanut butter, pintola, myfitness
+Bread & Eggs = bread, pav, bun, rusk, toast, egg, eggs, anda, ande, ब्रेड, अंडा, अंडे
+  Bread = bread, brown bread, white bread, milk bread, harvest gold, modern bread, britannia bread, english oven, ब्रेड
+  Eggs = egg, eggs, anda, ande, ande wala, anda wala, egg tray, ek tray ande, अंडा, अंडे
+  Pav & bun = pav, pao, bun, burger bun
+  Rusk & toast = rusk, toast, khari, cake rusk
+Sauces & Spreads = ketchup, sauce, pickle, achar, achaar, papad, jam, mayonnaise, mayo, vinegar, soy sauce, chutney, honey, shahad, अचार, पापड़
+  Ketchup = ketchup, kissan, tomato sauce, maggi ketchup
+  Jam = jam, kissan jam, mixed fruit jam
+  Pickle = pickle, achar, achaar, aam ka achar, nimbu ka achar, अचार
+  Papad = papad, papadum, पापड़
+  Honey = honey, shahad, dabur honey, saffola honey, शहद
+  Mayonnaise = mayonnaise, mayo, veeba, funfoods, dr oetker
+Dry Fruits = dry fruits, dry fruit, mewa, meva, dry fruit packet, मेवा
+  Kaju = kaju, cashew, cashews, काजू
+  Badam = badam, almond, almonds, बादाम
+  Kishmish = kishmish, raisins, munakka, किशमिश
+  Akhrot = akhrot, walnut, walnuts, अखरोट
+  Pista = pista, pistachio, pistachios
+  Makhana = makhana, makhane, foxnut, मखाना
+  Khajur = khajur, khajoor, dates, chhuara, छुहारा, खजूर
+  Anjeer = anjeer, anjir, fig, figs
+  Seeds = chia seeds, flax seeds, alsi, pumpkin seeds, sunflower seeds, magaj
+Meat & Fish = meat, chicken, murga, murgi, mutton, gosht, fish, machhli, machli, keema, kheema, prawns, jhinga, meat shop, chicken shop, licious, मटन, चिकन, मछली
+  Chicken = chicken, murga, murgi, broiler, desi murga, chicken shop
+  Mutton = mutton, gosht, bakra, goat meat, keema, kheema
+  Fish = fish, machhli, machli, rohu, katla, prawns, jhinga, surmai
+  Licious = licious, freshtohome
+Cleaning = detergent, washing powder, cleaning, safai ka saman, jhadu, jhaadu, pocha, phenyl, floor cleaner, toilet cleaner, dishwash, झाड़ू, पोछा
+  Detergent = detergent, washing powder, surf, surf excel, tide, ariel, rin, wheel, nirma, ghadi, ghadi detergent, henko, liquid detergent, comfort, fabric conditioner, ujala, neel
+  Dishwash = vim, vim bar, pril, exo, dishwash, dish wash, bartan sabun, bartan saaf karne ka, scrub, scrubber, steel wool, juna
+  Toilet & floor = harpic, lizol, domex, phenyl, colin, floor cleaner, toilet cleaner, toilet brush, acid, tezab
+  Broom & mop = jhadu, jhaadu, broom, pocha, mop, wiper, dustpan, jala saaf, झाड़ू, पोछा
+  Mosquito = goodknight, good knight, all out, allout, mortein, odomo, maxo, hit spray, coil, mosquito coil, machhar coil, machhar ki dawa
+  Bags & tissues = garbage bag, kachra bag, dustbin bag, polythene, tissue, napkin, paper napkin, kitchen towel, aluminium foil, foil, cling wrap
+  Naphthalene = naphthalene, goli naphthalene, odonil, air freshener, room freshener
+Toiletries = soap, sabun, toothpaste, toothbrush, handwash, hand wash, sanitary pad, sanitary pads, diaper, diapers, साबुन, टूथपेस्ट
+  Soap = soap, sabun, lifebuoy, lux, santoor, dettol soap, dove soap, pears soap, cinthol, medimix, godrej no 1, hamam, margo, vivel, nahane ka sabun, साबुन
+  Toothpaste = toothpaste, colgate, pepsodent, close up, closeup, dabur red, sensodyne, dant kanti, patanjali dant kanti, meswak, manjan, टूथपेस्ट
+  Toothbrush = toothbrush, tooth brush, brush, colgate brush, oral b
+  Handwash = handwash, hand wash, dettol handwash, lifebuoy handwash, savlon, sanitizer
+  Sanitary pads = sanitary pad, sanitary pads, pads, whisper, stayfree, sofy, carefree
+  Diapers = diaper, diapers, pampers, huggies, mamypoko, mamy poko
+~Shops & Apps = kirana, kirana store, general store, kirane ki dukan, ration, rashan, monthly ration, mahine ka saman, ghar ka saman, supermarket, mart, blinkit, zepto, instamart, bigbasket, jiomart, dmart, reliance smart, vishal mega mart, किराना, राशन
+  Blinkit = blinkit, grofers, ब्लिंकिट
+  Zepto = zepto, ज़ेप्टो
+  Instamart = instamart, swiggy instamart
+  BigBasket = bigbasket, big basket, bb now
+  JioMart = jiomart, jio mart
+  DMart = dmart, d mart, d-mart, dmart ready, डीमार्ट
+  Reliance Smart = reliance smart, reliance fresh, smart bazaar, smart point
+  Vishal Mega Mart = vishal mega mart, vishal mart, vishal
+  Amazon Fresh = amazon fresh, flipkart minutes, flipkart grocery
+  Kirana = kirana, kirana store, kirane wala, kirana wala, general store, kiryana, लाला की दुकान
+`);
+ITEM_SRC.push(`
+#veg
+Vegetables = sabzi, sabji, subzi, subji, sabjee, vegetable, vegetables, veggies, veg, sabzi wala, sabji wala, thela, thele wala, mandi, sabzi mandi, tarkari, सब्ज़ी, सब्जी, तरकारी
+  Potato = aloo, alu, aaloo, potato, potatoes, आलू
+  Onion = pyaz, pyaaz, piyaz, piaz, kanda, onion, onions, प्याज
+  Tomato = tamatar, tamaatar, tomato, tomatoes, टमाटर
+  Chilli, ginger & garlic = hari mirch, mirchi, green chilli, green chillies, adrak, ginger, lehsun, lahsun, lasun, garlic, हरी मिर्च, अदरक, लहसुन
+  Leafy greens = palak, methi, sarson ka saag, saag, bathua, chaulai, cholai, dhaniya, hara dhaniya, coriander, pudina, mint, curry patta, kadi patta, soya methi, पालक, मेथी, धनिया, पुदीना
+  Gourds = lauki, ghiya, dudhi, bottle gourd, tori, turai, torai, karela, bitter gourd, tinda, parwal, kaddu, pumpkin, petha, kundru, लौकी, तोरई, करेला, टिंडा, कद्दू, परवल
+  Cauliflower & cabbage = gobhi, gobi, phool gobhi, cauliflower, patta gobhi, band gobhi, cabbage, broccoli, गोभी
+  Okra = bhindi, okra, lady finger, ladyfinger, भिंडी
+  Brinjal = baingan, bengan, baigan, brinjal, eggplant, bharta wala baingan, बैंगन
+  Peas & beans = matar, hari matar, peas, green peas, beans, french beans, sem, sem phali, gwar, gwar phali, guar, sahjan, drumstick, मटर, फली, सेम
+  Capsicum = shimla mirch, capsicum, bell pepper, शिमला मिर्च
+  Roots = gajar, carrot, carrots, mooli, muli, radish, chukandar, beetroot, shakarkand, sweet potato, arbi, jimikand, suran, gaanth gobhi, शलजम, गाजर, मूली, चुकंदर, शकरकंद, अरबी
+  Cucumber & salad = kheera, khira, cucumber, kakdi, kakri, salad, lettuce, खीरा, ककड़ी
+  Lemon = nimbu, neembu, nimboo, lemon, lemons, नींबू
+  Mushroom & corn = mushroom, mushrooms, bhutta, corn, sweet corn, baby corn, मशरूम, भुट्टा
+Fruits = fruit, fruits, phal, fal, fruit wala, phal wala, fruit basket, फल
+  Banana = kela, kele, banana, bananas, केला, केले
+  Apple = seb, saib, apple, apples, सेब
+  Mango = aam, mango, mangoes, alphonso, hapus, dussehri, dasheri, langra, chausa, totapuri, kesar aam, आम
+  Grapes = angoor, angur, grapes, अंगूर
+  Orange = santra, santre, orange, oranges, kinnow, kinoo, narangi, संतरा
+  Mosambi = mosambi, mausambi, mosmi, sweet lime, मौसमी
+  Pomegranate = anar, anaar, pomegranate, अनार
+  Papaya = papita, papaya, पपीता
+  Guava = amrud, amrood, amrood wala, guava, अमरूद
+  Melons = tarbooz, tarbuj, tarbooj, watermelon, kharbooja, kharbuja, kharbuza, muskmelon, तरबूज, खरबूजा
+  Chikoo = chiku, chikoo, cheeku, sapota, चीकू
+  Pineapple = ananas, pineapple, अनानास
+  Pear = nashpati, nashpaati, pear, pears, नाशपाती
+  Litchi = litchi, lichi, lychee, लीची
+  Coconut = nariyal, coconut, kacha nariyal, sukha nariyal, नारियल
+  Berries & plums = jamun, ber, strawberry, strawberries, cherry, cherries, blueberry, aloo bukhara, plum, shahtoot, falsa, जामुन, बेर
+  Custard apple = sitaphal, sharifa, custard apple, शरीफा
+  Dates = khajur, khajoor, dates, chhuara
+  Kiwi & exotic = kiwi, dragon fruit, avocado, peach, aadu, apricot, khubani
+`);
+ITEM_SRC.push(`
+#food
+Tea & Coffee = chai wala, chaiwala, tea stall, tapri, tapri wali chai, chai ki dukan, chai point, coffee shop, cafe coffee, चाय वाला
+  Tea = chai, cha, chaay, tea, cutting, cutting chai, kadak chai, masala chai, adrak chai, adrak wali chai, elaichi chai, kulhad chai, kulhad wali chai, special chai, irani chai, lemon tea, green tea cup, chaayos, chai sutta bar, चाय, कड़क चाय
+  Coffee = coffee, kofi, hot coffee, filter coffee, cappuccino, latte, espresso, americano, mocha, ccd, cafe coffee day, starbucks, barista, third wave, blue tokai, कॉफी
+  Cold coffee = cold coffee, iced coffee, frappe, frappuccino, cold coffee shake
+Cold Drinks = cold drink, colddrink, coldrink, cold drinks, soft drink, soft drinks, thanda, thanda pani, chilled drink, cold drink bottle, कोल्ड ड्रिंक
+  Coca-Cola = coke, coca cola, coca-cola, cocacola, coke zero, diet coke, कोक, कोका कोला
+  Pepsi = pepsi, pepsi black, diet pepsi, पेप्सी
+  Thums Up = thums up, thumbs up, thumsup, thumbsup, thums, थम्स अप
+  Sprite = sprite, स्प्राइट
+  Fanta = fanta, फैंटा
+  Mountain Dew = mountain dew, dew, mountaindew, माउंटेन ड्यू
+  Limca = limca, लिम्का
+  7Up = 7up, 7 up, seven up, sevenup
+  Mirinda = mirinda, miranda, मिरिंडा
+  Maaza = maaza, maza, माज़ा
+  Frooti = frooti, fruity, फ्रूटी
+  Slice = slice, slice mango
+  Appy Fizz = appy fizz, appy, appy juice
+  Campa = campa, campa cola, campa orange
+  Sting = sting, sting energy
+  Red Bull = red bull, redbull
+  Monster = monster, monster energy
+  Soda = soda, club soda, jeera soda, masala soda, banta, banta soda, goli soda, kanche wali bottle, lemon soda, nimbu soda, सोडा
+Juice & Shakes = juice, juice wala, juice center, shake, milkshake, milk shake, जूस
+  Fresh juice = fresh juice, mosambi juice, mausambi juice, anar juice, orange juice, apple juice, mix juice, mixed fruit juice, pineapple juice, carrot juice, gajar juice, real juice, tropicana
+  Sugarcane = ganne ka ras, ganna, ganne ka juice, ganna juice, sugarcane, sugarcane juice, गन्ने का रस
+  Shake = shake, milkshake, milk shake, cold shake, oreo shake, banana shake, mango shake, chocolate shake, strawberry shake, kitkat shake, keventers, शेक
+  Lassi = lassi, meethi lassi, namkeen lassi, mango lassi, लस्सी
+  Shikanji = shikanji, shikanjvi, shikanjee, nimbu pani, nimbu paani, lemonade, lemon water, शिकंजी, नींबू पानी
+  Coconut water = nariyal pani, nariyal paani, coconut water, dab, daab, नारियल पानी
+  Jaljeera & panna = jaljeera, jal jeera, aam panna, panna, bel sharbat, sharbat, rooh afza, roohafza, thandai, शरबत
+Snacks = snack, snacks, street food, chaat wala, thela, nashte ki dukan, नाश्ता
+  Samosa = samosa, samose, samosas, समोसा, समोसे
+  Kachori = kachori, kachauri, kachodi, kachoriyan, khasta, khasta kachori, pyaz kachori, pyaaz kachori, dal kachori, ss kachori, kachori wala, कचौड़ी
+  Pakode = pakoda, pakode, pakora, pakore, pakodi, bhajiya, bhajji, bhaji, mirchi vada, mirchi bada, mirchi pakoda, bread pakoda, bread pakora, paneer pakoda, पकौड़े, पकोड़े
+  Chaat = chaat, chat, aloo tikki, tikki, tikki chaat, papdi chaat, dahi bhalla, dahi bhalle, dahi vada, dahi bada, raj kachori, matar chaat, chhole tikki, aloo chaat, fruit chaat, चाट, टिक्की
+  Golgappe = golgappa, golgappe, gol gappe, gol gappa, pani puri, panipuri, paani puri, puchka, puchke, batashe, pani ke batashe, fulki, phulki, gupchup, गोलगप्पे, पानी पूरी, पानीपुरी
+  Bhel & puri = bhel, bhel puri, bhelpuri, sev puri, dahi puri, jhalmuri, chana chor
+  Vada pav & pav bhaji = vada pav, vadapav, wada pav, pav bhaji, pavbhaji, dabeli, misal pav, misal, पाव भाजी, वडा पाव
+  Poha & jalebi = poha jalebi, poha jalebi wala, poha nashta, upma plate, sabudana khichdi, sabudana vada
+  Momos = momos, momo, mommos, steamed momos, fried momos, tandoori momos, kurkure momos, wow momo, मोमोज़, मोमो
+  Chinese = chowmein, chaumin, chowmin, chow mein, noodles, hakka noodles, manchurian, chilli potato, honey chilli potato, spring roll, chilli paneer, fried rice, chinese, chopsuey, चाउमीन, चाऊमीन
+  Rolls & wraps = kathi roll, roll, rolls, egg roll, paneer roll, veg roll, frankie, shawarma, wrap
+  Sandwich = sandwich, sandwiches, grilled sandwich, club sandwich, veg sandwich, bombay sandwich, सैंडविच
+  Patties & puffs = patties, patty, puff, puffs, veg puff, aloo patties, paneer puff, bakery puff
+  Maggi plate = maggi plate, cheese maggi, masala maggi, maggi point
+  Bhutta & peanuts = bhutta stall, roasted corn, bhuni mungfali, garam mungfali, roasted peanuts, chana jor
+Fast Food = fast food, junk food, फास्ट फूड
+  Pizza = pizza, pizzas, cheese pizza, farmhouse pizza, margherita, पिज़्ज़ा, पिज्जा
+  Domino's = dominos, domino's, domino, dominoz
+  Pizza Hut = pizza hut, pizzahut
+  La Pino'z = la pinoz, la pino'z, lapinoz, la pinos
+  Burger = burger, burgers, aloo tikki burger, veg burger, बर्गर
+  McDonald's = mcdonalds, mcdonald's, mcdonald, mcd, mac d, maccas
+  Burger King = burger king, bk
+  KFC = kfc
+  Subway = subway
+  French fries = fries, french fries, finger chips, peri peri fries
+  Wow! Momo = wow momo
+Meals = meal, khana, khaana, lunch, dinner, breakfast, brunch, nashta, naashta, nasta, खाना, लंच, डिनर
+  Thali = thali, veg thali, special thali, deluxe thali, unlimited thali, rajasthani thali, gujarati thali, थाली
+  Restaurant = restaurant, restaurants, resturant, restraunt, restro, hotel me khana, hotel ka khana, family restaurant, fine dine, fine dining, buffet, bahar khana, bahar ka khana, रेस्टोरेंट, होटल
+  Dhaba = dhaba, dhabha, dhabe, highway dhaba, ढाबा
+  North Indian = shahi paneer, paneer butter masala, butter paneer, kadai paneer, matar paneer, palak paneer, paneer tikka, malai kofta, dal makhani, dal fry, dal tadka, tandoori roti, butter roti, naan, butter naan, garlic naan, kulcha, amritsari kulcha, paratha, parantha, aloo paratha, chole bhature, chhole bhature, rajma chawal, kadhi chawal, dum aloo, mix veg, पनीर, नान, पराठा
+  South Indian = dosa, masala dosa, plain dosa, paper dosa, mysore dosa, idli, idly, vada, medu vada, uttapam, uthappam, sambar, sambhar, upma, appam, rava dosa, डोसा, इडली
+  Biryani = biryani, biriyani, briyani, veg biryani, chicken biryani, mutton biryani, pulao, pulav, zeera rice, jeera rice, बिरयानी
+  Non-veg = butter chicken, chicken curry, kadai chicken, chicken tikka, tandoori chicken, chicken tandoori, tangdi, seekh kabab, kabab, kebab, kebabs, mutton curry, rogan josh, fish fry, fish curry, egg curry, anda curry, omelette, omlet, bhurji, anda bhurji, chicken 65, chicken lollipop, shawarma plate
+  Tiffin & mess = tiffin, tiffin service, tiffin wala, dabba, mess, mess fees, canteen, bhojnalaya, bhojanalaya, food court, langar wala, टिफिन, मेस, कैंटीन
+Sweets = sweets, ~sweet, mithai, mithaai, mitha, sweet shop, halwai, mithai ki dukan, मिठाई, हलवाई
+  Laddu = ladoo, laddu, laddoo, laddus, ladoos, boondi laddu, boondi ke laddu, motichoor, motichur, besan laddu, besan ke laddu, bahadura, bahadura ke laddu, लड्डू
+  Jalebi = jalebi, jalebiyan, jilebi, imarti, jalebi wala, जलेबी, इमरती
+  Gulab jamun = gulab jamun, gulabjamun, kala jamun, kalajamun, गुलाब जामुन
+  Rasgulla = rasgulla, rasgulle, rasagulla, rasmalai, ras malai, chamcham, cham cham, sandesh, rajbhog, रसगुल्ला, रसमलाई
+  Barfi & peda = barfi, burfi, kaju katli, kaju barfi, milk cake, kalakand, peda, pedha, pede, soan papdi, son papdi, mysore pak, बर्फी, पेड़ा, काजू कतली
+  Halwa = halwa, gajar ka halwa, gajar halwa, moong dal halwa, sooji halwa, suji halwa, badam halwa, हलवा
+  Gajak & chikki = gajak, gazak, morena gajak, rewdi, revdi, rewri, chikki, til laddu, til patti, गजक, रेवड़ी
+  Ghevar & more = ghevar, malpua, kheer, rabri, rabdi, basundi, shrikhand, petha, agra petha, balushahi, khaja, mohanthal, ghewar, घेवर, रबड़ी, खीर
+Ice Cream & Desserts = ice cream, icecream, ice-cream, kulfi, falooda, faluda, dessert, desserts, sundae, cone, ice cream cone, choco bar, आइसक्रीम, कुल्फी
+  Amul = amul ice cream, amul kulfi
+  Kwality Wall's = kwality walls, kwality wall's, cornetto, magnum, feast, walls
+  Havmor = havmor
+  Vadilal = vadilal
+  Baskin Robbins = baskin robbins, baskin
+  Naturals = naturals, naturals ice cream, natural ice cream
+  Kulfi = kulfi, matka kulfi, kulfi falooda, malai kulfi
+  Mother Dairy = mother dairy ice cream
+Bakery = bakery, bakery items, cake, pastry, donut, doughnut, cookies, brownie, muffin, cupcake, birthday cake, बेकरी, केक
+  Cake = cake, cakes, birthday cake, black forest, pineapple cake, chocolate cake, truffle cake, cake order, केक
+  Pastry = pastry, pastries, brownie, muffin, cupcake, donut, doughnut, croissant
+  Cookies = cookies, cookie, nankhatai, butter cookies, jeera biscuit bakery
+Paan = paan, meetha paan, banarasi paan, paan wala, pan wala, paan shop, mukhwas, mouth freshener, पान
+~Online Orders = zomato, swiggy, eatsure, magicpin, food delivery, online food, online order khana, ज़ोमैटो, स्विगी
+  Zomato = zomato, zomato order, ज़ोमैटो
+  Swiggy = swiggy, swiggy order, स्विगी
+  Other apps = eatsure, magicpin, box8, faasos, ola foods
+~Cafe & Treats = cafe, café, party, treat, birthday party, celebration, get together, outing khana, pizza party
+`);
+ITEM_SRC.push(`
+#power
+Electricity Bill = electricity bill, bijli bill, bijli ka bill, light bill, light ka bill, current bill, electric bill, monthly bill, bill bijli, बिजली बिल, बिजली का बिल
+  MP Madhya Kshetra = mpmkvvcl, madhya kshetra, mpcz, mp madhya kshetra, madhya kshetra vidyut, mpez, mpwz, mppkvvcl
+  MPEB = mpeb, mp electricity board, mpseb, bijli vibhag, बिजली विभाग
+  Late fee = late fee, surcharge, penalty, late payment
+Meter Recharge = smart meter, prepaid meter, meter recharge, bijli recharge, electricity recharge, prepaid bijli
+New Connection & Meter = new connection, bijli connection, meter change, new meter, load increase, load badhwaya, connection fees, meter shift
+Inverter & Solar = inverter, inverter battery, ups, solar, solar panel, solar plate, luminous, microtek, su-kam, exide inverter, इन्वर्टर
+`);
+ITEM_SRC.push(`
+#gas
+Cylinder = cylinder, gas cylinder, silinder, cilinder, lpg, lpg cylinder, refill, gas refill, gas booking, cylinder booking, gas bharwaya, सिलेंडर, गैस सिलेंडर
+  Indane = indane, indane gas, indian oil gas, इंडेन
+  HP Gas = hp gas, hp cylinder, hp lpg, एचपी गैस
+  Bharat Gas = bharat gas, bharatgas, भारत गैस
+  Commercial = commercial cylinder, commercial gas, commercial lpg
+  Small cylinder = chhota cylinder, small cylinder, 5 kg cylinder, 5kg cylinder, chhotu cylinder
+Piped Gas = png, piped gas, pipeline gas, pipe gas, gail, avantika, avantika gas, gas bill, गैस बिल
+Stove & Repair = gas stove, chulha, burner, gas pipe, regulator, gas lighter, lighter, gas repair, chulha repair, stove repair, गैस चूल्हा
+Connection & Deposit = gas connection, new gas connection, gas deposit, kyc gas, connection transfer
+`);
+ITEM_SRC.push(`
+#fuel
+Petrol = petrol, petroll, petrl, patrol, petrol pump, pump, tanki full, petrol dalwaya, पेट्रोल
+  Indian Oil = indian oil, indianoil, iocl, ioc, indian oil pump
+  HP = hp petrol, hp pump, hindustan petroleum, hpcl
+  Bharat Petroleum = bharat petroleum, bpcl, bp pump
+  Jio-bp = jio bp, jio-bp, jiobp, reliance petrol, reliance pump
+  Nayara = nayara, essar
+  Shell = shell petrol, shell pump
+  Premium petrol = power petrol, speed petrol, xp95, xp 95, xp100, premium petrol, extra premium
+Diesel = diesel, disel, deisel, dizel, deezal, diesel pump, डीज़ल, डीजल
+CNG = cng, cng gas, cng pump, gas bharwai car, सीएनजी
+EV Charging = ev charging, charging station, car charging, scooter charging, tata power ez, statiq, ather grid, chargezone
+`);
+ITEM_SRC.push(`
+#water
+Water Bill = water bill, paani ka bill, pani ka bill, jal kar, jalkar, water tax, nagar nigam bill, municipal water, nal ka bill, पानी का बिल, जलकर
+Water Cans = water can, water jar, jar, bisleri jar, ro water, ro jar, camper, water camper, paani ki case, paani ka jar, pani wala, केन, पानी का जार
+  Bisleri = bisleri jar, bisleri can
+  Local RO = ro wala, local ro, ro water, ro jar, camper
+Tanker = tanker, water tanker, paani ka tanker, pani ka tanker, टैंकर
+Bottled Water = water bottle, paani ki bottle, pani ki botal, mineral water, bisleri, kinley, aquafina, bailley, rail neer, पानी की बोतल
+Boring & Motor = boring, borewell, bore well, submersible, motor wala, boring repair
+`);
+ITEM_SRC.push(`
+#mobile
+Mobile Recharge = recharge, mobile recharge, phone recharge, prepaid, prepaid recharge, data recharge, data pack, sim recharge, talktime, रिचार्ज
+  Jio = jio, reliance jio, jio recharge, jio sim, जियो
+  Airtel = airtel, airtel recharge, airtel sim, एयरटेल
+  Vi = vi, vodafone, idea, vodafone idea, vi recharge
+  BSNL = bsnl, bsnl recharge, बीएसएनएल
+Postpaid Bill = postpaid, postpaid bill, mobile bill, phone bill, airtel postpaid, jio postpaid, vi postpaid, फोन का बिल
+Broadband & WiFi = wifi, wi-fi, wi fi, broadband, internet, internet bill, net bill, fiber, fibre, ftth, router, hotspot, वाईफाई, इंटरनेट
+  JioFiber = jiofiber, jio fiber, jio airfiber, airfiber, jio air fiber
+  Airtel Xstream = airtel xstream, airtel fiber, airtel broadband, airtel wifi
+  BSNL Fiber = bsnl fiber, bsnl broadband, bsnl wifi
+  Local net = cable net, local wifi, local internet, net wala
+DTH & Cable TV = dth, ~dish, dish tv, tata play, tata sky, airtel digital tv, airtel dth, d2h, videocon d2h, sun direct, cable, cable tv, cable wala, set top box, setup box, tv recharge, डिश, केबल
+  Tata Play = tata play, tata sky
+  Dish TV = dish tv, dishtv
+  Airtel DTH = airtel digital tv, airtel dth, airtel tv
+  d2h = d2h, videocon d2h
+  Cable = cable, cable tv, cable wala, local cable, cable bill
+Phone Accessories = back cover, mobile cover, tempered glass, screen guard, cable, charger, earphones, mobile accessories
+Phone Repair = mobile repair, phone repair, screen replacement, display change, mobile battery, phone battery
+New SIM & Phone Services = new sim, sim card, port, mnp, sim replacement, esim, caller tune
+`);
+ITEM_SRC.push(`
+#rent
+House Rent = rent, kiraya, kiraaya, kiraye, house rent, makan kiraya, makaan kiraya, room rent, flat rent, ghar ka kiraya, kiraya diya, किराया, मकान किराया
+Maintenance = maintenance, society maintenance, society charges, maintenance charges, society fees, apartment maintenance, mentenance
+Deposit & Brokerage = deposit, security deposit, advance rent, brokerage, broker, dalali, agreement, rent agreement, notary, दलाली
+PG & Hostel = pg rent, pg, hostel rent, paying guest
+Shop Rent = shop rent, dukan kiraya, dukaan ka kiraya, godown rent, office rent
+`);
+ITEM_SRC.push(`
+#home
+Plumber = plumber, plumbar, nal wala, tap repair, nal repair, pipe leak, leakage, seepage, tanki fitting, motor fitting, flush repair, प्लंबर, नल
+Electrician = electrician, electrishian, bijli mistri, bijli wala, wiring, fitting, switch board, switchboard, mcb, fuse, light fitting, fan fitting, इलेक्ट्रीशियन, बिजली मिस्त्री
+Carpenter = carpenter, badhai, barhai, furniture repair, door repair, darwaza, darwaja, khidki, kabad, plywood, ply, laminate, बढ़ई
+Painter = painter, paint, painting, putai, putty, distemper, whitewash, safedi, rang rogan, asian paints, berger, nerolac, dulux, birla putty, पुताई, पेंट
+Mason & Materials = ~mistri, mistry, raj mistri, rajmistri, mason, cement, sand, reta, rait, bajri, gitti, rodi, bricks, eent, eente, sariya, saria, tiles, tile, marble, granite, construction, renovation, chinai, plaster, waterproofing, सीमेंट, ईंट, रेत, मिस्त्री
+Appliance Repair = repair, repairing, ac service, ac repair, ro service, ro repair, fridge repair, washing machine repair, tv repair, cooler repair, fan repair, mixer repair, geyser repair, inverter repair, motor repair, pump repair, motor winding, रिपेयर, मरम्मत
+  AC = ac service, ac repair, ac gas, ac gas filling, ac installation, ac fitting
+  RO = ro service, ro repair, ro filter, filter change, aquaguard service, kent service, ro membrane
+  Fridge = fridge repair, refrigerator repair, fridge gas
+  Washing machine = washing machine repair, washing machine service
+  TV = tv repair, led repair
+  Cooler = cooler repair, cooler grass, cooler pump, cooler ki ghaas, khas, khus, cooler pad
+  Fan = fan repair, pankha repair, fan winding, fan capacitor, capacitor
+  Motor & pump = motor repair, pump repair, motor winding, water motor repair
+Furniture = furniture, sofa, sofa set, bed, double bed, palang, diwan, deewan, almari, almirah, wardrobe, table, dining table, chair, kursi, plastic chair, stool, shoe rack, bookshelf, rack, mattress, gadda, गद्दा, फर्नीचर, सोफा, पलंग, अलमारी, कुर्सी
+Appliances = appliance, appliances, fridge, refrigerator, washing machine, tv, television, led tv, smart tv, ac, air conditioner, cooler, fan, pankha, ceiling fan, table fan, exhaust fan, geyser, heater, room heater, iron, press machine, mixer, mixie, grinder, juicer, microwave, oven, otg, induction, chimney, water purifier, ro, aquaguard, kent ro, vacuum cleaner, kettle, toaster, sandwich maker, air fryer, inverter, inverter battery, ups, gas stove, chulha, burner, gas pipe, फ्रिज, कूलर, पंखा, गीजर
+  LG = lg
+  Samsung = samsung fridge, samsung tv, samsung washing machine
+  Whirlpool = whirlpool
+  Godrej = godrej
+  Voltas = voltas
+  Bajaj = bajaj fan, bajaj mixer, bajaj cooler, bajaj iron
+  Havells = havells
+  Crompton = crompton
+  Symphony = symphony
+  Philips = philips
+  Kent = kent, kent ro
+  Prestige = prestige induction, prestige mixer
+Utensils & Kitchen = utensils, bartan, bartan set, steel ke bartan, cooker, pressure cooker, kadai, kadhai, tawa, patila, bhagona, frying pan, steel plates, steel glass, katori, chammach, spoon, crockery, dinner set, container, dabba, dibba, thermos, casserole, lunch box, tiffin box, बर्तन, कुकर, कड़ाही, तवा
+  Cookware = cooker, pressure cooker, kadai, kadhai, tawa, patila, bhagona, frying pan, non stick, nonstick
+  Dinner set = dinner set, steel plates, dinner plates, glass set, steel glass, katori, chammach, spoon, crockery, mug, tea cups, cup set
+  Storage = container, containers, dabba, dibba, jar set, thermos, casserole, lunch box, tiffin box, bottle set
+  Prestige = prestige
+  Hawkins = hawkins
+  Pigeon = pigeon
+  Milton = milton, cello, borosil, tupperware
+Bedding & Decor = bedsheet, bed sheet, chadar, chaddar, blanket, kambal, razai, rajai, quilt, dohar, pillow, takiya, pillow cover, cushion, curtain, curtains, parda, parde, carpet, dari, doormat, towel, tauliya, home decor, decor, wall clock, deewar ghadi, photo frame, plants, gamla, gamle, artificial flowers, mosquito net, machhardani, चादर, कंबल, रजाई, तकिया, पर्दा, तौलिया
+Hardware & Lights = hardware, hardware shop, tools, nails, keel, screw, screws, hammer, drill, pipe, tap, tonti, sink, wash basin, wire, switch, socket, plug, bulb, led bulb, tubelight, tube light, ~light, jhalar, extension board, extension, holder, batten, बल्ब, ट्यूबलाइट, तार
+Pest Control = pest control, termite, deemak, dimak, cockroach, cockroach spray, chuhe, chuha, chooha, rat, rat kill, pest, दीमक, कॉकरोच
+Locks & Keys = lock, tala, taala, chabi, chaabi, key, duplicate key, key maker, chabi wala, latch, kundi, digital lock, godrej lock, ताला, चाबी
+Cleaning Services = deep cleaning, sofa cleaning, tank cleaning, tanki saaf, water tank cleaning, urban company, urbanclap, house cleaning, safai service
+Glass & Fabrication = ~glass, kaanch, kanch, shisha, mirror, aluminium, aluminum, welding, welder, grill, gate, jaali, net door, fabrication, shutter, कांच, शीशा
+`);
+ITEM_SRC.push(`
+#maid
+Maid = maid, bai, baai, bai ji, kaamwali, kaam wali, kamwali, kaamwali bai, kaam wali bai, bartan wali, jhadu pocha wali, safai wali, house help, बाई, कामवाली
+Cook = cook, khana banane wali, khana banane wala, rasoiya, maharaj, maharaj ji, cook salary, बावर्ची, रसोइया
+Driver = driver, driver salary, driver ki salary, ड्राइवर
+Dhobi & Ironing = dhobi, istri, press, press wala, presswala, ironing, kapde press, istri wala, dry clean, dryclean, dry cleaning, laundry, धोबी, प्रेस
+Gardener = mali, maali, gardener, माली
+Sweeper & Garbage = sweeper, safai wala, safai karmchari, kachra, kachra wala, kachre wala, garbage, garbage collection, kooda, kuda gadi, nagar nigam kachra, कचरा, सफाई वाला
+Watchman = watchman, chowkidar, chaukidar, guard, security guard, gate keeper, चौकीदार
+Newspaper = newspaper, akhbar, akhbaar, paper wala, hawker, news paper, अखबार
+  Dainik Bhaskar = dainik bhaskar, दैनिक भास्कर
+  Patrika = patrika, rajasthan patrika, पत्रिका
+  Nai Dunia = nai dunia, naidunia, नई दुनिया
+  Times of India = times of india, toi
+  Hindustan Times = hindustan times, ht
+  Amar Ujala = amar ujala, अमर उजाला
+  Dainik Jagran = dainik jagran, jagran
+Babysitter & Nurse = babysitter, baby sitter, aaya, aayah, ayah, nanny, caretaker, nurse, attendant, aaya ji
+~Salary & Bonus = salary, tankhwah, tankha, tankhwa, bonus, diwali bonus, तनख्वाह
+`);
+ITEM_SRC.push(`
+#travel
+Auto & Rickshaw = auto, auto wala, autowala, auto rickshaw, autorickshaw, rickshaw, riksha, rikshaw, ricksha, e rickshaw, erickshaw, e-rickshaw, toto, tempo, vikram, tuktuk, ऑटो, रिक्शा
+Cab = cab, taxi, cab wala, taxi wala, bike taxi, ola, uber, rapido, indrive, in drive, blu smart, ओला, उबर
+  Ola = ola, ola cab, ola auto
+  Uber = uber, uber auto, uber moto
+  Rapido = rapido, rapido bike
+  inDrive = indrive, in drive
+  Taxi = taxi, local taxi, outstation cab, outstation taxi
+Bus = bus, bus ticket, bus fare, bus ka kiraya, volvo, sleeper bus, ac bus, roadways, mp roadways, private bus, city bus, bus pass, redbus, red bus, abhibus, बस, बस का किराया
+Train = train, train ticket, rail, railway, railway ticket, irctc, tatkal, general ticket, platform ticket, sleeper, 3ac, 2ac, 1ac, chair car, vande bharat, shatabdi, rajdhani, confirmtkt, ट्रेन, रेल
+Flight = flight, flight ticket, air ticket, plane ticket, airport, airport cab, फ्लाइट
+  IndiGo = indigo
+  Air India = air india, air india express
+  SpiceJet = spicejet
+  Akasa = akasa, akasa air
+  Vistara = vistara
+Metro = metro, metro card, metro recharge, metro ticket, मेट्रो
+Hotel & Stay = hotel booking, hotel room, hotel stay, room booking, oyo, oyo rooms, airbnb, resort, homestay, home stay, dharamshala, guest house, lodge, होटल बुकिंग
+Trips & Tours = trip, tour, tour package, travel, travelling, yatra, safar, holiday, vacation, outstation, hill station, manali, goa, shimla, यात्रा, सफर
+~Travel Apps = makemytrip, make my trip, mmt, goibibo, cleartrip, ixigo, easemytrip, yatra com
+Luggage & Porter = coolie, kuli, porter, luggage, cloak room, luggage charge
+`);
+ITEM_SRC.push(`
+#vehicle
+Service = service, servicing, bike service, car service, gaadi service, gadi service, scooty service, general service, free service, paid service, सर्विस, सर्विसिंग
+Repair = repair, mechanic, mekanik, mistri gaadi, garage, workshop, denting, painting, denting painting, accident repair, gaadi repair, bike repair, car repair, मैकेनिक
+Tyres & Puncture = puncture, panchar, punchar, puncher, tyre, tyres, tire, tires, tube, tubeless, wheel alignment, alignment, balancing, hawa, air bharwai, nitrogen, पंचर, टायर
+  MRF = mrf
+  CEAT = ceat
+  Apollo = apollo tyre, apollo tyres
+  JK Tyre = jk tyre, jk tyres
+  Bridgestone = bridgestone
+  TVS Tyres = tvs tyre, tvs eurogrip
+  Puncture = puncture, panchar, punchar, puncher, पंचर
+Engine Oil = engine oil, mobil oil, mobil, oil change, oil badla, gear oil, coolant, brake oil, brake fluid, 20w40, 10w30, इंजन ऑयल
+  Servo = servo
+  Castrol = castrol, activ, actevo, gtx, magnatec, crb
+  Gulf = gulf, gulf oil
+  HP Lubricants = hp lube, racer, hp racer
+  Motul = motul
+  Shell = shell advance, shell helix
+  Mobil = mobil 1, mobil super
+  Veedol = veedol
+  Valvoline = valvoline
+Battery = battery, bike battery, car battery, scooty battery, battery change, बैटरी
+  Exide = exide
+  Amaron = amaron
+  SF Sonic = sf sonic
+Spare Parts = spare part, spare parts, ~parts, brake, brake shoe, brake pad, clutch, clutch plate, chain, chain set, chain sprocket, sprocket, spark plug, plug, clutch cable, accelerator cable, headlight, indicator, mirror, side mirror, silencer, mudguard, horn, wiper, air filter, oil filter, bearing, shocker, स्पेयर पार्ट्स
+Wash & Polish = car wash, bike wash, gaadi dhulai, gadi dhulai, washing gaadi, foam wash, detailing, polish, coating, ceramic coating, wax
+Accessories = helmet, seat cover, car cover, bike cover, floor mat, car mat, car perfume, mobile holder, number plate, sticker, guard, crash guard, leg guard, हेलमेट
+Papers & Fines = challan, traffic challan, ~fine, rto, driving licence, driving license, licence, license, dl, rc, pollution, puc, pollution check, fitness, permit, registration, rc transfer, hsrp, high security number plate, चालान
+New Vehicle = new bike, new car, new scooty, new scooter, down payment, booking amount, showroom, gaadi li, gaadi kharidi, bike kharidi, car kharidi
+  Hero = hero, splendor, hf deluxe, hero honda
+  Honda = honda, activa, honda shine, unicorn
+  Bajaj = bajaj, pulsar, platina, chetak
+  TVS = tvs, apache, jupiter, ntorq, raider, xl100
+  Royal Enfield = royal enfield, bullet, classic 350, hunter 350
+  Maruti = maruti, swift, alto, wagonr, baleno, dzire, ertiga, brezza
+  Hyundai = hyundai, creta, i20
+  Tata = tata nexon, nexon, tata punch, tiago, altroz
+  Mahindra = mahindra, scorpio, thar, xuv, bolero
+`);
+ITEM_SRC.push(`
+#toll
+FASTag = fastag, fast tag, fastag recharge, fast tag recharge, tag recharge, fastag balance, फास्टैग
+  Paytm = paytm fastag
+  ICICI = icici fastag
+  HDFC = hdfc fastag
+  SBI = sbi fastag
+  Airtel = airtel fastag
+  Kotak = kotak fastag
+  Annual pass = annual pass, fastag annual pass, fastag pass, yearly pass, rajmargyatra
+Toll = toll, toll tax, tolltax, toll plaza, toll naka, ~naka, toll charge, toll fees, टोल, टोल टैक्स, टोल प्लाजा
+Parking = parking, parking fees, parking fee, parking charge, parking charges, parking ticket, pay and park, valet, पार्किंग
+`);
+ITEM_SRC.push(`
+#med
+Medicines = medicine, medicines, medecine, meds, dawai, davai, dawa, dava, dawaai, tablet, tablets, goli, goliyan, syrup, capsule, capsules, injection, ointment, drops, eye drops, cream tube, chemist, medical, medical store, medical shop, pharmacy, दवाई, दवा, गोली
+  Pharmacy = chemist, medical store, medical shop, medical, pharmacy, dawai ki dukan, दवाई की दुकान
+  Online pharmacy = 1mg, tata 1mg, pharmeasy, pharm easy, netmeds, apollo pharmacy, medplus, truemeds
+  Fever & pain = paracetamol, crocin, dolo, calpol, combiflam, disprin, saridon, meftal, volini, moov, iodex, zandu balm, vicks, balm
+  Cold & cough = cough syrup, khansi ki dawai, benadryl, corex, vicks action, cetirizine, sinarest, honitus, strepsils
+  Stomach = eno, digene, pudin hara, gelusil, ors, electral, pan d, pantoprazole, omeprazole, isabgol
+  Vitamins = vitamin, vitamins, b complex, calcium, iron tablet, vitamin d, multivitamin, zincovit, becosules, revital, shelcal
+  Regular medicines = bp ki dawai, sugar ki dawai, thyroid ki dawai, monthly medicine, insulin, regular dawai
+  Ayurvedic & Homeopathy = ayurvedic, ayurveda, patanjali dawai, divya dawai, baidyanath, dabur, chyawanprash, kadha, homeopathy, homeopathic, homoeopathic, homeo, आयुर्वेदिक
+Doctor = doctor, docter, daktar, dr, clinic, opd, consultation, consult, checkup, check up, doctor fees, doctor fee, doctor ki fees, physician, specialist, डॉक्टर, क्लिनिक
+  Doctor fees = doctor fees, doctor fee, consultation fee, opd fee, opd parchi, parchi
+  Child specialist = child specialist, bachon ka doctor, pediatrician, paediatrician
+  Gynaecologist = gynaecologist, gynecologist, lady doctor
+  Skin = skin doctor, skin specialist, dermatologist
+  Bones = ortho, orthopedic, haddi ka doctor, bone doctor
+  ENT = ent, kaan ka doctor, ear doctor
+  Online consult = practo, online consultation, tele consultation, mfine
+Tests & Scans = test, tests, blood test, lab, lab test, pathology, x-ray, xray, x ray, mri, ct scan, ct, ultrasound, sonography, ecg, echo, report, reports, जांच, टेस्ट
+  Blood tests = blood test, cbc, sugar test, hba1c, thyroid test, lipid profile, liver test, kft, lft, vitamin test, urine test
+  X-ray & scans = x-ray, xray, x ray, mri, ct scan, ultrasound, sonography, ecg, echo, tmt
+  Labs = dr lal pathlabs, lal pathlabs, lal path, thyrocare, metropolis, srl, redcliffe, healthians, pathkind
+Hospital = hospital, aspatal, aspataal, hospital bill, admission, admit, hospital me bharti, ward, icu, operation, surgery, discharge, emergency, अस्पताल
+  Private hospital = private hospital, nursing home
+  Government hospital = government hospital, govt hospital, sarkari aspatal, jayarogya, jaya arogya, jah hospital, district hospital, aiims
+  Surgery = operation, surgery, ऑपरेशन
+Dental = dentist, dental, dental clinic, teeth, daant, daant ka doctor, root canal, rct, filling, braces, scaling, tooth extraction, दांत
+Eye Care = eye, eyes, eye checkup, eye test, eye doctor, chashma, chasma, chashme, spectacles, glasses, specs, frame, lens, contact lens, lenskart, titan eye, आंख, चश्मा
+Physiotherapy = physiotherapy, physio, physiotherapist, therapy, exercise therapy
+Medical Equipment = bp machine, glucometer, sugar machine, strips, glucometer strips, thermometer, oximeter, nebulizer, nebuliser, wheelchair, walker, crutch, bandage, cotton, first aid, mask, masks, gloves
+`);
+ITEM_SRC.push(`
+#edu
+School Fees = school fees, school fee, school, school ki fees, admission fees, admission, annual fees, tuition fees school, स्कूल, स्कूल फीस
+College Fees = college fees, college, university, semester fees, sem fees, jiwaji university, jiwaji, mlb college, कॉलेज
+Tuition & Coaching = tuition, tution, tuition fees, coaching, coaching fees, classes, class fees, teacher, home tutor, sir ki fees, madam ki fees, ट्यूशन, कोचिंग
+  CA coaching = ca coaching, ca foundation, ca inter, icai, ca classes, ca fees
+  Competitive exams = ssc coaching, upsc, neet coaching, jee coaching, bank coaching, defence coaching
+  Online learning = unacademy, byjus, byju's, physics wallah, pw, vedantu, udemy, coursera, online course, online class
+Books & Stationery = book, books, kitab, kitaab, kitabe, copy, copies, notebook, notebooks, register, stationery, stationary, किताब, कॉपी
+  Books = book, books, kitab, kitaab, textbook, guide, kunji, ncert, reference book, novel
+  Stationery = pen, pens, pencil, pencils, eraser, rubber, sharpener, geometry box, scale, stationery, stationary, marker, highlighter, file, folder, chart paper, colour, crayons
+  Printing = printout, print out, print, photocopy, xerox, lamination, spiral binding, binding, फोटोकॉपी
+Uniform & Bag = uniform, school uniform, school dress, school bag, school shoes, tie belt, uniform cloth, यूनिफॉर्म
+Exam & Form Fees = exam fees, exam fee, form fees, form fee, admit card, exam form, application fee, registration fee, enrollment, enrolment, supplementary fees, revaluation
+School Transport = school van, school bus, van wala, van fees, bus fees school, school rickshaw
+Hostel = hostel, hostel fees, hostel fee, hostel mess
+`);
+ITEM_SRC.push(`
+#clothes
+Clothes = kapde, kapda, kapra, kapre, clothes, cloth, clothing, dress, dresses, garments, कपड़े, कपड़ा
+  Shirts & T-shirts = shirt, shirts, t-shirt, tshirt, t shirt, tee, polo, formal shirt, शर्ट
+  Jeans & Trousers = jeans, pant, pants, trouser, trousers, lower, track pant, trackpant, shorts, cargo, nikar, chino, जींस
+  Ethnic wear = kurta, kurti, kurta pajama, pajama, pyjama, salwar, suit, salwar suit, saree, sari, lehenga, sherwani, dupatta, chunni, dhoti, blouse, petticoat, साड़ी, कुर्ता, सूट, लहंगा
+  Winter wear = jacket, sweater, swetar, hoodie, sweatshirt, shawl, muffler, cap, topi, gloves, thermal, thermals, inner, warmer, coat, blazer, स्वेटर, जैकेट
+  Innerwear = baniyan, banyan, vest, underwear, chaddi, brief, bra, socks, mauja, moje, jurab, बनियान, मोजे
+  Kids wear = kids clothes, baby clothes, frock, baba suit, bachon ke kapde
+  Nightwear = nightsuit, night suit, nighty, nightie, night dress
+  Stores & brands = pantaloons, max fashion, westside, zudio, trends, reliance trends, v mart, vmart, raymond, peter england, allen solly, levis, levi's, cantabil, monte carlo, us polo, myntra, ajio
+Shoes = shoes, shoe, joote, joota, jute, juti, chappal, chappals, sandal, sandals, slipper, slippers, floaters, sneakers, boots, heels, school shoes, जूते, चप्पल
+  Bata = bata
+  Relaxo = relaxo, sparx, flite, bahamas
+  Campus = campus, campus shoes
+  Nike = nike
+  Adidas = adidas
+  Puma = puma
+  Woodland = woodland
+  Liberty = liberty
+  Red Chief = red chief, redchief
+  Paragon = paragon
+  Khadim's = khadims, khadim
+Tailoring = darzi, darji, tailor, silai, silayi, stitching, alteration, fitting, blouse silai, kapde silwaye, दर्जी, सिलाई
+Dry Clean & Laundry = dry clean, dryclean, dry cleaning, laundry, laundry bill, washing clothes
+Accessories = tie, handkerchief, rumal, scarf, stole, cap, hat, socks pack, रुमाल
+`);
+ITEM_SRC.push(`
+#emi
+EMI = emi, emis, kist, kisht, kishat, qist, installment, instalment, monthly emi, emi kati, किस्त
+  Home loan = home loan, housing loan, ghar ka loan
+  Vehicle loan = car loan, vehicle loan, bike loan, two wheeler loan, gaadi ki kist
+  Personal loan = personal loan
+  Consumer loan = bajaj finance, bajaj finserv, emi card, no cost emi, consumer loan, mobile emi, tv emi, fridge emi, home credit
+  Education loan = education loan
+  Gold loan = gold loan, muthoot, manappuram
+Credit Card Bill = credit card bill, credit card payment, card bill, cc bill, credit card due
+Loan Repayment = loan, loan repayment, udhar wapas, udhaar wapas, udhar chukaya, udhaar chukaya, karz, karza, karj, byaj, interest, kist bhari, उधार, कर्ज
+Business Loan = mudra loan, business loan, od interest, cc interest, overdraft
+`);
+ITEM_SRC.push(`
+#save
+SIP & Mutual Funds = sip, mutual fund, mutual funds, mf, groww, coin, kuvera, paytm money, et money, index fund, elss
+FD & RD = fd, fixed deposit, rd, recurring deposit, bank fd, post office rd
+PPF, NPS & Schemes = ppf, nps, epf, pf, sukanya, sukanya samriddhi, ssy, post office, kisan vikas patra, kvp, nsc, atal pension, apy
+Gold & Silver = gold, sona, gold coin, gold biscuit, silver, chandi, digital gold, sovereign gold bond, sgb, gold etf, सोना, चांदी
+Stocks = shares, share, stock, stocks, zerodha, upstox, angel one, demat, ipo, trading, share market, शेयर
+Committee = committee, kameti, kamati, bc, bisi, chit fund, chit
+Savings = savings, saving, bachat, gullak, piggy bank, savings account, बचत
+`);
+ITEM_SRC.push(`
+#insure
+Life Insurance = lic, life insurance, lic premium, lic ki kist, term plan, term insurance, jeevan anand, jeevan labh, endowment, एलआईसी
+Health Insurance = health insurance, mediclaim, star health, care health, niva bupa, hdfc ergo health, family floater
+Vehicle Insurance = vehicle insurance, car insurance, bike insurance, motor insurance, third party, third party insurance, comprehensive insurance, gaadi ka insurance, zero dep
+Other Insurance = home insurance, fire insurance, travel insurance, gadget insurance, mobile insurance, shop insurance
+~Insurance Apps = policybazaar, policy bazaar, acko, digit insurance, go digit
+`);
+ITEM_SRC.push(`
+#fun
+Movies = movie, movies, film, films, ~picture, cinema, cinema hall, theatre, theater, multiplex, movie ticket, film ticket, picture ka ticket, picture dekhi, फिल्म, मूवी, पिक्चर, सिनेमा
+  PVR INOX = pvr, inox, pvr inox
+  Cinepolis = cinepolis
+  BookMyShow = bookmyshow, book my show, bms
+  District = district, district app
+  Single screen = single screen, talkies
+Subscriptions = subscription, subscriptions, ott, ott subscription, monthly subscription, सब्सक्रिप्शन
+  Netflix = netflix, नेटफ्लिक्स
+  Prime Video = amazon prime, prime video, ~prime, prime membership
+  JioHotstar = jiohotstar, jio hotstar, hotstar, disney hotstar, jio cinema, jiocinema
+  SonyLIV = sonyliv, sony liv
+  ZEE5 = zee5, zee 5
+  YouTube Premium = youtube premium, yt premium, youtube membership
+  Spotify = spotify
+  Apple = apple music, apple tv, icloud, apple one
+  Music apps = gaana, wynk, jiosaavn, saavn
+Outings = outing, ghoomna, ghumna, ghoomne, ghumne, picnic, ~park, ~garden, zoo, mall, mela, fair, water park, amusement park, fun city, boating, gaming zone, timezone, snow world, bowling, trampoline, घूमना, पिकनिक, मेला
+Games = game, games, gaming, play store, google play, playstation, ps5, xbox, steam, free fire, diamonds, bgmi, pubg, uc, ludo king, गेम
+Events & Sports = concert, ~show, ~event, match ticket, cricket match, ipl ticket, stand up comedy, comedy show, club, sports, cricket kit, bat, ball, badminton, racket, shuttle, shuttlecock, football, cricket, खेल
+Hobbies = hobby, guitar, keyboard class, drawing, sketch, art supplies, music class, dance class, photography
+`);
+ITEM_SRC.push(`
+#gift
+Gifts = gift, gifts, gifting, tohfa, tohfe, present, return gift, uphaar, gift item, gift pack, तोहफा, गिफ्ट
+Shagun & Cash Gifts = shagun, shagan, sagun, lifafa, lifaafa, envelope, neg, nek, shagun ka lifafa, vida, bidai, शगुन, लिफाफा
+Weddings = shaadi, shadi, wedding, marriage, vivah, byah, byaah, baraat, barat, sagai, engagement, reception, tilak, bhaat, mayra, haldi ceremony, mehendi ceremony, sangeet, shaadi ka gift, शादी, विवाह
+Birthday & Anniversary = birthday, bday, b'day, janamdin, janmdin, anniversary, birthday gift, anniversary gift, जन्मदिन
+Festivals = festival, tyohar, tyohaar, tehwar, त्योहार
+  Diwali = diwali, deepawali, deepavali, dhanteras, bhai dooj, bhaidooj, govardhan, rangoli, diwali gift, diwali shopping, दिवाली, धनतेरस
+  Holi = holi, gulal, rang, pichkari, होली, गुलाल
+  Raksha Bandhan = rakhi, raksha bandhan, rakshabandhan, राखी, रक्षाबंधन
+  Navratri & Dussehra = navratri, navratre, dussehra, dasehra, dashara, durga puja, garba, dandiya, kanya bhoj, नवरात्रि, दशहरा
+  Karwa Chauth = karwa chauth, karva chauth, karwachauth, करवा चौथ
+  Eid = eid, eidi, bakrid, ramzan, ramadan, iftar, ईद
+  Christmas & New Year = christmas, xmas, new year, new year party, नया साल
+  Sankranti & Lohri = makar sankranti, sankranti, lohri, khichdi festival, uttarayan, मकर संक्रांति
+  Other festivals = ganesh chaturthi, janmashtami, chhath, teej, hartalika, gangaur, guru purab, gurpurab, onam, pongal, mahashivratri, shivratri, ram navami, hanuman jayanti
+Family Functions = griha pravesh, mundan, naamkaran, namkaran, terahvi, barsi, chhathi, annaprashan, janeu sanskar, sawa mahina, kuan pujan
+Crackers = patakhe, patake, pataka, crackers, fireworks, phuljhadi, fuljhadi, chakri, rocket, bam, पटाखे
+Decorations = decoration, decorations, sajavat, sajawat, balloons, festive decor, diwali lights, jhalar lights, सजावट
+`);
+ITEM_SRC.push(`
+#puja
+Puja Items = puja samagri, samagri, pooja samagri, agarbatti, dhoop, dhoopbatti, mitti ke diye, diwali ke diye, deepak, kapoor, camphor, roli, moli, kalawa, janeu, chandan, sindoor, puja ka saman, सामग्री, अगरबत्ती, दीया
+  Flowers & garlands = phool, flowers, flower, mala, haar, genda, gende ke phool, phool mala, फूल, माला
+  Agarbatti & dhoop = agarbatti, dhoop, dhoopbatti, cycle agarbatti, havan samagri, अगरबत्ती
+  Prasad = prasad, prashad, parsad, bhog, panchamrit, chadhava prasad, प्रसाद
+  Coconut & offerings = nariyal chadhaya, chunri, chunari, chola, poshak
+Temple = mandir, temple, chadhava, chadhawa, chadava, darshan, vip darshan, gurudwara, masjid, church, मंदिर
+Donation = daan, dan, donation, dakshina, charity, chanda, langar, zakat, anath ashram, gau seva, gaushala, bhikhari, dharm, दान, चंदा
+Pandit & Rituals = pandit, pandit ji, panditji, havan, hawan, katha, satyanarayan katha, path, sundarkand, jagran, bhandara, puja path, griha pravesh, mundan, naamkaran, shraddh, shradh, terahvi, barsi, पंडित, हवन, कथा, भंडारा
+Pilgrimage = tirth, tirth yatra, teerth, vaishno devi, kedarnath, char dham, ujjain, mahakal, omkareshwar, khatu shyam, vrindavan, mathura, ayodhya, haridwar, rishikesh, shirdi, tirupati, kashi, banaras, तीर्थ यात्रा
+`);
+ITEM_SRC.push(`
+#care
+Salon & Haircut = salon, saloon, haircut, hair cut, hair cutting, ~cutting, baal, baal katwaye, baal kataye, shave, shaving, dadhi, beard, beard trim, trimming, nai, naai, nai ki dukan, barber, hair spa, सैलून, बाल कटवाए, शेविंग
+Beauty Parlour = parlour, parlor, beauty parlour, beauty parlor, facial, waxing, threading, eyebrow, eyebrows, bleach, cleanup, clean up, pedicure, manicure, makeup, make up, bridal makeup, mehndi, mehendi, hair color parlour, पार्लर, मेहंदी
+Skin & Hair Care = cream, face cream, face wash, facewash, lotion, body lotion, sunscreen, moisturizer, moisturiser, serum, hair oil, shampoo, conditioner, hair colour, hair color, hair dye, ~dye, mehndi powder, शैम्पू, क्रीम
+  Pond's = ponds, pond's
+  Nivea = nivea
+  Vaseline = vaseline
+  Himalaya = himalaya
+  Mamaearth = mamaearth
+  Lakme = lakme
+  Garnier = garnier
+  L'Oreal = loreal, l'oreal
+  Dove = dove shampoo, dove cream
+  Sunsilk = sunsilk
+  Clinic Plus = clinic plus
+  Head & Shoulders = head and shoulders, head & shoulders
+  Pantene = pantene
+  Parachute = parachute, parachute oil
+  Navratna = navratna, navratan tel
+  Bajaj Almond = bajaj almond, almond drops
+  Dabur Amla = dabur amla, amla tel
+  Patanjali = patanjali shampoo, patanjali cream, kesh kanti
+  Glow & Lovely = fair and lovely, glow and lovely
+Cosmetics = makeup kit, cosmetics, cosmetic, lipstick, kajal, eyeliner, mascara, foundation, compact, nail polish, nail paint, nailpaint, bindi, kumkum, sugar cosmetics, myglamm, लिपस्टिक, काजल
+Fragrance = perfume, deo, deodorant, body spray, attar, itra, itr, fogg, axe, wild stone, park avenue, engage, denver, set wet, परफ्यूम
+Shaving & Grooming = razor, blade, gillette, trimmer, shaving cream, after shave, beard oil, comb, kanghi, कंघी
+Fitness = gym, gym fees, gym membership, yoga, yoga class, zumba, fitness, protein, whey, supplement, supplements, creatine, cult fit, cultfit, जिम, योग
+Spa & Massage = spa, massage, malish, maalish, head massage, foot massage, body massage, मालिश
+~Beauty Apps = nykaa, purplle, plum, minimalist, the derma co, biotique, lotus
+`);
+ITEM_SRC.push(`
+#shop
+Mobile & Gadgets = new phone, new mobile, mobile phone, mobile kharida, phone kharida, smartphone, mobile liya, phone liya, gadget, gadgets, electronics, मोबाइल, फोन
+  iPhone & Apple = iphone, apple, ipad, airpods, macbook, apple watch
+  Samsung = samsung, galaxy
+  OnePlus = oneplus, one plus
+  Xiaomi = redmi, xiaomi, mi phone, poco
+  Vivo & Oppo = vivo, oppo, iqoo
+  Realme = realme
+  Motorola & Nokia = motorola, moto, nokia
+  Nothing = nothing phone, cmf
+  Accessories = charger, charging cable, data cable, cable, power bank, powerbank, cover, back cover, mobile cover, tempered glass, screen guard, earphones, earphone, earbuds, headphones, headphone, neckband, boat, speaker, bluetooth speaker, pendrive, pen drive, memory card, sd card, चार्जर
+  Laptop & computer = laptop, computer, pc, monitor, printer, mouse, keyboard, ink, cartridge, hard disk, ssd, लैपटॉप
+  Repairs = mobile repair, phone repair, screen replacement, display change, display badla, laptop repair, mobile battery
+Watches & Bags = watch, ghadi, wrist watch, smartwatch, smart watch, titan, fastrack, sonata, casio, bag, bags, handbag, purse, wallet, backpack, suitcase, trolley bag, american tourister, skybags, safari, wildcraft, घड़ी, बैग, पर्स
+Jewellery = jewellery, jewelry, jewellry, gehne, gahne, zevar, diamond, heera, diamond ring, ~ring, anguthi, earrings, jhumke, jhumka, payal, bichhiya, mangalsutra, necklace, chain, bracelet, bangles, choodi, chudi, kangan, nose pin, nath, tanishq, kalyan jewellers, malabar gold, artificial jewellery, गहने, अंगूठी, चूड़ी
+Toys & Kids = toys, toy, khilona, khilone, doll, gudiya, remote car, cycle, bicycle, tricycle, baby products, stroller, pram, firstcry, खिलौना, खिलौने
+Umbrella & Small Things = umbrella, chhata, chhatri, raincoat, keychain, torch, cells, battery cell, sunglasses, goggles, lighter, belt, छाता
+Courier & Post = courier, parcel, speed post, dtdc, bluedart, blue dart, delhivery, india post, kuriar, कूरियर
+~Online Orders = amazon, amazon order, flipkart, meesho, myntra, ajio, snapdeal, tata cliq, nykaa fashion, online order, online shopping, order kiya, ~order, delivery charge, delivery charges, अमेज़न, फ्लिपकार्ट
+  Amazon = amazon, amazon order, अमेज़न
+  Flipkart = flipkart, फ्लिपकार्ट
+  Meesho = meesho
+  Myntra = myntra
+  Ajio = ajio
+  Other sites = snapdeal, tata cliq, nykaa fashion, croma, reliance digital, vijay sales
+`);
+/* ================= the tree: group › category › item › kind =================
+   Groups hold categories (an entry keeps its category, as before). Items and kinds are read from what was written —
+   "Pepsi 40" is Food › Eating Out › Cold Drinks › Pepsi — so old entries fall into place too, and nothing new is stored. */
+const GROUPS=[
+  {k:'g_food',n:'Food',c:'#ff9f0a',i:'food',cats:['grocery','veg','milk','food']},
+  {k:'g_home',n:'Home',c:'#ac8e68',i:'home',cats:['rent','home','maid']},
+  {k:'g_bills',n:'Bills',c:'#ffd60a',i:'power',cats:['power','water','gas','mobile']},
+  {k:'g_travel',n:'Travel',c:'#00c7be',i:'travel',cats:['fuel','vehicle','toll','travel']},
+  {k:'g_health',n:'Health',c:'#ff375f',i:'med',cats:['med']},
+  {k:'g_edu',n:'Education',c:'#5e5ce6',i:'edu',cats:['edu']},
+  {k:'g_shop',n:'Shopping',c:'#ff6ec7',i:'shop',cats:['clothes','care','shop']},
+  {k:'g_money',n:'Money',c:'#e5b53b',i:'save',cats:['emi','save','insure']},
+  {k:'g_gift',n:'Gifts & Puja',c:'#ff2d55',i:'gift',cats:['gift','puja']},
+  {k:'g_fun',n:'Fun',c:'#da8fff',i:'fun',cats:['fun']},
+  {k:'g_other',n:'Other',c:'#8e8e93',i:'tag',cats:['other']}];
+const GROUP_OF={};GROUPS.forEach(g=>g.cats.forEach(c=>GROUP_OF[c]=g.k));
+const grp=k=>GROUPS.find(g=>g.k===k)||GROUPS[GROUPS.length-1];
+const groupOf=c=>GROUP_OF[c]||'g_other';                                     // the family's own categories sit in Other
+const groupCats=g=>g.k==='g_other'?['other',...((cfg&&cfg.cats)||[]).map(c=>c.k)]:g.cats;
+/* names a category had before it moved into a group (old CSV files still import) */
+const OLDN={'travel & transport':'travel','home & repairs':'home','shopping':'shop','eating out':'food','household help':'maid'};
+
+/* ---- the items, read from ITEM_SRC ---- */
+const ITEMS={};
+ITEM_SRC.forEach(src=>{let c=null,it=null;
+  src.split('\n').forEach(line=>{if(!line.trim())return;
+    if(line[0]==='#'){c=line.slice(1).trim();ITEMS[c]=ITEMS[c]||[];it=null;return}
+    const eq=line.indexOf('=');if(!c||eq<0)return;
+    let n=line.slice(0,eq).trim();const w=line.slice(eq+1).split(',').map(x=>x.trim()).filter(Boolean);
+    if(/^\s/.test(line)&&it){it.kinds.push({n,w});return}
+    const low=n[0]==='~';if(low)n=n.slice(1);it={n,low,w,kinds:[]};ITEMS[c].push(it)})});
+
+/* ---- per category: an index of its items' words (exact · sounds-alike · phrases · one-typo) ---- */
+const IIX={};
+for(const c in ITEMS){const X=new Map(),P=new Map(),F=[],PH=[];
+  const put=(m,key,v)=>{const a=m.get(key)||[];if(!a.some(e=>e.i===v.i&&e.k===v.k))a.push(v);m.set(key,a)};
+  /* a kind's words first: a word written under both the item and one of its kinds names that kind */
+  ITEMS[c].forEach((it,i)=>{const seen=new Set();[...it.kinds.map((kd,k)=>[kd.w,k]),[it.w,-1]].forEach(([ws,k])=>ws.forEach(raw=>{
+    const t=toks(raw[0]==='~'?raw.slice(1):raw);if(!t.length)return;const v={i,k},key=t.join(' ');if(k<0&&seen.has(key))return;seen.add(key);
+    if(t.length>1){PH.push({t,p:t.map(phon),v});return}
+    const x=t[0],p=phon(x);put(X,x,v);if(x.length>=4&&p.length>=4)put(P,p,v);if(p.length>=5)F.push([p,v])}))});
+  PH.sort((a,b)=>b.t.length-a.t.length);IIX[c]={X,P,F,PH}}
+
+/* which item (and kind) of category c does this text name? null when it names none */
+const ITC=new Map();
+function itemOf(text,c){const ix=IIX[c];text=String(text||'').trim();if(!ix||!text)return null;
+  const key=c+'|'+text;if(ITC.has(key))return ITC.get(key);
+  const T=toks(text),P=T.map(phon),taken=T.map(()=>false),hits=[];
+  for(const ph of ix.PH){const n=ph.t.length;                                   // longest phrases first; a word is used once
+    for(let a=0;a+n<=T.length;a++){let ok=true;
+      for(let j=0;j<n;j++){const t=T[a+j];if(taken[a+j]||!(t===ph.t[j]||sing(t)===ph.t[j]||(ph.p[j].length>=3&&P[a+j]===ph.p[j]))){ok=false;break}}
+      if(ok){hits.push({pos:a,len:n,i:ph.v.i,k:ph.v.k});for(let j=0;j<n;j++)taken[a+j]=true}}}
+  T.forEach((t,a)=>{if(taken[a]||STOP.has(t)||/^\d/.test(t))return;
+    const e=ix.X.get(t)||ix.X.get(sing(t))||(t.length>=4&&P[a].length>=4?ix.P.get(P[a]):null);
+    if(e){e.forEach(v=>hits.push({pos:a,len:1,i:v.i,k:v.k}));return}
+    if(P[a].length>=5){const f=ix.F.find(([p])=>lev1(P[a],p));if(f)hits.push({pos:a,len:.5,i:f[1].i,k:f[1].k})}});
+  let r=null;
+  if(hits.length){const L=ITEMS[c];let pool=hits.filter(h=>!L[h.i].low);if(!pool.length)pool=hits;
+    pool.sort((x,y)=>x.pos-y.pos||y.len-x.len||(y.k>=0)-(x.k>=0));const i=pool[0].i;
+    const kh=hits.filter(h=>h.i===i&&h.k>=0).sort((x,y)=>x.pos-y.pos||y.len-x.len)[0];
+    r={i,k:kh?kh.k:-1,item:L[i].n,kind:kh?L[i].kinds[kh.k].n:''}}
+  if(ITC.size>4000)ITC.clear();ITC.set(key,r);return r}
+const rowItem=r=>itemOf([r.note,r.text].filter(Boolean).join(' · '),r.cat);
+
+/* ---- the items' words also help find the category ("Thums Up 40" is Eating Out) — but never take a word
+   the main library already gives to another category, nor one two categories' items both use ---- */
+(()=>{const owner=new Map(),cand=new Map();
+  LIB.forEach(([k,,,,ws])=>ws.split('|').forEach(raw=>{if(!raw)return;const key=toks(raw[0]==='~'?raw.slice(1):raw).join(' ');if(key){const s=owner.get(key)||new Set();s.add(k);owner.set(key,s)}}));
+  for(const c in ITEMS)ITEMS[c].forEach(it=>[it.w,...it.kinds.map(k=>k.w)].forEach(ws=>ws.forEach(raw=>{
+    const weak=raw[0]==='~',t=toks(weak?raw.slice(1):raw);if(!t.length)return;const key=t.join(' ');
+    const e=cand.get(key)||{cats:new Set(),weak:true,t};e.cats.add(c);if(!weak)e.weak=false;cand.set(key,e)})));
+  const phonOwn=new Map();WP.forEach((a,p)=>phonOwn.set(p,new Set(a.map(x=>x.c))));
+  cand.forEach((e,key)=>{if(e.cats.size!==1||owner.has(key))return;const c=[...e.cats][0],t=e.t;
+    if(t.length>1){PHR.push({t,p:t.map(phon),c,w:t.length+.5});return}
+    const x=t[0];if(x.length<3||/^\d/.test(x))return;                       // two-letter words count only once the category is known
+    const w=e.weak?.45:1,p=phon(x),add=(m,k2)=>{const a=m.get(k2)||[];if(!a.some(q=>q.c===c))a.push({c,w});m.set(k2,a)};
+    add(WX,x);
+    if(x.length>=4&&p.length>=4){const o=phonOwn.get(p);if(!o||(o.size===1&&o.has(c)))add(WP,p)}
+    if(p.length>=7&&!e.weak&&!WF.some(([q])=>q===p))WF.push([p,c])});   // one-typo matching only for long words: short ones collide with everyday words
+  PHR.sort((a,b)=>b.t.length-a.t.length)})();
 /* ================= state ================= */
 let rows=[],db=null,smp=null,dict=null,dl=null,filt=null,level=0,pos=0,lastId=null,newId=null;
 let cfg=ls.get('hx_cfg',null)||{members:[{id:'papa',n:'Papa',c:'#0a84ff',pin:''},{id:'mummy',n:'Mummy',c:'#ff375f',pin:''},{id:'me',n:'Me',c:'#30d158',pin:''},{id:'didi',n:'Didi',c:'#bf5af2',pin:''}],cats:[]};
@@ -2154,7 +3048,13 @@ function saveNow(){const a=ls.set('gk_rows',[...ALL.values()]),b=ls.set('gk_out'
 function saveSoon(){clearTimeout(mergeT);mergeT=setTimeout(saveNow,250)}
 const norm=(id,o)=>{let c=String(o.cat||'other');if(c==='tMummy')c='t:mummy';if(c==='tDidi')c='t:didi';
   return{id,amt:+o.amt||0,cat:c,who:memId(o.who),by:memId(o.by),mode:String(o.mode||''),d:String(o.d||''),note:String(o.note||''),text:String(o.text||''),ts:+o.ts||0}};
-function refreshRows(){rows=[...ALL.values()].filter(r=>!r.del).map(r=>norm(r.id,r));TOT=null}
+function refreshRows(){rows=[...ALL.values()].filter(r=>!r.del).map(r=>norm(r.id,r));TOT=null;tollFix()}
+/* FASTag, toll and parking now have their own category (Travel › Toll & FASTag): entries the app had put under Vehicle move
+   there by themselves — unless someone moved them back by hand (then the learned words keep them in Vehicle) */
+let tollT=0;
+function tollFix(){clearTimeout(tollT);tollT=setTimeout(()=>{try{
+  const L=[...ALL.values()].filter(r=>!r.del&&r.cat==='vehicle'&&classify([r.text,r.note].filter(Boolean).join(' ')).cat==='toll');if(!L.length)return;
+  L.forEach(r=>{ALL.set(r.id,{...r,cat:'toll',v:(r.v||0)+1});OUT.add(r.id)});saveNow();loadLocal();SYNC.soon()}catch(e){}},1500)}
 function loadLocal(){refreshRows();render();drawArc();drawSet()}
 function redraw(){refreshRows();render();drawArc();drawSet();if(openS&&openS.id==='rep')calcRep(false)}
 async function put(id,o){const prev=ALL.get(id);
@@ -2254,7 +3154,8 @@ async function submit(raw){
   $('q').value='';syncBtn();preview();lastId=id;undoFn=null;mode=p.mode;ls.set('hx_mode',mode);jelly($('go'),1.4);haptic();
   fly(inr(o.amt),c.c,fromEl,toEl,pan=>{AU.soft();haptic();Earth.pulse();jelly($('total'),1)});
   newId=id;
-  try{await put(id,o);toast(inr(o.amt)+' · '+c.n,[mName(o.who)+(tr?' → '+mName(tr):''),o.mode].join(' · '),true)}
+  const it=tr?null:itemOf(raw,o.cat);
+  try{await put(id,o);toast(inr(o.amt)+' · '+c.n,[it?it.kind||it.item:'',mName(o.who)+(tr?' → '+mName(tr):''),o.mode].filter(Boolean).join(' · '),true)}
   catch(e){toast('Could not save',e&&e.code==='quota_exceeded'?'Storage is full':'Please try again');return}
 }
 $('undo').onclick=async()=>{if(actFn){const f=actFn;actFn=null;$('toast').classList.remove('on');try{await f()}catch(e){}return}if(undoFn){const f=undoFn;undoFn=null;$('toast').classList.remove('on');try{await f()}catch(e){}return}if(lastId){const id=lastId;lastId=null;$('toast').classList.remove('on');try{await drop(id);AU.low()}catch(e){}}};
@@ -2272,7 +3173,8 @@ const KBD='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="c
 const dayWord=iso_=>{const t=iso(T0);return iso_===t?'Today':iso_===iso(addD(T0,-1))?'Yesterday':nice(iso_)};
 function pvHTML(pid){const v=$('q').value.trim();if(!v)return '';const f0=filt;filt=pid;const p=parse(v);filt=f0;const c=cat(p.cat);
   const who=c.t?mName(p.who)+' → '+mName(c.t):mName(p.who),sub=[who,p.mode,dayWord(p.d)].join(' · ');
-  return `<div class="pvi" style="background:${c.c}">${svgI(c.i||'tag',22)}</div><div class="pvm"><b>${esc(p.guessed?'Other':c.n)}</b><span>${esc(p.guessed?sub+' · set it later by tapping the entry':sub)}</span></div><div class="pva${p.amt>0?'':' no'}">${p.amt>0?inr(p.amt):'₹ ?'}</div>`}
+  const it=!c.t&&!p.guessed?itemOf(v,p.cat):null;   // and what inside it: Eating Out › Pepsi
+  return `<div class="pvi" style="background:${c.c}">${svgI(c.i||'tag',22)}</div><div class="pvm"><b>${esc(p.guessed?'Other':c.n+(it?' › '+(it.kind||it.item):''))}</b><span>${esc(p.guessed?sub+' · set it later by tapping the entry':sub)}</span></div><div class="pva${p.amt>0?'':' no'}">${p.amt>0?inr(p.amt):'₹ ?'}</div>`}
 function preview(){const v=$('q').value.trim(),pv=$('pv');let who=null;
   if(v){const p=parse(v);const c=cat(p.cat);pv.innerHTML=pvHTML(filt);pv.classList.add('on');who=c.t||p.who}
   else pv.classList.remove('on');
@@ -2308,15 +3210,15 @@ const qHint=()=>document.activeElement===$('q')?'e.g. Milk 60 cash':'Add an expe
 $('q').addEventListener('focus',()=>{if(!listening)$('q').placeholder=qHint()});$('q').addEventListener('blur',()=>{if(!listening)$('q').placeholder=qHint()});
 /* ================= sheets (morph from origin) ================= */
 let openS=null,originEl=null;
-function openSheet(id,from){const s=$(id);if(openS&&openS!==s)closeSheet(true);openS=s;originEl=from||null;s.hidden=false;s.scrollTop=0;$('scrim').classList.add('on');
+function openSheet(id,from){const s=$(id);if(openS&&openS!==s)closeSheet(true);openS=s;originEl=from||null;try{GROW.closeAll(s,{instant:true})}catch(_){}s.hidden=false;s.scrollTop=0;$('scrim').classList.add('on');
   if(RM||!s.animate)return;const r=s.getBoundingClientRect();let dx=0,dy=r.height*.6;
   if(from){const o=from.getBoundingClientRect();dx=o.left+o.width/2-(r.left+r.width/2);dy=o.top+o.height/2-(r.top+r.height/2)}
   s.animate([{transform:`translate(${dx}px,${dy}px) scale(.12)`,opacity:0,filter:'blur(14px)',borderRadius:'60px'},{transform:'translate(0,-6px) scale(1.015)',opacity:1,filter:'blur(0)',offset:.62},{transform:'none',opacity:1,borderRadius:'38px'}],{duration:640,easing:'cubic-bezier(.3,1.15,.4,1)'})}
 function closeSheet(instant){const s=openS;if(!s)return;openS=null;$('scrim').classList.remove('on');setTimeout(()=>{try{sheetClosed(s.id)}catch(e){}},0);
-  if(instant||RM||!s.animate){s.hidden=true;return}
+  if(instant||RM||!s.animate){s.hidden=true;try{GROW.closeAll(s,{instant:true})}catch(_){}return}
   const r=s.getBoundingClientRect();let dx=0,dy=r.height*.7;
   if(originEl&&document.body.contains(originEl)){const o=originEl.getBoundingClientRect();dx=o.left+o.width/2-(r.left+r.width/2);dy=o.top+o.height/2-(r.top+r.height/2)}
-  s.animate([{transform:'none',opacity:1},{transform:`translate(${dx}px,${dy}px) scale(.12)`,opacity:0,filter:'blur(12px)'}],{duration:380,easing:'cubic-bezier(.5,0,.75,0)'}).onfinish=()=>{if(openS!==s)s.hidden=true}}
+  s.animate([{transform:'none',opacity:1},{transform:`translate(${dx}px,${dy}px) scale(.12)`,opacity:0,filter:'blur(12px)'}],{duration:380,easing:'cubic-bezier(.5,0,.75,0)'}).onfinish=()=>{if(openS!==s){s.hidden=true;try{GROW.closeAll(s,{instant:true})}catch(_){}}}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeSheet()});
 $('scrim').onclick=()=>{if(openS&&openS.id==='pick'&&!me)return;closeSheet()};
 
@@ -2381,8 +3283,8 @@ let ed=null,edCat0=null;
 function chips(el,list,val,key,ico){el.innerHTML=list.map(x=>`<button type="button" class="${x[key]===val?'on':''}${ico?' ich':''}" data-v="${esc(x[key])}"${ico?` style="--c:${x.c}"`:''}>${ico?`<i>${svgI(x.i||'tag',15)}</i>`:''}${esc(x.n)}</button>`).join('')}
 function openEd(r,el){ed={...r};edCat0=r.cat;$('eA').value=r.amt;$('eD').value=r.d;$('eN').value=r.note||'';
   $('eBy').textContent=(r.by?'Written by '+mName(r.by):'')+(r.text?' · said “'+r.text+'”':'');drawEd();openSheet('sheet',el)}
-function drawEd(){const all=[...cats(),...M().map(m=>({k:'t:'+m.id,n:'Given to '+m.n,c:m.c,i:'give'}))];chips($('eC'),all,ed.cat,'k',1);chips($('eW'),M().map(m=>({k:m.id,n:m.n})),ed.who,'k');chips($('eM'),MODES,ed.mode,'n')}
-$('eC').onclick=e=>{const b=e.target.closest('[data-v]');if(b){ed.cat=b.dataset.v;drawEd()}};
+function drawEd(){$('eC').innerHTML=pickRow(ed.cat);chips($('eW'),M().map(m=>({k:m.id,n:m.n})),ed.who,'k');chips($('eM'),MODES,ed.mode,'n')}
+$('eC').onclick=e=>{const b=e.target.closest('.cpk');if(b&&ed)GROW.open($('sheet'),b,pickPage(''))};   // the category: tap and go inside (Group › Category)
 $('eW').onclick=e=>{const b=e.target.closest('[data-v]');if(b){ed.who=b.dataset.v;drawEd()}};
 $('eM').onclick=e=>{const b=e.target.closest('[data-v]');if(b){ed.mode=b.dataset.v;drawEd()}};
 $('ok').onclick=async()=>{if(!ed)return;const a=parseFloat($('eA').value);if(!(a>0)){$('eA').focus();return}
@@ -2439,7 +3341,7 @@ function calcRep(anim){drawRepCtl();const {a,b,S,T}=repData();const tot=S.reduce
   if(anim&&!RM)$('rBars').querySelectorAll('i').forEach((x,i)=>x.animate([{transform:'scaleY(0)'},{transform:'scaleY(1.08)',offset:.7},{transform:'scaleY(1)'}],{duration:650,delay:Math.min(500,i*(400/buckets.length)),easing:'ease-out',fill:'backwards'}));
   const byC={},byP={},byMo={};S.forEach(r=>{byC[r.cat]=(byC[r.cat]||0)+r.amt;byP[r.who]=(byP[r.who]||0)+r.amt;byMo[r.mode||'—']=(byMo[r.mode||'—']||0)+r.amt});
   const srt=o=>Object.entries(o).sort((x,y)=>y[1]-x[1]);
-  rlist($('rCat'),srt(byC),tot,k=>cat(k).c,k=>cat(k).n.split(' & ')[0],k=>cat(k).i||'tag');
+  drawGroups(S,tot);   // by group: tap one and it grows into its categories, items and kinds
   rlist($('rPpl'),srt(byP),tot,k=>mColor(k),k=>mName(k));
   const MC={Cash:'#30d158',UPI:'#0a84ff',Card:'#bf5af2',Bank:'#ff9f0a'};rlist($('rMode'),srt(byMo),tot,k=>MC[k]||'#8e8e93',k=>k);
   const top=[...S].sort((x,y)=>y.amt-x.amt).slice(0,5);
@@ -2466,7 +3368,7 @@ function importCsv(text){const R=parseCsv(text);if(R.length<2)return{added:0,ski
   const iD=ix('date'),iC=ix('category'),iA=ix('amount'),iW=ix('paid by','who'),iM=ix('payment','mode'),iN=ix('note'),iB=ix('written by','by'),iT=ix('what was said','text');
   if(iD<0||iA<0)return{added:0,skipped:0,bad:R.length-1,err:'The file needs at least Date and Amount columns'};
   const byName=n=>{n=String(n||'').trim();if(!n)return'';const m=M().find(m=>m.n.toLowerCase()===n.toLowerCase()||m.id===n.toLowerCase());return m?m.id:n.toLowerCase().replace(/[^a-z0-9]+/g,'')||n};
-  const catOf=n=>{n=String(n||'').trim();const g=/^given to (.+)$/i.exec(n);if(g)return't:'+byName(g[1]);const c=cats().find(c=>c.n.toLowerCase()===n.toLowerCase());return c?c.k:(n&&classify(n).cat)||'other'};
+  const catOf=n=>{n=String(n||'').trim();const g=/^given to (.+)$/i.exec(n);if(g)return't:'+byName(g[1]);const c=cats().find(c=>c.n.toLowerCase()===n.toLowerCase());return c?c.k:OLDN[n.toLowerCase()]||(n&&classify(n).cat)||'other'};
   const seen=new Set(rows.map(r=>[r.d,r.amt,r.who,r.text,r.note].join('|')));let added=0,skipped=0,bad=0,k=0;
   R.slice(1).forEach(c=>{const d=String(c[iD]||'').trim(),amt=parseFloat(String(c[iA]||'').replace(/[₹,\s]/g,''));
     if(!/^\d{4}-\d\d-\d\d$/.test(d)||!(amt>0)){bad++;return}
@@ -2495,6 +3397,131 @@ $('rCopy').onclick=()=>{const s=rp.summary;if(!s)return;shareText(waText((rp.who
 
 
 
+/* ================= drill-down: a row grows into its own page =================
+   Tap a row and it grows to fill the sheet; its name rises to the top as the title and what is inside it comes up
+   beneath. ‹ (or pulling the page down) shrinks it back into its row. One level opens on top of the other; nothing
+   ever opens downwards inside a list. Used by Reports (Food › Eating Out › Cold Drinks › Pepsi › the entries) and by
+   Edit, to choose a category. */
+const CHEV='<svg width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l6 6-6 6"/></svg>';
+const BACKI='<svg width="11" height="19" viewBox="0 0 11 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2L2 9.5 9 17"/></svg>';
+const GROW=(()=>{
+  const ST=new Map(),EASE='cubic-bezier(.2,.85,.25,1)',R=38;
+  const stack=h=>{if(!ST.has(h))ST.set(h,[]);return ST.get(h)};
+  const box=h=>{const r=h.getBoundingClientRect();return{x:r.left+h.clientLeft,y:r.top+h.clientTop,w:h.clientWidth,h:h.clientHeight}};
+  /* the clip that shows only the given element's box (or a small middle box when it is gone or out of view) */
+  function clipTo(el,b){let r=el&&el.isConnected?el.getBoundingClientRect():null;
+    if(!r||r.height<4||r.bottom<b.y+8||r.top>b.y+b.h-8)r={left:b.x+b.w*.3,right:b.x+b.w*.7,top:b.y+b.h*.42,bottom:b.y+b.h*.5};
+    const t=Math.max(0,r.top-b.y),l=Math.max(0,r.left-b.x),rt=Math.max(0,b.x+b.w-r.right),bt=Math.max(0,b.y+b.h-r.bottom);
+    return{s:`inset(${t}px ${rt}px ${bt}px ${l}px round 18px)`,top:t}}
+  const FULL=`inset(0px 0px 0px 0px round ${R}px)`;
+  function open(host,from,p){const S=stack(host),b=box(host);
+    const el=document.createElement('div');el.className='gp';el.setAttribute('role','dialog');el.setAttribute('aria-label',p.title);
+    el.innerHTML=`<div class="gph"><button type="button" class="gpb" aria-label="Back">${BACKI}</button><div class="gpt">${p.eyebrow?`<small>${esc(p.eyebrow)}</small>`:''}<b>${esc(p.title)}</b></div>${p.amount!=null?`<span class="gpa">${esc(p.amount)}</span>`:''}</div><div class="gpl">${p.html}</div>`;
+    el.style.top=host.scrollTop+'px';el.style.height=b.h+'px';
+    host.appendChild(el);host.classList.add('grown');
+    const ent={el,from,key:from&&from.dataset?from.dataset.gk:null,p};S.push(ent);
+    el.querySelector('.gpb').onclick=()=>back(host);
+    if(p.bind)p.bind(el);drag(host,el);
+    if(!RM&&el.animate){const c=clipTo(from,b),hd=el.querySelector('.gph'),dy=c.top-hd.offsetTop;
+      el.animate([{clipPath:c.s},{clipPath:FULL}],{duration:460,easing:EASE});
+      hd.animate([{transform:`translateY(${dy}px)`,opacity:.6},{transform:'none',opacity:1}],{duration:460,easing:EASE});
+      el.querySelectorAll('.gpl>*').forEach((x,i)=>x.animate([{opacity:0,transform:'translateY(22px)'},{opacity:1,transform:'none'}],{duration:420,delay:90+Math.min(i,8)*35,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));
+      if(from&&from.animate)from.animate([{transform:'scale(1)'},{transform:'scale(1.03)'},{transform:'scale(1)'}],{duration:260,easing:'ease-out'})}
+    try{AU.soft();haptic()}catch(_){}
+    return el}
+  /* the row the page came from, as it is now (lists are redrawn: find it again by its key) */
+  function originOf(host,ent,i){const S=stack(host),under=i>0?S[i-1].el:host;
+    if(ent.from&&ent.from.isConnected)return ent.from;
+    if(ent.key){const q=under.querySelector(`[data-gk="${CSS.escape(ent.key)}"]`);if(q)return q}
+    return null}
+  function back(host,opt){const S=stack(host);if(!S.length)return;const i=S.length-1,ent=S.pop(),el=ent.el;
+    let fin=false;const done=()=>{if(fin)return;fin=true;el.remove();if(!stack(host).length)host.classList.remove('grown')};
+    if(RM||!el.animate||(opt&&opt.instant)){done();return}
+    const b=box(host),c=clipTo(originOf(host,ent,i),b),hd=el.querySelector('.gph'),cur=el.style.transform||'none';
+    el.style.transform='';
+    el.animate([{clipPath:FULL,transform:cur},{clipPath:c.s,transform:'none'}],{duration:380,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).onfinish=done;
+    setTimeout(done,700);   // (should the animation never finish, the page still goes)
+    hd.animate([{transform:'none'},{transform:`translateY(${c.top-hd.offsetTop}px)`,opacity:.2}],{duration:380,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+    el.querySelector('.gpl').animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'})}
+  /* close every page: the ones below go at once, the top one shrinks into the row that opened the first */
+  function closeAll(host,opt){const S=stack(host);if(!S.length)return;
+    if(opt&&opt.instant){while(S.length)S.pop().el.remove();host.classList.remove('grown');return}
+    const top=S[S.length-1],first=S[0];
+    for(let i=S.length-2;i>=0;i--)S[i].el.remove();
+    S.length=0;S.push({el:top.el,from:first.from,key:first.key,p:top.p});back(host)}
+  /* pull the page down to go back (from its top, when its list is scrolled to the top) */
+  function drag(host,el){const list=el.querySelector('.gpl');let g=null;
+    const start=(x,y)=>{g={x,y,t:performance.now(),on:false,top:list.scrollTop<=0||y-el.getBoundingClientRect().top<el.querySelector('.gph').offsetHeight+10}};
+    const move=(x,y,ev)=>{if(!g)return;const dy=y-g.y,dx=x-g.x;
+      if(!g.on){if(g.top&&dy>10&&dy>Math.abs(dx)*1.3)g.on=true;else if(Math.abs(dy)>10||Math.abs(dx)>10){if(!g.on&&(dy<0||!g.top))g=null;return}else return}
+      if(ev&&ev.cancelable)ev.preventDefault();const d=Math.max(0,dy);
+      el.style.transform=`translateY(${(d*.55).toFixed(1)}px) scale(${(1-Math.min(d,420)/2600).toFixed(4)})`;g.d=d;g.v=d/Math.max(1,performance.now()-g.t)};
+    const end=()=>{if(!g)return;const gg=g;g=null;if(!gg.on)return;
+      if(gg.d>110||(gg.v>.55&&gg.d>40)){back(host);return}
+      const cur=el.style.transform;el.style.transform='';
+      if(el.animate)el.animate([{transform:cur},{transform:'none'}],{duration:420,easing:'cubic-bezier(.34,1.4,.5,1)'})};
+    el.addEventListener('touchstart',e=>{const t=e.touches[0];if(e.touches.length===1)start(t.clientX,t.clientY);else g=null},{passive:true});
+    el.addEventListener('touchmove',e=>{const t=e.touches[0];move(t.clientX,t.clientY,e)},{passive:false});
+    el.addEventListener('touchend',end,{passive:true});el.addEventListener('touchcancel',end,{passive:true});
+    /* (a mouse, on a computer) */
+    el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;start(e.clientX,e.clientY);try{el.setPointerCapture(e.pointerId)}catch(_){}});
+    el.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&g)move(e.clientX,e.clientY,null)});
+    el.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')end()})}
+  return{open,back,closeAll,depth:h=>stack(h).length,top:h=>{const S=stack(h);return S.length?S[S.length-1].el:null}}
+})();
+
+/* ---------------- Reports: group › category › item › kind › the entries ---------------- */
+const pct=(v,t)=>{if(!t||!v)return 0;const p=Math.round(v/t*100);return p<1?'<1':p};
+function trow(key,name,icon,color,v,max,tot,next){
+  return `<${next?'button type="button"':'div'} class="r1${next?' gr':''}" data-gk="${esc(key)}"><span>${icon?`<i class="ri" style="background:${color}">${svgI(icon,13)}</i>`:''}${esc(name)}</span><div class="mb"><i style="width:${(max?v/max*100:0).toFixed(1)}%;background:${color}"></i></div><b>${inr(v)}</b><em>${pct(v,tot)}%</em>${next?`<u>${CHEV}</u>`:''}</${next?'button':'div'}>`}
+function tlist(pairs){const max=pairs.length?pairs[0][1]:0,sum=pairs.reduce((s,p)=>s+p[1],0);return pairs.map(p=>trow(p[0],p[2],p[3],p[4],p[1],max,sum,p[5])).join('')}   // shares of this page's total
+function sumBy(L,f){const m=new Map();L.forEach(r=>{const k=f(r);const x=m.get(k)||{v:0,n:0,L:[]};x.v+=r.amt;x.n++;x.L.push(r);m.set(k,x)});return[...m.entries()].sort((a,b)=>b[1].v-a[1].v)}
+const nOf=n=>n+(n===1?' expense':' expenses');
+/* the whole range's spending, grouped — what Reports shows under "By category" */
+function drawGroups(S,tot){rp.S=S;rp.tot=tot;const el=$('rCat');
+  if(!S.length){el.innerHTML='<div class="empty" style="padding:16px">Nothing in this range</div>';return}
+  const G=sumBy(S,r=>groupOf(r.cat));
+  el.innerHTML=tlist(G.map(([k,x])=>{const g=grp(k);return['g:'+k,x.v,g.n,g.i,g.c,1]}));
+  if(!RM)el.querySelectorAll('.mb i').forEach((x,i)=>x.animate([{transform:'scaleX(0)'},{transform:'scaleX(1.04)',offset:.7},{transform:'scaleX(1)'}],{duration:700,delay:60*i,easing:'ease-out',fill:'backwards'}))}
+/* one page of the tree, for a key: g:group · c:category · i:category:item · k:category:item:kind */
+function treePage(key){const S=rp.S||[],tot=rp.tot||0,[t,a,b,c]=key.split(':');
+  const page=(eyebrow,title,L,body)=>({eyebrow,title,amount:inr(L.reduce((s,r)=>s+r.amt,0)),html:`<div class="gps">${nOf(L.length)} · ${pct(L.reduce((s,r)=>s+r.amt,0),tot)}% of all spending</div>${body}`,bind:treeBind});
+  const entries=(eyebrow,title,L)=>page(eyebrow,title,L,`<div class="box gpe">${[...L].sort((x,y)=>y.d<x.d?-1:y.d>x.d?1:y.ts-x.ts).map(r=>{const c=cat(r.cat),it=rowItem(r);
+      return `<div class="row"><div class="rc">${icoBox(c)}<div class="mid"><b>${esc(r.note||(it?it.kind||it.item:'')||c.n)}</b><span>${esc(nice(r.d)+' · '+mName(r.who)+(r.mode?' · '+r.mode:''))}</span></div><span class="amt">${inr(r.amt)}</span></div></div>`}).join('')}</div>`);
+  if(t==='g'){const g=grp(a),L=S.filter(r=>groupOf(r.cat)===a),C=sumBy(L,r=>r.cat);
+    if(C.length===1)return treePage('c:'+C[0][0]);                                  // one category inside: open it straight away
+    return page('',g.n,L,`<div class="box rl">${tlist(C.map(([k,x])=>{const cc=cat(k);return['c:'+k,x.v,cc.n,cc.i||'tag',cc.c,1]}))}</div>`)}
+  const cc=cat(a),gname=grp(groupOf(a)).n,Lc=S.filter(r=>r.cat===a);
+  if(t==='c'){if(!ITEMS[a])return entries(gname,cc.n,Lc);
+    const I=sumBy(Lc,r=>{const it=rowItem(r);return it?it.i:-1});
+    if(I.length===1&&I[0][0]<0)return entries(gname,cc.n,Lc);                      // nothing more exact written: the entries
+    return page(gname,cc.n,Lc,`<div class="box rl">${tlist(I.map(([i,x])=>['i:'+a+':'+i,x.v,i<0?'Other':ITEMS[a][i].n,'',cc.c,1]))}</div>`)}
+  const i=+b,itn=i<0?'Other':ITEMS[a][i].n,Li=Lc.filter(r=>{const it=rowItem(r);return(it?it.i:-1)===i});
+  if(t==='i'){if(i<0)return entries(gname+' › '+cc.n,itn,Li);
+    const K=sumBy(Li,r=>{const it=rowItem(r);return it?it.k:-1});
+    if(K.length===1&&K[0][0]<0)return entries(gname+' › '+cc.n,itn,Li);
+    return page(gname+' › '+cc.n,itn,Li,`<div class="box rl">${tlist(K.map(([k,x])=>['k:'+a+':'+i+':'+k,x.v,k<0?'Not specified':ITEMS[a][i].kinds[k].n,'',cc.c,1]))}</div>`)}
+  const k=+c,Lk=Li.filter(r=>{const it=rowItem(r);return(it?it.k:-1)===k});
+  return entries(cc.n+' › '+itn,k<0?'Not specified':ITEMS[a][i].kinds[k].n,Lk)}
+function treeBind(el){el.querySelector('.gpl').addEventListener('click',e=>{const b=e.target.closest('.gr[data-gk]');if(b)GROW.open($('rep'),b,treePage(b.dataset.gk))})}
+$('rCat').addEventListener('click',e=>{const b=e.target.closest('.gr[data-gk]');if(b)GROW.open($('rep'),b,treePage(b.dataset.gk))});
+
+/* ---------------- Edit: choosing a category by going inside ---------------- */
+function pickRow(k){const c=cat(k),t=c.t;const g=t?'Given to family':grp(groupOf(k)).n,n=t?mName(t):c.n;
+  return `<button type="button" class="cpk" data-gk="pick"><span class="cpi" style="background:${c.c}">${svgI(c.i||'tag',17)}</span><span class="cpt"><small>${esc(g)}</small><b>${esc(n)}</b></span><u>${CHEV}</u></button>`}
+function pickPage(gk){const cur=ed&&ed.cat;
+  const prow=(key,icon,color,name,sub,on,next)=>`<button type="button" class="pr${on?' on':''}" data-gk="${esc(key)}"><span class="cpi" style="background:${color}">${svgI(icon,16)}</span><span class="prt"><b>${esc(name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>${on&&!next?'<i class="prk">✓</i>':''}${next?`<u>${CHEV}</u>`:''}</button>`;
+  const bind=el=>el.querySelector('.gpl').addEventListener('click',e=>{const b=e.target.closest('.pr[data-gk]');if(!b)return;const k=b.dataset.gk;
+    if(k.startsWith('pg:')){const g=k.slice(3),C=g==='give'?null:groupCats(grp(g));
+      if(C&&C.length===1){pickSet(C[0]);return}GROW.open($('sheet'),b,pickPage(g));return}
+    pickSet(k.slice(3))});
+  if(!gk){const inG=g=>cur&&(g==='give'?cur.startsWith('t:'):!cur.startsWith('t:')&&groupOf(cur)===g);
+    const rowsG=GROUPS.map(g=>{const C=groupCats(g),one=C.length===1;return prow('pg:'+g.k,g.i,g.c,g.n,one?'':C.map(k=>cat(k).n.split(' & ')[0]).join(', '),inG(g.k),!one)});
+    if(M().length)rowsG.push(prow('pg:give','give','#8e8e93','Given to family','Money handed over · not counted as spending',inG('give'),true));
+    return{eyebrow:'',title:'Category',amount:null,html:`<div class="box prl">${rowsG.join('')}</div>`,bind}}
+  if(gk==='give')return{eyebrow:'Category',title:'Given to family',amount:null,html:`<div class="box prl">${M().map(m=>prow('pc:t:'+m.id,'give',m.c,m.n,'',cur==='t:'+m.id,false)).join('')}</div>`,bind};
+  const g=grp(gk);return{eyebrow:'Category',title:g.n,amount:null,html:`<div class="box prl">${groupCats(g).map(k=>{const c=cat(k);return prow('pc:'+k,c.i||'tag',c.c,c.n,(ITEMS[k]||[]).slice(0,4).map(x=>x.n).join(', '),cur===k,false)}).join('')}</div>`,bind}}
+function pickSet(k){if(!ed)return;ed.cat=k;drawEd();try{haptic()}catch(_){}setTimeout(()=>GROW.closeAll($('sheet')),RM?0:120)}
 /* ================= settings ================= */
 const tgl=(id,v)=>{const b=$(id);if(!b)return;b.classList.toggle('on',!!v);b.setAttribute('aria-checked',v?'true':'false')};
 const STANDALONE=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
@@ -3124,7 +4151,7 @@ addEventListener('offline',()=>toast('You’re offline','Keep adding — everyth
 addEventListener('online',()=>{if(ACCT.ok()&&SYNC.pending())toast('Back online','Sending this phone’s new entries',false)});
 /* test hook (only with ?test in the address) */
 if(/[?&]test\b/.test(location.search))window.__t={parse,classify,cubeSet,cubeLand,get intro(){return introOn},sunNow:Earth.sunNow,get cube(){return cube},get cubeRaf(){return cubeRaf},get cubeP(){return cubeP},get openS(){return openS&&openS.id},get menuOpen(){return menuOpen},turn,get pos(){return pos},get level(){return level},get drag(){return drag},get filt(){return filt},setPos,snap,render,drawArc,Earth,AU,
-  API,ACCT,ACCT_FLOW,SYNC,LIVE,ALL,OUT,importCsv,parseCsv,put,drop,get rows(){return rows},get cfg(){return cfg},get me(){return me},get stars(){return STARS.length},SKY,closeSheet,openSheet,UPD,APPV,VH,TURN,WATCH,get updReady(){return updReady},get dict(){return dict},set dict(v){dict=v},syncBtn};
+  API,ACCT,ACCT_FLOW,SYNC,LIVE,ALL,OUT,importCsv,parseCsv,put,drop,get rows(){return rows},get cfg(){return cfg},get me(){return me},get stars(){return STARS.length},SKY,closeSheet,openSheet,UPD,APPV,VH,TURN,WATCH,get updReady(){return updReady},get dict(){return dict},set dict(v){dict=v},syncBtn,GROW,itemOf,rowItem,classify,get ed(){return ed}};
 /* once the page's own content is in place, the dial measures again (on a short screen it gives way to the typing box) */
 setTimeout(layout,350);
 }

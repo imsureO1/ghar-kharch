@@ -40,7 +40,7 @@ function calcRep(anim){drawRepCtl();const {a,b,S,T}=repData();const tot=S.reduce
   if(anim&&!RM)$('rBars').querySelectorAll('i').forEach((x,i)=>x.animate([{transform:'scaleY(0)'},{transform:'scaleY(1.08)',offset:.7},{transform:'scaleY(1)'}],{duration:650,delay:Math.min(500,i*(400/buckets.length)),easing:'ease-out',fill:'backwards'}));
   const byC={},byP={},byMo={};S.forEach(r=>{byC[r.cat]=(byC[r.cat]||0)+r.amt;byP[r.who]=(byP[r.who]||0)+r.amt;byMo[r.mode||'—']=(byMo[r.mode||'—']||0)+r.amt});
   const srt=o=>Object.entries(o).sort((x,y)=>y[1]-x[1]);
-  rlist($('rCat'),srt(byC),tot,k=>cat(k).c,k=>cat(k).n.split(' & ')[0],k=>cat(k).i||'tag');
+  drawGroups(S,tot);   // by group: tap one and it grows into its categories, items and kinds
   rlist($('rPpl'),srt(byP),tot,k=>mColor(k),k=>mName(k));
   const MC={Cash:'#30d158',UPI:'#0a84ff',Card:'#bf5af2',Bank:'#ff9f0a'};rlist($('rMode'),srt(byMo),tot,k=>MC[k]||'#8e8e93',k=>k);
   const top=[...S].sort((x,y)=>y.amt-x.amt).slice(0,5);
@@ -67,7 +67,7 @@ function importCsv(text){const R=parseCsv(text);if(R.length<2)return{added:0,ski
   const iD=ix('date'),iC=ix('category'),iA=ix('amount'),iW=ix('paid by','who'),iM=ix('payment','mode'),iN=ix('note'),iB=ix('written by','by'),iT=ix('what was said','text');
   if(iD<0||iA<0)return{added:0,skipped:0,bad:R.length-1,err:'The file needs at least Date and Amount columns'};
   const byName=n=>{n=String(n||'').trim();if(!n)return'';const m=M().find(m=>m.n.toLowerCase()===n.toLowerCase()||m.id===n.toLowerCase());return m?m.id:n.toLowerCase().replace(/[^a-z0-9]+/g,'')||n};
-  const catOf=n=>{n=String(n||'').trim();const g=/^given to (.+)$/i.exec(n);if(g)return't:'+byName(g[1]);const c=cats().find(c=>c.n.toLowerCase()===n.toLowerCase());return c?c.k:(n&&classify(n).cat)||'other'};
+  const catOf=n=>{n=String(n||'').trim();const g=/^given to (.+)$/i.exec(n);if(g)return't:'+byName(g[1]);const c=cats().find(c=>c.n.toLowerCase()===n.toLowerCase());return c?c.k:OLDN[n.toLowerCase()]||(n&&classify(n).cat)||'other'};
   const seen=new Set(rows.map(r=>[r.d,r.amt,r.who,r.text,r.note].join('|')));let added=0,skipped=0,bad=0,k=0;
   R.slice(1).forEach(c=>{const d=String(c[iD]||'').trim(),amt=parseFloat(String(c[iA]||'').replace(/[₹,\s]/g,''));
     if(!/^\d{4}-\d\d-\d\d$/.test(d)||!(amt>0)){bad++;return}

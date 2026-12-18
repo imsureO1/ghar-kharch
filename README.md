@@ -29,6 +29,20 @@ On iPhone: open in Safari → Share → **Add to Home Screen**.
 
 Credits: NASA Blue Marble Next Generation & Black Marble; Solar System Scope textures (CC BY 4.0); Live Cloud Maps by Matt Eason (CC0) — contains modified EUMETSAT data; Lucide icons (ISC); stars and the Milky Way from the Hipparcos catalogue via d3-celestial © Olaf Frohn (BSD 3-Clause), rebuilt with `tools/sky.py`.
 
+## Categories inside categories
+
+Every expense keeps one category, as before. Categories sit in groups (Food, Home, Bills, Travel, Health, Education,
+Shopping, Money, Gifts & Puja, Fun, Other), and inside a category the app reads *what* it was from the words written —
+"Pepsi 40" is Food › Eating Out › Cold Drinks › Pepsi — so old entries fall into place too and nothing new is stored.
+In Reports, tap a group and it grows into its own page; keep going down to the entries. In Edit, the category is chosen
+the same way.
+
+* `source/src/js/01b_words.js` — the categories and their words (about 2,400), and the matcher
+* `source/src/js/01c_items_*.js` — what is inside each category: about 190 items and 500 kinds, 4,800 more words
+  (Hinglish, English, हिंदी and brand names). One line per item, its kinds indented under it:
+  `Cold Drinks = cold drink, soft drink, …` then `  Pepsi = pepsi, पेप्सी`
+* `source/src/js/01d_tree.js` — the groups, and the reading of items and kinds
+
 ## Checking the app (the bug hunt)
 
 `tools/hunt.py` opens the app at eight phone sizes and puts it through the awkward things an iPhone does (safe areas
